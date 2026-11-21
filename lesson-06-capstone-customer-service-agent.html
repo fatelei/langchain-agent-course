@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第6课 · 综合实战：智能客服 RAG Agent 与工程化 · AI Agent 开发框架实战</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* ============ 主题色(靛蓝瓷 Indigo Porcelain) ============ */
+    --ink:#0a1f3d;
+    --ink-rgb:10,31,61;
+    --paper:#f1f3f5;
+    --paper-rgb:241,243,245;
+    --paper-tint:#e4e8ec;
+    --ink-tint:#152a4a;
+
+    /* ============ 字体(跨主题固定) ============ */
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
+    --serif-en:"Playfair Display","Source Serif 4",Georgia,serif;
+    --serif-body-en:"Source Serif 4",Georgia,serif;
+    --serif-zh:"Noto Serif SC",source-han-serif-sc,serif;
+    --sans-zh:"Noto Sans SC",source-han-sans-sc,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font-family:var(--sans-zh);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+
+  /* ============ WebGL 双背景 ============ */
+  canvas.bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block;transition:opacity 1.2s ease}
+  canvas#bg-light{opacity:0}
+  canvas#bg-dark{opacity:1}
+  body.light-bg canvas#bg-light{opacity:1}
+  body.light-bg canvas#bg-dark{opacity:0}
+
+  /* ============ Deck 容器 + 翻页 ============ */
+  #deck{position:fixed;inset:0;width:10000vw;height:100vh;display:flex;flex-wrap:nowrap;transition:transform .9s cubic-bezier(.77,0,.175,1);z-index:10;will-change:transform}
+  .slide{width:100vw;height:100vh;flex:0 0 100vw;position:relative;padding:6vh 6vw 10vh 6vw;display:flex;flex-direction:column;overflow:hidden}
+  .slide.light{color:var(--ink);background:var(--paper)}
+  .slide.dark{color:var(--paper);background:var(--ink)}
+
+  .slide::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;transition:background .7s ease}
+  .slide.light::before{background:rgba(var(--paper-rgb),.78);backdrop-filter:blur(3px)}
+  .slide.dark::before{background:rgba(var(--ink-rgb),.78);backdrop-filter:blur(3px)}
+  .slide.hero.light::before{background:rgba(var(--paper-rgb),.16);backdrop-filter:none}
+  .slide.hero.dark::before{background:rgba(var(--ink-rgb),.12);backdrop-filter:none}
+  .slide.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+  .slide.hero.light::after{background:linear-gradient(180deg,rgba(var(--paper-rgb),.28) 0%,rgba(var(--paper-rgb),0) 14%,rgba(var(--paper-rgb),0) 86%,rgba(var(--paper-rgb),.28) 100%)}
+  .slide.hero.dark::after{background:linear-gradient(180deg,rgba(var(--ink-rgb),.32) 0%,rgba(var(--ink-rgb),0) 14%,rgba(var(--ink-rgb),0) 86%,rgba(var(--ink-rgb),.32) 100%)}
+
+  /* ============ Magazine chrome / foot ============ */
+  .chrome{display:flex;justify-content:space-between;align-items:flex-start;font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.7}
+  .chrome .left,.chrome .right{display:flex;gap:2.4em;align-items:center}
+  .chrome .sep{width:40px;height:1px;background:currentColor;opacity:.4}
+  .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.55}
+  .foot .title{font-family:var(--serif-zh);font-weight:400;letter-spacing:.05em;text-transform:none;opacity:.75;font-size:13px}
+
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;padding:6px 14px;border:1px solid currentColor;opacity:.85}
+  .rule{width:100%;height:1px;background:currentColor;opacity:.25;margin:3vh 0}
+  .rule.v{width:1px;height:100%;margin:0}
+
+  /* ============ 字体规则 ============ */
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.6;margin-bottom:2.6vh}
+  .display{font-family:var(--serif-en);font-weight:700;font-size:11vw;line-height:.92;letter-spacing:-.025em}
+  .display-zh{font-family:var(--serif-zh);font-weight:700;font-size:7.8vw;line-height:1.04;letter-spacing:-.005em}
+  .h1-zh{font-family:var(--serif-zh);font-weight:700;font-size:4.6vw;line-height:1.12;letter-spacing:-.005em}
+  .h2-zh{font-family:var(--serif-zh);font-weight:600;font-size:3.2vw;line-height:1.2;letter-spacing:0}
+  .h3-zh{font-family:var(--serif-zh);font-weight:500;font-size:1.9vw;line-height:1.35}
+  .body-zh{font-family:var(--sans-zh);font-weight:400;font-size:max(15px,1.22vw);line-height:1.75;opacity:.82;letter-spacing:.01em}
+  .body-serif{font-family:var(--serif-zh);font-weight:400;font-size:max(15px,1.3vw);line-height:1.65;opacity:.88}
+  .lead{font-family:var(--serif-zh);font-weight:400;font-size:1.9vw;line-height:1.4;opacity:.85}
+  .meta{font-family:var(--mono);font-size:max(11px,.88vw);letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+  .big-num{font-family:var(--serif-en);font-weight:800;font-size:10vw;line-height:.85;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .mid-num{font-family:var(--serif-en);font-weight:700;font-size:5.5vw;line-height:.88;letter-spacing:-.02em;font-feature-settings:"tnum"}
+  .ghost{font-family:var(--serif-en);font-weight:900;font-size:34vw;line-height:.8;opacity:.06;letter-spacing:-.04em;position:absolute;font-feature-settings:"tnum"}
+  em{font-style:italic;font-family:var(--serif-en)}
+  .en{font-family:var(--serif-en);font-style:italic;font-weight:500}
+
+  /* ============ 布局工具 ============ */
+  .col{display:flex;flex-direction:column;gap:2.4vh}
+  .row{display:flex;align-items:center;gap:3vw}
+  .grid-6{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:4vw 6vw;flex:1;align-content:center;padding:2vh 0}
+  .grid-9{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3vh 4vw;flex:1;align-content:center}
+  .grid-4{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:4vh 6vw;flex:1;align-content:center}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:4vw;flex:1;align-content:center}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:4vw;flex:1;align-items:center}
+  .split-55{display:grid;grid-template-columns:55fr 45fr;gap:5vw;flex:1;align-items:stretch}
+  .fill{flex:1}
+  .center{align-items:center;justify-content:center;text-align:center}
+  .bottom-left{position:absolute;left:6vw;bottom:9vh;max-width:50vw}
+  .bottom-right{position:absolute;right:6vw;bottom:9vh;max-width:50vw;text-align:right}
+  .top-right{position:absolute;right:6vw;top:6vh;text-align:right}
+
+  /* ============ Stat ============ */
+  .stat{display:flex;flex-direction:column;gap:1vh;align-items:flex-start}
+  .stat .n{font-family:var(--serif-en);font-weight:800;font-size:8vw;line-height:.88;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .stat .l{font-family:var(--sans-zh);font-size:max(13px,1.05vw);opacity:.7;margin-top:1vh;font-weight:400;line-height:1.5}
+  .stat .m{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.5;margin-bottom:.2vh}
+
+  /* ============ Callout ============ */
+  .callout{padding:3vh 2.4vw;border-left:3px solid currentColor;position:relative;font-family:var(--serif-zh);font-size:max(15px,1.2vw);line-height:1.55;opacity:.92}
+  .slide.light .callout{background:rgba(var(--ink-rgb),.05)}
+  .slide.dark .callout{background:rgba(var(--paper-rgb),.06)}
+  .callout .cite{display:block;margin-top:1.6vh;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+  .callout .q-big{font-family:var(--serif-zh);font-weight:600;font-size:max(17px,1.6vw);line-height:1.42}
+
+  /* ============ Platform ============ */
+  .plat{display:flex;flex-direction:column;justify-content:flex-end;padding:2vh 0;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35)}
+  .plat .name{font-family:var(--serif-zh);font-weight:700;font-size:1.8vw;margin-bottom:.6vh}
+  .plat .nb{font-family:var(--serif-en);font-weight:700;font-size:3.2vw;letter-spacing:-.02em;line-height:1;font-feature-settings:"tnum"}
+  .plat .sub{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.55;margin-top:.6vh}
+  .plat .fill{font-family:var(--sans-zh);font-weight:300;font-size:2.4vw;opacity:.28;letter-spacing:-.01em;line-height:1}
+
+  /* ============ Rowline ============ */
+  .rowline{display:grid;grid-template-columns:1fr 2fr 1fr;gap:2vw;padding:2.2vh 0;border-top:1px solid currentColor;align-items:center;border-color:rgba(127,127,127,.25)}
+  .rowline:last-child{border-bottom:1px solid currentColor;border-color:rgba(127,127,127,.25)}
+  .rowline .k{font-family:var(--serif-zh);font-weight:700;font-size:1.7vw}
+  .rowline .v{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.2vw);opacity:.85;line-height:1.55}
+  .rowline .m{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;justify-self:end}
+
+  /* ============ Pillar ============ */
+  .pillar{display:flex;flex-direction:column;gap:1.8vh}
+  .pillar .ic{font-family:var(--serif-en);font-style:italic;font-size:2.6vw;opacity:.45;font-weight:400}
+  .pillar .ic svg{width:2.8vw;height:2.8vw;stroke-width:1.2;opacity:.7}
+  .pillar .t{font-family:var(--serif-zh);font-weight:700;font-size:2.4vw;line-height:1.1}
+  .pillar .d{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.1vw);opacity:.76;line-height:1.6}
+
+  /* ============ Signature / Highlight ============ */
+  .sign{font-family:var(--serif-en);font-style:italic;font-weight:500;font-size:2vw;opacity:.7}
+  .hi{position:relative;display:inline}
+  .slide.dark .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--paper-rgb),.15);z-index:-1}
+  .slide.light .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--ink-rgb),.08);z-index:-1}
+
+  /* ============ Icons ============ */
+  .ico{width:1em;height:1em;display:inline-block;vertical-align:-.12em;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+  .ico-lg,.ico-md,.ico-sm{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+  .ico-lg{width:2.6vw;height:2.6vw;stroke-width:1.2;display:inline-block}
+  .ico-md{width:1.8vw;height:1.8vw;stroke-width:1.3;display:inline-block;vertical-align:-.4em}
+  .ico-sm{width:1.1vw;height:1.1vw;stroke-width:1.4;display:inline-block;vertical-align:-.15em;opacity:.7}
+
+  /* ============ 图片框 ============ */
+  .img-slot{border:1.5px dashed rgba(127,127,127,.4);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1vh;padding:2vh 2vw;font-family:var(--mono);font-size:10px;letter-spacing:.28em;text-transform:uppercase;opacity:.55;position:relative;aspect-ratio:16/9;width:100%;max-height:56vh;margin-inline:auto;box-sizing:border-box}
+  .img-slot::before{content:"";position:absolute;inset:8px;border:1px solid currentColor;opacity:.2}
+  .img-slot .plus{font-size:2vw;font-weight:300;opacity:.5;letter-spacing:0}
+  .img-slot .label{position:relative;z-index:2;text-align:center}
+  .img-slot.r-4x3{aspect-ratio:4/3}
+  .img-slot.r-3x2{aspect-ratio:3/2}
+  .img-slot.r-1x1{aspect-ratio:1/1}
+
+  .frame-img{overflow:hidden;position:relative;background:rgba(0,0,0,.04);box-sizing:border-box;width:100%;border-radius:4px}
+  .slide.dark .frame-img{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
+  .frame-img > img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+  .frame-img.fit-contain > img{object-fit:contain;object-position:center center}
+  .frame-img.r-16x9{aspect-ratio:16/9;max-height:64vh}
+  .frame-img.r-16x10{aspect-ratio:16/10;max-height:56vh}
+  .frame-img.r-4x3{aspect-ratio:4/3;max-height:56vh}
+  .frame-img.r-3x2{aspect-ratio:3/2;max-height:46vh}
+  .frame-img.r-3x4{aspect-ratio:3/4;max-height:60vh}
+  .frame-img.r-1x1{aspect-ratio:1/1;max-height:50vh}
+  .frame-img.h-16{height:16vh}
+  .frame-img.h-18{height:18vh}
+  .frame-img.h-22{height:22vh}
+  .frame-img.h-26{height:26vh}
+  .frame-img.h-28{height:28vh}
+  .frame-cap{display:flex;justify-content:space-between;align-items:baseline;gap:1vw;margin-top:.8vh;font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.72}
+  .frame-cap .pf{font-family:var(--serif-zh);font-weight:600;font-size:max(13px,1vw);letter-spacing:.04em;text-transform:none;opacity:.94}
+  .frame-cap .nb{font-family:var(--serif-en);font-style:italic;font-size:max(15px,1.2vw);letter-spacing:.02em;text-transform:none;opacity:.88}
+  .frame-cap .idx{font-family:var(--mono);opacity:.5}
+  figure.tile{display:flex;flex-direction:column;margin:0;min-width:0}
+  figure.tile > .frame-img{flex:0 0 auto}
+
+  /* ============ 导航 ============ */
+  #nav{position:fixed;left:50%;bottom:2.6vh;transform:translateX(-50%);z-index:30;display:flex;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  #nav .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:all .3s ease;border:0;padding:0}
+  #nav .dot:hover{background:rgba(255,255,255,.5);transform:scale(1.15)}
+  #nav .dot.active{background:rgba(255,255,255,.95);width:22px;border-radius:999px}
+  body.light-bg #nav{background:rgba(255,255,255,.25)}
+  body.light-bg #nav .dot{background:rgba(var(--ink-rgb),.25)}
+  body.light-bg #nav .dot.active{background:rgba(var(--ink-rgb),.9)}
+  #hint{position:fixed;bottom:3vh;right:3vw;z-index:30;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.4;mix-blend-mode:difference;color:#aaa}
+
+  /* ============ LAYOUTS API ============ */
+  .frame{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .frame.grid-2-7-5,
+  .frame.grid-2-6-6,
+  .frame.grid-2-8-4,
+  .frame.grid-3-3,
+  .frame.grid-6{display:grid}
+
+  .h-hero{font-family:var(--serif-zh);font-weight:900;font-size:10vw;line-height:.96;letter-spacing:-.02em}
+  .h-xl{font-family:var(--serif-zh);font-weight:700;font-size:6.2vw;line-height:1.08;letter-spacing:-.01em}
+  .h-sub{font-family:var(--serif-zh);font-weight:500;font-size:3.1vw;line-height:1.25;letter-spacing:0;opacity:.7}
+  .h-md{font-family:var(--serif-zh);font-weight:600;font-size:2.3vw;line-height:1.3}
+  .h-hero-en,.h-xl-en{font-family:var(--serif-en);letter-spacing:-.025em}
+
+  .lead{font-family:var(--serif-zh);font-weight:400;font-size:1.75vw;line-height:1.5;opacity:.86}
+
+  .meta-row{display:flex;gap:1.2em;align-items:baseline;flex-wrap:wrap;font-family:var(--mono);font-size:max(12px,.92vw);letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+
+  .stat-card{display:flex;flex-direction:column;gap:.8vh;align-items:flex-start;padding-top:1.6vh;border-top:1px solid currentColor;border-color:rgba(127,127,127,.3)}
+  .stat-card .stat-label{font-family:var(--mono);font-size:max(10px,.78vw);letter-spacing:.24em;text-transform:uppercase;opacity:.55}
+  .stat-card .stat-nb{font-family:var(--serif-en);font-weight:800;font-size:5.8vw;line-height:.9;letter-spacing:-.03em;font-feature-settings:"tnum";margin-top:.4vh}
+  .stat-card .stat-nb .stat-unit{font-family:var(--serif-zh);font-weight:500;font-size:.38em;letter-spacing:0;opacity:.72;margin-left:.14em}
+  .stat-card .stat-note{font-family:var(--sans-zh);font-weight:400;font-size:max(13px,1.05vw);line-height:1.5;opacity:.72;margin-top:.6vh}
+  .grid-4 .stat-card .stat-nb{font-size:5vw}
+  .grid-3 .stat-card .stat-nb{font-size:6.8vw}
+
+  .pipeline-section{margin-top:4.4vh;padding-top:2.8vh;border-top:1px dashed rgba(127,127,127,.32)}
+  .pipeline-section:first-of-type{border-top:0;padding-top:0;margin-top:3vh}
+  .pipeline-label{font-family:var(--mono);font-size:max(11px,.85vw);letter-spacing:.24em;text-transform:uppercase;opacity:.62;margin-bottom:2.2vh}
+  .pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:1.2vw}
+  .pipeline[data-cols="3"]{grid-template-columns:repeat(3,1fr)}
+  .pipeline[data-cols="4"]{grid-template-columns:repeat(4,1fr)}
+  .pipeline[data-cols="6"]{grid-template-columns:repeat(6,1fr)}
+  .step{display:flex;flex-direction:column;gap:.8vh;padding-top:1.4vh;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35)}
+  .step-nb{font-family:var(--serif-en);font-style:italic;font-weight:500;font-size:1.15vw;opacity:.45}
+  .step-title{font-family:var(--sans-zh);font-weight:700;font-size:1.55vw;letter-spacing:.01em;line-height:1.2}
+  .step-desc{font-family:var(--sans-zh);font-weight:400;font-size:max(12px,.95vw);line-height:1.45;opacity:.72}
+
+  .grid-2-7-5{display:grid;grid-template-columns:7fr 5fr;gap:3vw 4vh;align-items:start}
+  .grid-2-6-6{display:grid;grid-template-columns:1fr 1fr;gap:3vw 4vh;align-items:start}
+  .grid-2-8-4{display:grid;grid-template-columns:8fr 4fr;gap:3vw 4vh;align-items:start}
+  .grid-3-3{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);gap:2.4vh 2vw}
+
+  figure.frame-img{margin:0;display:flex;flex-direction:column;min-width:0}
+  .img-cap{display:block;margin-top:.8vh;font-family:var(--mono);font-size:max(10px,.8vw);letter-spacing:.22em;text-transform:uppercase;opacity:.6}
+  .callout-src{display:block;margin-top:1.6vh;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+
+  .chrome{font-family:var(--mono);font-size:max(11px,.78vw);letter-spacing:.2em;text-transform:uppercase;opacity:.62}
+  .foot{font-family:var(--mono);font-size:max(11px,.78vw);letter-spacing:.18em;text-transform:uppercase;opacity:.5}
+
+  /* ---------- 代码块（课程专用扩展） ---------- */
+  .codeblk{font-family:var(--mono);font-size:max(11px,.82vw);line-height:1.66;background:rgba(var(--ink-rgb),.045);border-left:3px solid currentColor;padding:2vh 1.5vw;border-radius:4px;white-space:pre;overflow:hidden;letter-spacing:0;text-transform:none}
+  .slide.dark .codeblk{background:rgba(var(--paper-rgb),.06)}
+  .codeblk .cmt{opacity:.42}
+  .codeblk .kw{font-weight:600}
+  .code-cap{font-family:var(--mono);font-size:max(10px,.78vw);letter-spacing:.2em;text-transform:uppercase;opacity:.5;margin-bottom:1vh}
+  .qtag{font-family:var(--mono);font-size:max(10px,.8vw);letter-spacing:.22em;text-transform:uppercase;opacity:.62;justify-self:end}
+
+  /* ---------- 响应式降级 ---------- */
+  @media (max-width:900px){
+    .display{font-size:16vw}
+    .display-zh{font-size:12vw}
+    .h1-zh{font-size:7vw}
+    .h-hero{font-size:14vw}
+    .h-xl{font-size:9vw}
+    .pipeline{grid-template-columns:repeat(2,1fr)}
+    .grid-2-7-5,.grid-2-6-6,.grid-2-8-4{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-dark" class="bg"></canvas>
+<canvas id="bg-light" class="bg"></canvas>
+<div id="hint">← → 翻页 · ESC 索引</div>
+
+<div id="deck">
+
+<!-- ========== S1 封面 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>AI Agent 开发框架实战 · 2026</div>
+    <div>Lesson 06 / 06</div>
+  </div>
+  <div class="frame" style="display:grid; gap:4vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>第 6 课 · 毕业实战</div>
+    <h1 class="h-hero" data-anim>综合实战</h1>
+    <h2 class="h-sub" data-anim>生产级智能客服 RAG Agent + 工程化</h2>
+    <p class="lead" style="max-width:62vw" data-anim>
+      LangChain 全模块 × LangGraph 工作流——从零开发可直接部署的企业智能客服 Agent，并完成工程化优化与调试闭环。
+    </p>
+    <div class="meta-row" data-anim>
+      <span>知识库问答</span><span>·</span><span>多轮记忆</span><span>·</span><span>自动审核</span><span>·</span><span>循环迭代</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>六讲合体 · 可部署的企业级交付物</div>
+    <div>— 第 6 课 —</div>
+  </div>
+</section>
+
+<!-- ========== S2 项目功能 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>实战项目 · Requirements</div>
+    <div>L06 · 02 / 17</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>需求清单 · Six Features</div>
+    <h2 class="h-xl" style="margin-bottom:1.5vh" data-anim>这个客服 Agent 要做什么</h2>
+    <p class="lead" style="margin-bottom:2vh" data-anim>六项能力，对应前五课的六个知识点。</p>
+    <div class="grid-3-3">
+      <div class="pillar" data-anim>
+        <div class="ic">F1</div>
+        <div class="t" style="font-size:1.55vw">知识库问答</div>
+        <div class="d">基于企业私有产品文档精准回答，杜绝幻觉 <span style="font-family:var(--mono);font-size:.8em">← 第 3 课 RAG</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="ic">F2</div>
+        <div class="t" style="font-size:1.55vw">多轮记忆</div>
+        <div class="d">上下文关联的连续对话 <span style="font-family:var(--mono);font-size:.8em">← 第 2 课 Memory</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="ic">F3</div>
+        <div class="t" style="font-size:1.55vw">工具扩展</div>
+        <div class="d">数学计算、信息查询即插即用 <span style="font-family:var(--mono);font-size:.8em">← 第 3 课 Tools</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="ic">F4</div>
+        <div class="t" style="font-size:1.55vw">自动审核</div>
+        <div class="d">答案合规校验，不合格自动重新生成 <span style="font-family:var(--mono);font-size:.8em">← 第 5 课条件路由</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="ic">F5</div>
+        <div class="t" style="font-size:1.55vw">循环迭代</div>
+        <div class="d">LangGraph 闭环自动优化答案 <span style="font-family:var(--mono);font-size:.8em">← 第 5 课循环</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="ic">F6</div>
+        <div class="t" style="font-size:1.55vw">工程可用</div>
+        <div class="d">异常重试、链路追踪、性能调优 <span style="font-family:var(--mono);font-size:.8em">← 本课 Act II</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 06 · Requirements</div>
+    <div>每个功能都有出处</div>
+  </div>
+</section>
+
+<!-- ========== S3 整体架构 ========== -->
+<section class="slide dark" data-animate="pipeline">
+  <div class="chrome">
+    <div>实战项目 · Architecture</div>
+    <div>L06 · 03 / 17</div>
+  </div>
+  <div class="frame">
+    <div class="kicker" data-anim>整体架构 · The Big Picture</div>
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>六段架构，一条主线</h2>
+    <p class="lead" style="margin-bottom:2vh" data-anim>文档解析切片 → 向量知识库构建 → LangChain RAG 检索增强 → LangGraph 状态工作流 → 思考-检索-审核闭环 → 输出标准答案。</p>
+    <div class="pipeline-section">
+      <div class="pipeline-label">数据流 · Data Flow</div>
+      <div class="pipeline" data-cols="3">
+        <div class="step" data-anim="step">
+          <div class="step-nb">01</div>
+          <div class="step-title">文档解析切片</div>
+          <div class="step-desc">企业文档 → 语义分块</div>
+        </div>
+        <div class="step" data-anim="step">
+          <div class="step-nb">02</div>
+          <div class="step-title">向量知识库</div>
+          <div class="step-desc">Embeddings + Chroma 落盘</div>
+        </div>
+        <div class="step" data-anim="step">
+          <div class="step-nb">03</div>
+          <div class="step-title">RAG 检索增强</div>
+          <div class="step-desc">Top3 相似资料召回</div>
+        </div>
+        <div class="step" data-anim="step">
+          <div class="step-nb">04</div>
+          <div class="step-title">状态工作流</div>
+          <div class="step-desc">StateGraph 三节点编排</div>
+        </div>
+        <div class="step" data-anim="step">
+          <div class="step-nb">05</div>
+          <div class="step-title">审核闭环</div>
+          <div class="step-desc">不合规自动重生成</div>
+        </div>
+        <div class="step" data-anim="step">
+          <div class="step-nb">06</div>
+          <div class="step-title">标准答案</div>
+          <div class="step-desc">有据可查的最终回复</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 06 · Architecture</div>
+    <div>Pipeline · 按空格推进</div>
+  </div>
+</section>
+
+<!-- ========== S4 Step1 知识库 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>代码实现 · Step 01</div>
+    <div>L06 · 04 / 17</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>第一步 · 知识库初始化</div>
+      <h2 class="h-md" data-anim>复用第 3 课的 RAG 能力</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 加载企业产品文档</span>
+docs = TextLoader(
+    <span class="str">"enterprise_product_doc.txt"</span>).load()
+
+<span class="cmt"># 文本切片</span>
+split_docs = splitter.split_documents(docs)
+
+<span class="cmt"># 向量化入库（落盘持久化）</span>
+vector_db = Chroma.from_documents(
+    documents=split_docs,
+    embedding=OpenAIEmbeddings(),
+    persist_directory=<span class="str">"./chroma_db"</span>)
+
+<span class="cmt"># 构建检索器：每次召回 Top3</span>
+retriever = vector_db.as_retriever(
+    search_k=<span class="str">3</span>)</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">离线一次，在线复用</div>
+        <div class="d">知识库构建是离线任务；persist_directory 落盘后服务启动直接加载</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">参数沿用</div>
+        <div class="d">chunk_size 500 / overlap 50 / search_k 3——第 3 课调优结论直接复用</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">生产提醒</div>
+        <div class="d">文档更新要走"重建-校验-切换"流程，不要热改向量库</div>
+      </div>
+      <div class="callout" data-anim>
+        十二行代码，企业知识库就绪。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 06 · Knowledge Base</div>
+    <div>Load → Split → Chroma</div>
+  </div>
+</section>
+
+<!-- ========== S5 Step2 工具与提示词 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>代码实现 · Step 02</div>
+    <div>L06 · 05 / 17</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>第二步 · 工具与提示词</div>
+      <h2 class="h-md" data-anim>检索器变成工具</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">@tool</span>
+<span class="kw">def</span> product_query_tool(query: str) -> str:
+    <span class="str">"""企业产品知识库查询工具，
+    用于解答产品相关问题。
+    Args:
+        query: 用户产品相关问题
+    """</span>
+    <span class="kw">return</span> retriever.invoke(query)
+
+tools = [product_query_tool, calculator_tool]
+
+customer_prompt = ChatPromptTemplate.from_messages([
+    (<span class="str">"system"</span>, <span class="str">"你是专业企业智能客服，基于知识库"</span>
+     <span class="str">"内容精准回答，禁止编造信息，回答简洁"</span>
+     <span class="str">"专业。若知识库无相关内容，如实告知"</span>),
+    (<span class="str">"human"</span>, <span class="str">"用户问题：{question}\n"</span>
+     <span class="str">"参考资料：{context}"</span>),
+])</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">检索器即工具</div>
+        <div class="d">把 retriever 包进 @tool——知识库从此成为 Agent 可调度的能力</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">docstring 别偷懒</div>
+        <div class="d">写清"用于解答产品相关问题"——模型据此判断何时该查库</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">system 三条铁律</div>
+        <div class="d">基于知识库 / 禁止编造 / 无内容如实告知——提示词层反幻觉三连</div>
+      </div>
+      <div class="callout" data-anim>
+        <span class="hi">工具给能力，提示词给规矩。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 06 · Tools × Prompt</div>
+    <div>@tool × ChatPromptTemplate</div>
+  </div>
+</section>
+
+<!-- ========== S6 Step3 状态与检索节点 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>代码实现 · Step 03</div>
+    <div>L06 · 06 / 17</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>第三步 · 状态与节点</div>
+      <h2 class="h-md" data-anim>先定 State，再写节点</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 1. 自定义全局状态</span>
+<span class="kw">class</span> CustomerAgentState(TypedDict):
+    messages: Annotated[
+        Sequence[BaseMessage], add_messages]
+    context: <span class="kw">str</span>
+    answer: <span class="kw">str</span>
+    review_pass: <span class="kw">bool</span>
+
+<span class="cmt"># 2. 检索节点</span>
+<span class="kw">def</span> retrieve_node(state) -> dict:
+    <span class="str">"""检索节点：获取知识库上下文"""</span>
+    question = state[<span class="str">"messages"</span>][-<span class="str">1</span>].content
+    context_docs = retriever.invoke(question)
+    <span class="kw">return</span> {<span class="str">"context"</span>: <span class="str">"\n"</span>.join(
+        [d.page_content <span class="kw">for</span> d <span class="kw">in</span> context_docs])}</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">状态四字段</div>
+        <div class="d">messages 对话史 + context 资料 + answer 答案 + review_pass 审核位</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">单一职责</div>
+        <div class="d">retrieve_node 只做一件事：取最新问题 → 查库 → 写回 context</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">返回局部更新</div>
+        <div class="d">返回 {"context": ...}，框架自动合并进全局状态</div>
+      </div>
+      <div class="callout" data-anim>
+        生成节点与审核节点在下一页——<span class="hi">先记住节点三要素：读状态、做事、返回更新。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 06 · State × Nodes</div>
+    <div>TypedDict × retrieve_node</div>
+  </div>
+</section>
+
+<!-- ========== S7 幕封 闭环工作流 ========== -->
+<section class="slide hero light">
+  <div class="chrome">
+    <div>第二幕 · 闭环工作流</div>
+    <div>Act · 07 / 17</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>ACT · The Review Loop</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>审核-重试闭环</h1>
+    <p class="lead" style="max-width:58vw" data-anim>生成、审核、路由三节点连成回路——大幅降低幻觉率的关键设计。</p>
+  </div>
+  <div class="foot">
+    <div>第二幕引子 · 闭环迭代</div>
+    <div>— · —</div>
+  </div>
+</section>
+
+<!-- ========== S8 生成与审核节点 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>闭环工作流 · 节点实现</div>
+    <div>L06 · 08 / 17</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>生成 × 审核 · Two Nodes</div>
+      <h2 class="h-md" data-anim>generate 与 review</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> generate_node(state) -> dict:
+    <span class="str">"""答案生成节点"""</span>
+    prompt = customer_prompt.format(
+        question=state[<span class="str">"messages"</span>][-<span class="str">1</span>].content,
+        context=state[<span class="str">"context"</span>])
+    <span class="kw">return</span> {<span class="str">"answer"</span>:
+        llm.invoke(prompt).content}
+
+<span class="kw">def</span> review_node(state) -> dict:
+    <span class="str">"""答案审核节点：判断是否合规"""</span>
+    res = llm.invoke(f<span class="str">"""请审核客服回答是否合规：
+无幻觉、贴合问题、基于参考资料。
+回答：{state['answer']}
+仅返回 True/False"""</span>)
+    <span class="kw">return</span> {<span class="str">"review_pass"</span>:
+        res.content.strip() == <span class="str">"True"</span>}</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">生成节点</div>
+        <div class="d">模板填充 question + context → 生成 → 写回 answer</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">审核节点</div>
+        <div class="d">用另一个 LLM 调用当"质检员"，只输出 True / False</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">审核三标准</div>
+        <div class="d">无幻觉、贴合问题、基于参考资料——可按业务随时增删规则</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">强约束输出</div>
+        <div class="d">"仅返回 True/False"——让审核结果可程序化判断</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 06 · generate × review</div>
+    <div>质检员是另一个 LLM 调用</div>
+  </div>
+</section>
+
+<!-- ========== S9 组图与运行 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>闭环工作流 · 组装运行</div>
+    <div>L06 · 09 / 17</div>
+  </div>
+  <div class="frame grid-2-7-5" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>第四步 · 组图 + 调用测试</div>
+      <h2 class="h-md" data-anim>连边、编译、跑通</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim>graph = StateGraph(CustomerAgentState)
+graph.add_node(<span class="str">"retrieve"</span>, retrieve_node)
+graph.add_node(<span class="str">"generate"</span>, generate_node)
+graph.add_node(<span class="str">"review"</span>, review_node)
+
+graph.add_edge(START, <span class="str">"retrieve"</span>)
+graph.add_edge(<span class="str">"retrieve"</span>, <span class="str">"generate"</span>)
+graph.add_edge(<span class="str">"generate"</span>, <span class="str">"review"</span>)
+graph.add_conditional_edges(
+    <span class="str">"review"</span>, route_review,
+    {<span class="str">"end"</span>: END, <span class="str">"generate"</span>: <span class="str">"generate"</span>})
+
+customer_agent = graph.compile()
+
+<span class="cmt"># 调用测试</span>
+res = customer_agent.invoke({
+    <span class="str">"messages"</span>: [(<span class="str">"user"</span>,
+     <span class="str">"咱们企业产品的售后保障政策是什么？"</span>)]})
+<span class="kw">print</span>(<span class="str">"最终客服回答："</span>, res[<span class="str">"answer"</span>])</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">三条固定边</div>
+        <div class="d">START → retrieve → generate → review，主链路走死</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">一条条件边</div>
+        <div class="d">review 出发的路由：通过 → END；不通过 → 回 generate</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">验证方式</div>
+        <div class="d">跑一条知识库内的问题 + 一条库外问题，看回答是否"如实告知"</div>
+      </div>
+      <div class="callout" data-anim>
+        至此，完整 Agent 跑通——<span class="hi">三十行核心代码。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 06 · Compile &amp; Run</div>
+    <div>3 固定边 + 1 条件边</div>
+  </div>
+</section>
+
+<!-- ========== S10 项目亮点 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>实战项目 · Highlights</div>
+    <div>L06 · 10 / 17</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>复盘 · Four Highlights</div>
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>项目四大亮点</h2>
+    <p class="lead" style="margin-bottom:3vh" data-anim>不只是"能跑"——每一处设计都有工程理由。</p>
+    <div class="grid-4">
+      <div class="pillar" data-anim style="padding:2.5vh 1.5vw; border-left:3px solid currentColor">
+        <div class="ic">01</div>
+        <div class="t" style="font-size:1.7vw">闭环迭代</div>
+        <div class="d">条件路由实现审核-重试，大幅降低幻觉率——答案"不过审不出门"</div>
+      </div>
+      <div class="pillar" data-anim style="padding:2.5vh 1.5vw; border-left:3px solid currentColor">
+        <div class="ic">02</div>
+        <div class="t" style="font-size:1.7vw">模块解耦</div>
+        <div class="d">检索、生成、审核节点独立拆分，迭代维护互不牵连</div>
+      </div>
+      <div class="pillar" data-anim style="padding:2.5vh 1.5vw; border-left:3px solid currentColor">
+        <div class="ic">03</div>
+        <div class="t" style="font-size:1.7vw">扩展性极强</div>
+        <div class="d">新增工具、新增审核规则、新增知识库——都是"加一个节点/函数"的事</div>
+      </div>
+      <div class="pillar" data-anim style="padding:2.5vh 1.5vw; border-left:3px solid currentColor">
+        <div class="ic">04</div>
+        <div class="t" style="font-size:1.7vw">工程落地</div>
+        <div class="d">适配企业真实客服场景，支持私有化部署，非演示玩具</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3.5vh" data-anim>
+      <span class="hi">把亮点讲给面试官/老板听</span>——每一条都对应一个可展示的设计决策。
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 06 · Highlights</div>
+    <div>闭环 × 解耦 × 扩展 × 落地</div>
+  </div>
+</section>
+
+<!-- ========== S11 幕封 工程化 ========== -->
+<section class="slide hero light">
+  <div class="chrome">
+    <div>第三幕 · 工程化</div>
+    <div>Act III · 11 / 17</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>ACT III · Engineering</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>从能跑到好用</h1>
+    <p class="lead" style="max-width:58vw" data-anim>性能优化、问题排查、链路追踪——Agent 工程化的最后一公里。</p>
+  </div>
+  <div class="foot">
+    <div>第三幕引子 · 工程化优化</div>
+    <div>— · —</div>
+  </div>
+</section>
+
+<!-- ========== S12 性能优化 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>工程化 · Performance</div>
+    <div>L06 · 12 / 17</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>三个优化抓手 · Performance</div>
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>性能优化方案</h2>
+    <p class="lead" style="margin-bottom:3vh" data-anim>检索精度、生成成本、上下文质量——各管一段。</p>
+    <div class="grid-3">
+      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
+        <div class="ic">R</div>
+        <div class="t" style="font-size:1.9vw">切片优化</div>
+        <div class="d">按文档类型调整 chunk_size 与重叠度；结构化文档按标题切段——提升检索精度</div>
+      </div>
+      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
+        <div class="ic">P</div>
+        <div class="t" style="font-size:1.9vw">参数调优</div>
+        <div class="d">低 temperature 保证严谨；max_tokens 限制输出——回答质量与 token 成本双控</div>
+      </div>
+      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
+        <div class="ic">M</div>
+        <div class="t" style="font-size:1.9vw">记忆分层</div>
+        <div class="d">短期 BufferMemory + 长期向量记忆——平衡 token 占用与上下文完整性</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3.5vh" data-anim>
+      优化顺序：<span class="hi">先测基线，再单变量调整</span>——一次只动一个参数，否则归因不了。
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 06 · Performance</div>
+    <div>切片 × 参数 × 记忆</div>
+  </div>
+</section>
+
+<!-- ========== S13 问题排查 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>工程化 · Troubleshooting</div>
+    <div>L06 · 13 / 17</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>运维手册 · Troubleshooting</div>
+    <h2 class="h-xl" data-anim>四大故障排查表</h2>
+    <div style="margin-top:4vh">
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 11rem">
+        <div class="k" style="font-size:1.3vw">Agent 幻觉</div>
+        <div class="v">答案脱离知识库凭空发挥</div>
+        <div class="m">强化 RAG + 审核节点 + 限制自由生成</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 11rem">
+        <div class="k" style="font-size:1.3vw">工具调用失败</div>
+        <div class="v">选错工具、参数畸形、执行报错</div>
+        <div class="m">优化描述 + 参数校验 + 异常重试</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 11rem">
+        <div class="k" style="font-size:1.3vw">上下文丢失</div>
+        <div class="v">长对话后模型"失忆"，关联断裂</div>
+        <div class="m">换 SummaryMemory 压缩历史</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 11rem">
+        <div class="k" style="font-size:1.3vw">工作流卡死</div>
+        <div class="v">循环无出口，token 燃烧不止</div>
+        <div class="m">超时机制 + 循环限制 + 断点续跑</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3.5vh" data-anim>
+      <span class="hi">把这张表贴在工位上</span>——线上故障时按行排查，别凭感觉乱改。
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 06 · Troubleshooting</div>
+    <div>幻觉 × 工具 × 记忆 × 死循环</div>
+  </div>
+</section>
+
+<!-- ========== S14 LangSmith 调试 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>工程化 · Debugging</div>
+    <div>L06 · 14 / 17</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>可视化链路 · LangSmith</div>
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>LangSmith 调试技巧</h2>
+    <p class="lead" style="margin-bottom:3vh" data-anim>Agent 工程开发的必备调试工具——每一次执行都有"行车记录仪"。</p>
+    <div class="grid-3">
+      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
+        <div class="ic">01</div>
+        <div class="t" style="font-size:1.9vw">链路回放</div>
+        <div class="d">任意一次执行的完整轨迹可回放：哪个节点、什么顺序、循环几次</div>
+      </div>
+      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
+        <div class="ic">02</div>
+        <div class="t" style="font-size:1.9vw">输入输出</div>
+        <div class="d">每个节点的 prompt 与响应逐层展开——检索失效、提示词问题一眼定位</div>
+      </div>
+      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
+        <div class="ic">03</div>
+        <div class="t" style="font-size:1.9vw">延迟分析</div>
+        <div class="d">各节点耗时柱状图——找到最慢的一环，优化才有靶子</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3.5vh" data-anim>
+      排查顺序口诀：<span class="hi">先检索、再提示词、后工具、最后模型输出</span>。
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 06 · LangSmith</div>
+    <div>回放 × 输入输出 × 延迟</div>
+  </div>
+</section>
+
+<!-- ========== S15 课程总结 ========== -->
+<section class="slide hero dark" data-animate="quote">
+  <div class="chrome">
+    <div>课程总结 · Wrap-up</div>
+    <div>L06 · 15 / 17</div>
+  </div>
+  <div class="frame" style="display:grid; gap:4.5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>Quote · 毕业寄语</div>
+    <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:4.4vw; line-height:1.3; letter-spacing:-.01em; max-width:80vw">
+      <span data-anim="line" style="display:block">从调用 API，到交付系统——</span>
+      <span data-anim="line" style="display:block">这六讲给你的是一套</span>
+      <span data-anim="line" style="display:block">可落地的 Agent 工程方法。</span>
+    </blockquote>
+    <div class="meta-row" data-anim style="max-width:78vw">
+      <span>01 认知架构</span><span>→</span><span>02 模型提示词链记忆</span><span>→</span><span>03 工具RAG</span><span>→</span><span>04 Agent实战</span><span>→</span><span>05 LangGraph</span><span>→</span><span>06 毕业实战</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 06 · Wrap-up</div>
+    <div>— 六讲全程 完 —</div>
+  </div>
+</section>
+
+<!-- ========== S16 习题 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>课后习题 · Homework</div>
+    <div>L06 · 16 / 17</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>HOMEWORK · 毕业综合大作业</div>
+    <h2 class="h-xl" data-anim>第 6 课习题</h2>
+    <div style="margin-top:3.5vh; display:flex; flex-direction:column">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q1</div>
+        <div class="v">【选择】审核节点 review_pass=False 时，工作流的走向是？&nbsp;&nbsp;A. 直接输出答案&nbsp;&nbsp;B. 回到 retrieve 重新检索&nbsp;&nbsp;C. 回到 generate 重新生成&nbsp;&nbsp;D. 报错终止</div>
+        <div class="qtag">选择</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q2</div>
+        <div class="v">【简答】本项目通过哪三层机制降低幻觉率？请按"提示词层 → 检索层 → 工作流层"分别说明。</div>
+        <div class="qtag">简答</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q3</div>
+        <div class="v">【简答】"工作流卡死"的三道保险丝分别是什么？各自防住什么场景？</div>
+        <div class="qtag">简答</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q4</div>
+        <div class="v">【大作业】在智能客服 Agent 基础上完成三项升级：① 新增一个"退换货费用计算"工具；② 审核节点增加新规则（答案必须包含免责声明，否则不通过）；③ 开启 LangSmith 全链路追踪，归档一次"首次审核不过 → 自动重生成 → 二次过审"的完整 trace。</div>
+        <div class="qtag">大作业</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q5</div>
+        <div class="v">【思考】如果这个客服 Agent 要交付给 1000 人同时使用，你会优先做哪些工程改造？（提示：并发、缓存、监控、成本）</div>
+        <div class="qtag">思考</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>第 6 课 · 5 题 · 含毕业大作业</div>
+    <div>选择 × 1 · 简答 × 2 · 大作业 × 1 · 思考 × 1</div>
+  </div>
+</section>
+
+<!-- ========== S17 结束页 ========== -->
+<section class="slide hero light">
+  <div class="chrome">
+    <div>拓展方向 · What's Next</div>
+    <div>Course Complete</div>
+  </div>
+  <div class="frame" style="display:grid; gap:4.5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>结课 · Keep Building</div>
+    <h1 class="h-hero" style="font-size:7.5vw" data-anim>继续构建</h1>
+    <p class="lead" style="max-width:60vw" data-anim>
+      基于毕业项目快速拓展：多智能体协作系统 · 自动化办公 Agent · 知识库问答平台 · 行业专属 Agent。
+    </p>
+    <div class="meta-row" data-anim>
+      <span>多模态 Agent</span><span>·</span><span>部署上线</span><span>·</span><span>向量库优化</span><span>·</span><span>评估体系</span><span>·</span><span>自定义模型适配</span>
+    </div>
+    <div class="meta-row" data-anim>
+      <span>感谢完成全部六讲 · 习题提交后结课</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>AI Agent 开发框架实战 · 全六讲</div>
+    <div>— Course Complete —</div>
+  </div>
+</section>
+
+
+</div>
+
+<div id="nav"></div>
+
+<script>
+const VS = `attribute vec2 position;void main(){gl_Position=vec4(position,0.0,1.0);}`;
+
+const FS_DARK = `precision highp float;
+uniform vec2 u_resolution;uniform float u_time;uniform vec2 u_mouse;
+vec3 palette(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_resolution.xy;
+  vec2 p=uv*2.0-1.0;p.x*=u_resolution.x/u_resolution.y;
+  vec2 m=u_mouse*2.0-1.0;m.x*=u_resolution.x/u_resolution.y;
+  float md=length(p-m);
+  float mr=sin(md*15.0-u_time*4.0)*exp(-md*3.0);p+=mr*0.08;
+  vec2 p0=p;
+  for(float i=1.0;i<4.0;i++){
+    p.x+=0.1/i*sin(i*3.0*p.y+u_time*0.4)+0.05;
+    p.y+=0.1/i*cos(i*2.0*p.x+u_time*0.3)-0.05;
+  }
+  float r=length(p);float ang=atan(p.y,p.x);
+  vec3 a=vec3(0.12,0.12,0.13);
+  vec3 b=vec3(0.03,0.04,0.05);
+  vec3 c=vec3(1.0,1.0,1.0);
+  vec3 d=vec3(0.1,0.2,0.4);
+  vec3 col=palette(r*1.5+p0.x*0.5+u_time*0.1,a,b,c,d);
+  float disp=sin(r*25.0-u_time*1.5+ang*2.0)*0.5+0.5;
+  col+=vec3(disp*0.015,disp*0.01,disp*0.02);
+  float hi=pow(sin(p.x*4.0+p.y*3.0+u_time)*0.5+0.5,8.0);
+  col+=hi*0.08;
+  vec3 base=vec3(0.05,0.05,0.06);
+  col=mix(base,col,0.85);
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const FS_LIGHT = `precision highp float;
+uniform vec2 u_resolution;uniform float u_time;uniform vec2 u_mouse;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){
+  vec2 i=floor(p),f=fract(p);
+  float a=hash(i),b=hash(i+vec2(1,0));
+  float c=hash(i+vec2(0,1)),d=hash(i+vec2(1,1));
+  vec2 u=f*f*(3.0-2.0*f);
+  return mix(a,b,u.x)+(c-a)*u.y*(1.0-u.x)+(d-b)*u.x*u.y;
+}
+float fbm(vec2 p){
+  float v=0.0,a=0.5;
+  mat2 m=mat2(0.80,0.60,-0.60,0.80);
+  for(int i=0;i<5;i++){v+=a*noise(p);p=m*p*2.02;a*=0.5;}
+  return v;
+}
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_resolution.xy;
+  vec2 p=uv;p.x*=u_resolution.x/u_resolution.y;
+  vec2 m=u_mouse;m.x*=u_resolution.x/u_resolution.y;
+  vec2 md=p-m;float dl=length(md);
+  p+=normalize(md+vec2(0.0001))*exp(-dl*5.0)*0.03;
+  vec2 q=vec2(fbm(p*1.8+u_time*0.07),fbm(p*1.8+vec2(5.2,1.3)+u_time*0.06));
+  vec2 r=vec2(fbm(p*2.0+q*1.3+vec2(1.7,9.2)+u_time*0.05),
+              fbm(p*2.0+q*1.3+vec2(8.3,2.8)+u_time*0.04));
+  float f=fbm(p*2.2+r*1.5);
+  vec3 silverDark=vec3(0.86,0.85,0.84);
+  vec3 paper=vec3(0.955,0.945,0.925);
+  vec3 col=mix(silverDark,paper,f);
+  float ph=r.x*2.2+u_time*0.35;
+  col+=vec3(0.78,0.62,0.92)*sin(ph)*0.055;
+  col+=vec3(0.55,0.72,0.95)*sin(ph*0.8+2.0)*0.05;
+  float hl=smoothstep(0.48,0.92,f);
+  col+=hl*0.06;
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const mouse={x:0.5,y:0.5};
+addEventListener('mousemove',e=>{mouse.x=e.clientX/innerWidth;mouse.y=e.clientY/innerHeight});
+
+function bootGL(canvasId, fsSrc){
+  const canvas=document.getElementById(canvasId);
+  const gl=canvas.getContext('webgl',{alpha:false,antialias:true});
+  if(!gl) return ()=>false;
+  const mk=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);return sh};
+  const prog=gl.createProgram();
+  gl.attachShader(prog,mk(gl.VERTEX_SHADER,VS));
+  gl.attachShader(prog,mk(gl.FRAGMENT_SHADER,fsSrc));
+  gl.linkProgram(prog);gl.useProgram(prog);
+  const buf=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
+  const pos=gl.getAttribLocation(prog,'position');
+  gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+  const lRes=gl.getUniformLocation(prog,'u_resolution');
+  const lT=gl.getUniformLocation(prog,'u_time');
+  const lM=gl.getUniformLocation(prog,'u_mouse');
+  const resize=()=>{
+    const d=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=innerWidth*d;canvas.height=innerHeight*d;
+    gl.viewport(0,0,canvas.width,canvas.height);
+  };
+  addEventListener('resize',resize);resize();
+  return (tSec)=>{
+    gl.uniform2f(lRes,canvas.width,canvas.height);
+    gl.uniform1f(lT,tSec);
+    gl.uniform2f(lM,mouse.x,1-mouse.y);
+    gl.drawArrays(gl.TRIANGLES,0,6);
+    return true;
+  };
+}
+const drawDark=bootGL('bg-dark',FS_DARK);
+const drawLight=bootGL('bg-light',FS_LIGHT);
+const t0=Date.now();
+(function loop(){
+  const t=(Date.now()-t0)/1000;
+  drawDark(t);drawLight(t);
+  requestAnimationFrame(loop);
+})();
+
+// =============== 导航 ===============
+const deck=document.getElementById('deck');
+const slides=deck.querySelectorAll('.slide');
+const nav=document.getElementById('nav');
+let idx=0,total=slides.length,lock=false;
+
+deck.style.width=(total*100)+'vw';
+
+slides.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.className='dot';b.dataset.i=i;b.setAttribute('aria-label','Page '+(i+1));
+  b.onclick=()=>go(i);
+  nav.appendChild(b);
+});
+
+function go(n){
+  if(lock)return;
+  idx=Math.max(0,Math.min(total-1,n));
+  deck.style.transform=`translateX(${-idx*100}vw)`;
+  nav.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
+  const el=slides[idx];
+  const th=el.dataset.theme || (el.classList.contains('light')?'light':(el.classList.contains('dark')?'dark':'dark'));
+  document.body.classList.toggle('light-bg',th==='light');
+  if(window.__playSlide) setTimeout(()=>window.__playSlide(idx), 450);
+  lock=true;setTimeout(()=>lock=false,700);
+}
+
+/* =============== ESC 索引视图 =============== */
+let overviewOn=false;
+const ov=document.createElement('div');
+ov.id='overview';
+ov.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(var(--ink-rgb),.92);backdrop-filter:blur(12px);display:none;overflow-y:auto;padding:4vh 4vw';
+document.body.appendChild(ov);
+
+function buildOverview(){
+  ov.innerHTML='';
+  const grid=document.createElement('div');
+  grid.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:2vh 1.6vw;max-width:90vw;margin:0 auto';
+  slides.forEach((s,i)=>{
+    const card=document.createElement('div');
+    card.style.cssText='cursor:pointer;border-radius:6px;overflow:hidden;border:2px solid '+(i===idx?'rgba(var(--paper-rgb),.8)':'rgba(var(--paper-rgb),.15)')+';transition:border-color .2s';
+    card.onmouseenter=()=>card.style.borderColor='rgba(var(--paper-rgb),.6)';
+    card.onmouseleave=()=>card.style.borderColor=i===idx?'rgba(var(--paper-rgb),.8)':'rgba(var(--paper-rgb),.15)';
+    const wrap=document.createElement('div');
+    wrap.style.cssText='width:100%;aspect-ratio:16/9;overflow:hidden;position:relative;pointer-events:none;background:'+(s.classList.contains('light')?'var(--paper)':'var(--ink)');
+    const clone=s.cloneNode(true);
+    clone.style.cssText='width:100vw;height:100vh;transform:scale('+(1/4.5)+');transform-origin:top left;position:absolute;top:0;left:0;pointer-events:none';
+    wrap.appendChild(clone);
+    const label=document.createElement('div');
+    label.style.cssText='padding:6px 10px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--paper);opacity:.7';
+    label.textContent=(i+1)+' / '+total;
+    card.appendChild(wrap);
+    card.appendChild(label);
+    card.onclick=()=>{toggleOverview();go(i)};
+    grid.appendChild(card);
+  });
+  ov.appendChild(grid);
+}
+
+function toggleOverview(){
+  overviewOn=!overviewOn;
+  if(overviewOn){buildOverview();ov.style.display='block';}
+  else{ov.style.display='none';}
+}
+
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();toggleOverview();return;}
+  if(overviewOn)return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '||e.key==='ArrowDown'){
+    if(window.__pipeAdvance && window.__pipeAdvance()) return;
+    go(idx+1);
+    return;
+  }
+  if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='ArrowUp')go(idx-1);
+  if(e.key==='Home')go(0);
+  if(e.key==='End')go(total-1);
+});
+
+let wheelTO=null,wheelAcc=0;
+addEventListener('wheel',e=>{
+  wheelAcc+=e.deltaY+e.deltaX;
+  if(Math.abs(wheelAcc)>50){
+    if(wheelAcc>0 && window.__pipeAdvance && window.__pipeAdvance()){
+      wheelAcc=0;
+    }else{
+      go(idx+(wheelAcc>0?1:-1));wheelAcc=0;
+    }
+  }
+  clearTimeout(wheelTO);wheelTO=setTimeout(()=>wheelAcc=0,150);
+},{passive:true});
+
+let tx=0,ty=0;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{
+  const dx=(e.changedTouches[0].clientX-tx);
+  const dy=(e.changedTouches[0].clientY-ty);
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){
+    if(dx<0 && window.__pipeAdvance && window.__pipeAdvance()) return;
+    go(idx+(dx<0?1:-1));
+  }
+},{passive:true});
+
+go(0);
+</script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>lucide.createIcons();</script>
+
+<script type="module">
+let motion;
+try {
+  motion = await import('./assets/motion.min.js');
+} catch(e1) {
+  try {
+    motion = await import('https://cdn.jsdelivr.net/npm/motion@11.11.17/+esm');
+  } catch(e2) {
+    console.warn('[motion] local + CDN both failed, disabling animations', e1, e2);
+    document.querySelectorAll('[data-anim]').forEach(el=>{el.style.opacity='1';el.style.transform='none'});
+    document.querySelectorAll('[data-animate="pipeline"] [data-anim]').forEach(el=>el.style.opacity='1');
+  }
+}
+
+if(motion){
+  const { animate, stagger } = motion;
+  document.body.classList.add('motion-ready');
+  const EASE = [.22, 1, .36, 1];
+  const slides = [...document.querySelectorAll('.slide')];
+  let pipeStep = -1;
+  let lastIdx = -1;
+
+  function resetAnims(slide){
+    slide.querySelectorAll('[data-anim]').forEach(el=>{
+      el.style.opacity='';
+      el.style.transform='';
+    });
+  }
+
+  function playSlide(i){
+    const slide = slides[i];
+    if(!slide) return;
+    lastIdx = i;
+    const recipe = slide.dataset.animate || (slide.classList.contains('hero') ? 'hero' : 'cascade');
+
+    if(recipe === 'pipeline'){
+      pipeStep = -1;
+      slide.querySelectorAll('[data-anim]').forEach(el=>{
+        el.style.opacity='0.15';
+        el.style.transform='none';
+      });
+      return;
+    }
+
+    resetAnims(slide);
+    const all = [...slide.querySelectorAll('[data-anim]')];
+    if(!all.length) return;
+
+    if(recipe === 'directional'){
+      const lefts  = all.filter(el=>el.dataset.anim==='left');
+      const divs   = all.filter(el=>el.dataset.anim==='divider');
+      const rights = all.filter(el=>el.dataset.anim==='right');
+      const others = all.filter(el=>!['left','right','divider'].includes(el.dataset.anim));
+      if(others.length) animate(others, {opacity:[0,1], y:[12,0]}, {duration:.6, delay:stagger(.1, {start:.15}), easing:EASE});
+      if(lefts.length)  animate(lefts,  {opacity:[0,1], x:[-24,0]}, {duration:.8, delay:.35, easing:EASE});
+      if(divs.length)   animate(divs,   {opacity:[0,.25]},          {duration:.5, delay:.9});
+      if(rights.length) animate(rights, {opacity:[0,1], x:[24,0]},  {duration:.8, delay:1.0, easing:EASE});
+      return;
+    }
+
+    if(recipe === 'quote'){
+      const lines = all.filter(el=>el.dataset.anim==='line');
+      const others = all.filter(el=>el.dataset.anim!=='line');
+      if(others.length) animate(others, {opacity:[0,1], y:[8,0]},    {duration:.6, delay:stagger(.12, {start:.2}), easing:EASE});
+      if(lines.length)  animate(lines,  {opacity:[.35,1], y:[10,0]}, {duration:.8, delay:stagger(.55, {start:.5}), easing:EASE});
+      return;
+    }
+
+    if(recipe === 'hero'){
+      animate(all, {opacity:[0,1], y:[14,0]}, {duration:.9, delay:stagger(.16, {start:.2}), easing:EASE});
+      return;
+    }
+
+    // default: cascade
+    animate(all, {opacity:[0,1], y:[16,0]}, {duration:.75, delay:stagger(.1, {start:.15}), easing:EASE});
+  }
+
+  function pipeAdvance(){
+    const slide = slides[lastIdx];
+    if(!slide || slide.dataset.animate !== 'pipeline') return false;
+    const steps  = [...slide.querySelectorAll('[data-anim="step"]')];
+    const arrows = [...slide.querySelectorAll('[data-anim="arrow"]')];
+    if(pipeStep >= steps.length - 1) return false;
+    pipeStep++;
+    animate(steps[pipeStep], {opacity:[0.15,1], y:[8,0]}, {duration:.5, easing:EASE});
+    if(pipeStep > 0 && arrows[pipeStep-1]){
+      animate(arrows[pipeStep-1], {opacity:[0.15,.7]}, {duration:.3, delay:.15});
+    }
+    return true;
+  }
+
+  window.__playSlide = playSlide;
+  window.__pipeAdvance = pipeAdvance;
+
+  playSlide(0);
+}
+</script>
+</body>
+</html>

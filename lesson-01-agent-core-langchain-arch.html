@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第1课 · AI Agent 核心认知与 LangChain 架构 · AI Agent 开发框架实战</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* ============ 主题色(靛蓝瓷 Indigo Porcelain) ============ */
+    --ink:#0a1f3d;
+    --ink-rgb:10,31,61;
+    --paper:#f1f3f5;
+    --paper-rgb:241,243,245;
+    --paper-tint:#e4e8ec;
+    --ink-tint:#152a4a;
+
+    /* ============ 字体(跨主题固定) ============ */
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
+    --serif-en:"Playfair Display","Source Serif 4",Georgia,serif;
+    --serif-body-en:"Source Serif 4",Georgia,serif;
+    --serif-zh:"Noto Serif SC",source-han-serif-sc,serif;
+    --sans-zh:"Noto Sans SC",source-han-sans-sc,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font-family:var(--sans-zh);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+
+  /* ============ WebGL 双背景 ============ */
+  canvas.bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block;transition:opacity 1.2s ease}
+  canvas#bg-light{opacity:0}
+  canvas#bg-dark{opacity:1}
+  body.light-bg canvas#bg-light{opacity:1}
+  body.light-bg canvas#bg-dark{opacity:0}
+
+  /* ============ Deck 容器 + 翻页 ============ */
+  #deck{position:fixed;inset:0;width:10000vw;height:100vh;display:flex;flex-wrap:nowrap;transition:transform .9s cubic-bezier(.77,0,.175,1);z-index:10;will-change:transform}
+  .slide{width:100vw;height:100vh;flex:0 0 100vw;position:relative;padding:6vh 6vw 10vh 6vw;display:flex;flex-direction:column;overflow:hidden}
+  .slide.light{color:var(--ink);background:var(--paper)}
+  .slide.dark{color:var(--paper);background:var(--ink)}
+
+  .slide::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;transition:background .7s ease}
+  .slide.light::before{background:rgba(var(--paper-rgb),.78);backdrop-filter:blur(3px)}
+  .slide.dark::before{background:rgba(var(--ink-rgb),.78);backdrop-filter:blur(3px)}
+  .slide.hero.light::before{background:rgba(var(--paper-rgb),.16);backdrop-filter:none}
+  .slide.hero.dark::before{background:rgba(var(--ink-rgb),.12);backdrop-filter:none}
+  .slide.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+  .slide.hero.light::after{background:linear-gradient(180deg,rgba(var(--paper-rgb),.28) 0%,rgba(var(--paper-rgb),0) 14%,rgba(var(--paper-rgb),0) 86%,rgba(var(--paper-rgb),.28) 100%)}
+  .slide.hero.dark::after{background:linear-gradient(180deg,rgba(var(--ink-rgb),.32) 0%,rgba(var(--ink-rgb),0) 14%,rgba(var(--ink-rgb),0) 86%,rgba(var(--ink-rgb),.32) 100%)}
+
+  /* ============ Magazine chrome / foot ============ */
+  .chrome{display:flex;justify-content:space-between;align-items:flex-start;font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.7}
+  .chrome .left,.chrome .right{display:flex;gap:2.4em;align-items:center}
+  .chrome .sep{width:40px;height:1px;background:currentColor;opacity:.4}
+  .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.55}
+  .foot .title{font-family:var(--serif-zh);font-weight:400;letter-spacing:.05em;text-transform:none;opacity:.75;font-size:13px}
+
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;padding:6px 14px;border:1px solid currentColor;opacity:.85}
+  .rule{width:100%;height:1px;background:currentColor;opacity:.25;margin:3vh 0}
+  .rule.v{width:1px;height:100%;margin:0}
+
+  /* ============ 字体规则 ============ */
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.6;margin-bottom:2.6vh}
+  .display{font-family:var(--serif-en);font-weight:700;font-size:11vw;line-height:.92;letter-spacing:-.025em}
+  .display-zh{font-family:var(--serif-zh);font-weight:700;font-size:7.8vw;line-height:1.04;letter-spacing:-.005em}
+  .h1-zh{font-family:var(--serif-zh);font-weight:700;font-size:4.6vw;line-height:1.12;letter-spacing:-.005em}
+  .h2-zh{font-family:var(--serif-zh);font-weight:600;font-size:3.2vw;line-height:1.2;letter-spacing:0}
+  .h3-zh{font-family:var(--serif-zh);font-weight:500;font-size:1.9vw;line-height:1.35}
+  .body-zh{font-family:var(--sans-zh);font-weight:400;font-size:max(15px,1.22vw);line-height:1.75;opacity:.82;letter-spacing:.01em}
+  .body-serif{font-family:var(--serif-zh);font-weight:400;font-size:max(15px,1.3vw);line-height:1.65;opacity:.88}
+  .lead{font-family:var(--serif-zh);font-weight:400;font-size:1.9vw;line-height:1.4;opacity:.85}
+  .meta{font-family:var(--mono);font-size:max(11px,.88vw);letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+  .big-num{font-family:var(--serif-en);font-weight:800;font-size:10vw;line-height:.85;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .mid-num{font-family:var(--serif-en);font-weight:700;font-size:5.5vw;line-height:.88;letter-spacing:-.02em;font-feature-settings:"tnum"}
+  .ghost{font-family:var(--serif-en);font-weight:900;font-size:34vw;line-height:.8;opacity:.06;letter-spacing:-.04em;position:absolute;font-feature-settings:"tnum"}
+  em{font-style:italic;font-family:var(--serif-en)}
+  .en{font-family:var(--serif-en);font-style:italic;font-weight:500}
+
+  /* ============ 布局工具 ============ */
+  .col{display:flex;flex-direction:column;gap:2.4vh}
+  .row{display:flex;align-items:center;gap:3vw}
+  .grid-6{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:4vw 6vw;flex:1;align-content:center;padding:2vh 0}
+  .grid-9{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3vh 4vw;flex:1;align-content:center}
+  .grid-4{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:4vh 6vw;flex:1;align-content:center}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:4vw;flex:1;align-content:center}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:4vw;flex:1;align-items:center}
+  .split-55{display:grid;grid-template-columns:55fr 45fr;gap:5vw;flex:1;align-items:stretch}
+  .fill{flex:1}
+  .center{align-items:center;justify-content:center;text-align:center}
+  .bottom-left{position:absolute;left:6vw;bottom:9vh;max-width:50vw}
+  .bottom-right{position:absolute;right:6vw;bottom:9vh;max-width:50vw;text-align:right}
+  .top-right{position:absolute;right:6vw;top:6vh;text-align:right}
+
+  /* ============ Stat ============ */
+  .stat{display:flex;flex-direction:column;gap:1vh;align-items:flex-start}
+  .stat .n{font-family:var(--serif-en);font-weight:800;font-size:8vw;line-height:.88;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .stat .l{font-family:var(--sans-zh);font-size:max(13px,1.05vw);opacity:.7;margin-top:1vh;font-weight:400;line-height:1.5}
+  .stat .m{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.5;margin-bottom:.2vh}
+
+  /* ============ Callout ============ */
+  .callout{padding:3vh 2.4vw;border-left:3px solid currentColor;position:relative;font-family:var(--serif-zh);font-size:max(15px,1.2vw);line-height:1.55;opacity:.92}
+  .slide.light .callout{background:rgba(var(--ink-rgb),.05)}
+  .slide.dark .callout{background:rgba(var(--paper-rgb),.06)}
+  .callout .cite{display:block;margin-top:1.6vh;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+  .callout .q-big{font-family:var(--serif-zh);font-weight:600;font-size:max(17px,1.6vw);line-height:1.42}
+
+  /* ============ Platform ============ */
+  .plat{display:flex;flex-direction:column;justify-content:flex-end;padding:2vh 0;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35)}
+  .plat .name{font-family:var(--serif-zh);font-weight:700;font-size:1.8vw;margin-bottom:.6vh}
+  .plat .nb{font-family:var(--serif-en);font-weight:700;font-size:3.2vw;letter-spacing:-.02em;line-height:1;font-feature-settings:"tnum"}
+  .plat .sub{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.55;margin-top:.6vh}
+  .plat .fill{font-family:var(--sans-zh);font-weight:300;font-size:2.4vw;opacity:.28;letter-spacing:-.01em;line-height:1}
+
+  /* ============ Rowline ============ */
+  .rowline{display:grid;grid-template-columns:1fr 2fr 1fr;gap:2vw;padding:2.2vh 0;border-top:1px solid currentColor;align-items:center;border-color:rgba(127,127,127,.25)}
+  .rowline:last-child{border-bottom:1px solid currentColor;border-color:rgba(127,127,127,.25)}
+  .rowline .k{font-family:var(--serif-zh);font-weight:700;font-size:1.7vw}
+  .rowline .v{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.2vw);opacity:.85;line-height:1.55}
+  .rowline .m{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;justify-self:end}
+
+  /* ============ Pillar ============ */
+  .pillar{display:flex;flex-direction:column;gap:1.8vh}
+  .pillar .ic{font-family:var(--serif-en);font-style:italic;font-size:2.6vw;opacity:.45;font-weight:400}
+  .pillar .ic svg{width:2.8vw;height:2.8vw;stroke-width:1.2;opacity:.7}
+  .pillar .t{font-family:var(--serif-zh);font-weight:700;font-size:2.4vw;line-height:1.1}
+  .pillar .d{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.1vw);opacity:.76;line-height:1.6}
+
+  /* ============ Signature / Highlight ============ */
+  .sign{font-family:var(--serif-en);font-style:italic;font-weight:500;font-size:2vw;opacity:.7}
+  .hi{position:relative;display:inline}
+  .slide.dark .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--paper-rgb),.15);z-index:-1}
+  .slide.light .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--ink-rgb),.08);z-index:-1}
+
+  /* ============ Icons ============ */
+  .ico{width:1em;height:1em;display:inline-block;vertical-align:-.12em;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+  .ico-lg,.ico-md,.ico-sm{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+  .ico-lg{width:2.6vw;height:2.6vw;stroke-width:1.2;display:inline-block}
+  .ico-md{width:1.8vw;height:1.8vw;stroke-width:1.3;display:inline-block;vertical-align:-.4em}
+  .ico-sm{width:1.1vw;height:1.1vw;stroke-width:1.4;display:inline-block;vertical-align:-.15em;opacity:.7}
+
+  /* ============ 图片框 ============ */
+  .img-slot{border:1.5px dashed rgba(127,127,127,.4);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1vh;padding:2vh 2vw;font-family:var(--mono);font-size:10px;letter-spacing:.28em;text-transform:uppercase;opacity:.55;position:relative;aspect-ratio:16/9;width:100%;max-height:56vh;margin-inline:auto;box-sizing:border-box}
+  .img-slot::before{content:"";position:absolute;inset:8px;border:1px solid currentColor;opacity:.2}
+  .img-slot .plus{font-size:2vw;font-weight:300;opacity:.5;letter-spacing:0}
+  .img-slot .label{position:relative;z-index:2;text-align:center}
+  .img-slot.r-4x3{aspect-ratio:4/3}
+  .img-slot.r-3x2{aspect-ratio:3/2}
+  .img-slot.r-1x1{aspect-ratio:1/1}
+
+  .frame-img{overflow:hidden;position:relative;background:rgba(0,0,0,.04);box-sizing:border-box;width:100%;border-radius:4px}
+  .slide.dark .frame-img{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
+  .frame-img > img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+  .frame-img.fit-contain > img{object-fit:contain;object-position:center center}
+  .frame-img.r-16x9{aspect-ratio:16/9;max-height:64vh}
+  .frame-img.r-16x10{aspect-ratio:16/10;max-height:56vh}
+  .frame-img.r-4x3{aspect-ratio:4/3;max-height:56vh}
+  .frame-img.r-3x2{aspect-ratio:3/2;max-height:46vh}
+  .frame-img.r-3x4{aspect-ratio:3/4;max-height:60vh}
+  .frame-img.r-1x1{aspect-ratio:1/1;max-height:50vh}
+  .frame-img.h-16{height:16vh}
+  .frame-img.h-18{height:18vh}
+  .frame-img.h-22{height:22vh}
+  .frame-img.h-26{height:26vh}
+  .frame-img.h-28{height:28vh}
+  .frame-cap{display:flex;justify-content:space-between;align-items:baseline;gap:1vw;margin-top:.8vh;font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.72}
+  .frame-cap .pf{font-family:var(--serif-zh);font-weight:600;font-size:max(13px,1vw);letter-spacing:.04em;text-transform:none;opacity:.94}
+  .frame-cap .nb{font-family:var(--serif-en);font-style:italic;font-size:max(15px,1.2vw);letter-spacing:.02em;text-transform:none;opacity:.88}
+  .frame-cap .idx{font-family:var(--mono);opacity:.5}
+  figure.tile{display:flex;flex-direction:column;margin:0;min-width:0}
+  figure.tile > .frame-img{flex:0 0 auto}
+
+  /* ============ 导航 ============ */
+  #nav{position:fixed;left:50%;bottom:2.6vh;transform:translateX(-50%);z-index:30;display:flex;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  #nav .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:all .3s ease;border:0;padding:0}
+  #nav .dot:hover{background:rgba(255,255,255,.5);transform:scale(1.15)}
+  #nav .dot.active{background:rgba(255,255,255,.95);width:22px;border-radius:999px}
+  body.light-bg #nav{background:rgba(255,255,255,.25)}
+  body.light-bg #nav .dot{background:rgba(var(--ink-rgb),.25)}
+  body.light-bg #nav .dot.active{background:rgba(var(--ink-rgb),.9)}
+  #hint{position:fixed;bottom:3vh;right:3vw;z-index:30;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.4;mix-blend-mode:difference;color:#aaa}
+
+  /* ============ LAYOUTS API ============ */
+  .frame{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .frame.grid-2-7-5,
+  .frame.grid-2-6-6,
+  .frame.grid-2-8-4,
+  .frame.grid-3-3,
+  .frame.grid-6{display:grid}
+
+  .h-hero{font-family:var(--serif-zh);font-weight:900;font-size:10vw;line-height:.96;letter-spacing:-.02em}
+  .h-xl{font-family:var(--serif-zh);font-weight:700;font-size:6.2vw;line-height:1.08;letter-spacing:-.01em}
+  .h-sub{font-family:var(--serif-zh);font-weight:500;font-size:3.1vw;line-height:1.25;letter-spacing:0;opacity:.7}
+  .h-md{font-family:var(--serif-zh);font-weight:600;font-size:2.3vw;line-height:1.3}
+  .h-hero-en,.h-xl-en{font-family:var(--serif-en);letter-spacing:-.025em}
+
+  .lead{font-family:var(--serif-zh);font-weight:400;font-size:1.75vw;line-height:1.5;opacity:.86}
+
+  .meta-row{display:flex;gap:1.2em;align-items:baseline;flex-wrap:wrap;font-family:var(--mono);font-size:max(12px,.92vw);letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+
+  .stat-card{display:flex;flex-direction:column;gap:.8vh;align-items:flex-start;padding-top:1.6vh;border-top:1px solid currentColor;border-color:rgba(127,127,127,.3)}
+  .stat-card .stat-label{font-family:var(--mono);font-size:max(10px,.78vw);letter-spacing:.24em;text-transform:uppercase;opacity:.55}
+  .stat-card .stat-nb{font-family:var(--serif-en);font-weight:800;font-size:5.8vw;line-height:.9;letter-spacing:-.03em;font-feature-settings:"tnum";margin-top:.4vh}
+  .stat-card .stat-nb .stat-unit{font-family:var(--serif-zh);font-weight:500;font-size:.38em;letter-spacing:0;opacity:.72;margin-left:.14em}
+  .stat-card .stat-note{font-family:var(--sans-zh);font-weight:400;font-size:max(13px,1.05vw);line-height:1.5;opacity:.72;margin-top:.6vh}
+  .grid-4 .stat-card .stat-nb{font-size:5vw}
+  .grid-3 .stat-card .stat-nb{font-size:6.8vw}
+
+  .pipeline-section{margin-top:4.4vh;padding-top:2.8vh;border-top:1px dashed rgba(127,127,127,.32)}
+  .pipeline-section:first-of-type{border-top:0;padding-top:0;margin-top:3vh}
+  .pipeline-label{font-family:var(--mono);font-size:max(11px,.85vw);letter-spacing:.24em;text-transform:uppercase;opacity:.62;margin-bottom:2.2vh}
+  .pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:1.2vw}
+  .pipeline[data-cols="3"]{grid-template-columns:repeat(3,1fr)}
+  .pipeline[data-cols="4"]{grid-template-columns:repeat(4,1fr)}
+  .pipeline[data-cols="6"]{grid-template-columns:repeat(6,1fr)}
+  .step{display:flex;flex-direction:column;gap:.8vh;padding-top:1.4vh;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35)}
+  .step-nb{font-family:var(--serif-en);font-style:italic;font-weight:500;font-size:1.15vw;opacity:.45}
+  .step-title{font-family:var(--sans-zh);font-weight:700;font-size:1.55vw;letter-spacing:.01em;line-height:1.2}
+  .step-desc{font-family:var(--sans-zh);font-weight:400;font-size:max(12px,.95vw);line-height:1.45;opacity:.72}
+
+  .grid-2-7-5{display:grid;grid-template-columns:7fr 5fr;gap:3vw 4vh;align-items:start}
+  .grid-2-6-6{display:grid;grid-template-columns:1fr 1fr;gap:3vw 4vh;align-items:start}
+  .grid-2-8-4{display:grid;grid-template-columns:8fr 4fr;gap:3vw 4vh;align-items:start}
+  .grid-3-3{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);gap:2.4vh 2vw}
+
+  figure.frame-img{margin:0;display:flex;flex-direction:column;min-width:0}
+  .img-cap{display:block;margin-top:.8vh;font-family:var(--mono);font-size:max(10px,.8vw);letter-spacing:.22em;text-transform:uppercase;opacity:.6}
+  .callout-src{display:block;margin-top:1.6vh;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+
+  .chrome{font-family:var(--mono);font-size:max(11px,.78vw);letter-spacing:.2em;text-transform:uppercase;opacity:.62}
+  .foot{font-family:var(--mono);font-size:max(11px,.78vw);letter-spacing:.18em;text-transform:uppercase;opacity:.5}
+
+  /* ---------- 代码块（课程专用扩展） ---------- */
+  .codeblk{font-family:var(--mono);font-size:max(11px,.82vw);line-height:1.66;background:rgba(var(--ink-rgb),.045);border-left:3px solid currentColor;padding:2vh 1.5vw;border-radius:4px;white-space:pre;overflow:hidden;letter-spacing:0;text-transform:none}
+  .slide.dark .codeblk{background:rgba(var(--paper-rgb),.06)}
+  .codeblk .cmt{opacity:.42}
+  .codeblk .kw{font-weight:600}
+  .code-cap{font-family:var(--mono);font-size:max(10px,.78vw);letter-spacing:.2em;text-transform:uppercase;opacity:.5;margin-bottom:1vh}
+  .qtag{font-family:var(--mono);font-size:max(10px,.8vw);letter-spacing:.22em;text-transform:uppercase;opacity:.62;justify-self:end}
+
+  /* ---------- 响应式降级 ---------- */
+  @media (max-width:900px){
+    .display{font-size:16vw}
+    .display-zh{font-size:12vw}
+    .h1-zh{font-size:7vw}
+    .h-hero{font-size:14vw}
+    .h-xl{font-size:9vw}
+    .pipeline{grid-template-columns:repeat(2,1fr)}
+    .grid-2-7-5,.grid-2-6-6,.grid-2-8-4{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-dark" class="bg"></canvas>
+<canvas id="bg-light" class="bg"></canvas>
+<div id="hint">← → 翻页 · ESC 索引</div>
+
+<div id="deck">
+
+<!-- ========== S1 封面 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>AI Agent 开发框架实战 · 2026</div>
+    <div>Lesson 01 / 06</div>
+  </div>
+  <div class="frame" style="display:grid; gap:4vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>第 1 课 · 入门认知 × 环境搭建</div>
+    <h1 class="h-hero" data-anim>智能体时代</h1>
+    <h2 class="h-sub" data-anim>AI Agent 核心认知与 LangChain 架构解析</h2>
+    <p class="lead" style="max-width:62vw" data-anim>
+      聚焦工业级两大主流框架：LangChain 打地基，LangGraph 编工作流。六讲之后，你将独立交付一个生产级智能客服 RAG Agent。
+    </p>
+    <div class="meta-row" data-anim>
+      <span>Python 3.10+</span><span>·</span><span>LangChain 1.3+</span><span>·</span><span>LangGraph 1.2+</span><span>·</span><span>LangSmith</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>从"会调用 API" 到 "可落地的智能 Agent"</div>
+    <div>— 第 1 课 —</div>
+  </div>
+</section>
+
+<!-- ========== S2 学习目标 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>课程定位 · Objectives</div>
+    <div>L01 · 02 / 15</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>为什么是这门课</div>
+    <h2 class="h-xl" data-anim>六讲，完成一次能力跃迁</h2>
+    <p class="lead" style="margin-bottom:4vh" data-anim>摒弃碎片化知识点——底层原理、核心架构、代码实战、工程优化，全链路讲透。</p>
+    <div class="grid-3-3" style="margin-top:2vh">
+      <div class="pillar" data-anim>
+        <div class="ic">01</div>
+        <div class="t" style="font-size:1.8vw">架构内功</div>
+        <div class="d">吃透 LangChain 底层设计思想与组件化架构，具备定制化开发能力</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="ic">02</div>
+        <div class="t" style="font-size:1.8vw">运行机制</div>
+        <div class="d">工具调用、记忆管理、RAG 增强、链式调用四大核心原理</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="ic">03</div>
+        <div class="t" style="font-size:1.8vw">工作流编排</div>
+        <div class="d">LangGraph 状态机、图工作流、条件路由与多智能体协作</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="ic">04</div>
+        <div class="t" style="font-size:1.8vw">项目落地</div>
+        <div class="d">独立完成生产级智能客服 RAG Agent，适配企业落地场景</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="ic">05</div>
+        <div class="t" style="font-size:1.8vw">工程化能力</div>
+        <div class="d">调试、链路追踪、性能优化、异常处理的完整工程技巧</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="ic">06</div>
+        <div class="t" style="font-size:1.8vw">可迭代系统</div>
+        <div class="d">自主开发可落地、可迭代、可调试的智能 Agent</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>前置基础：Python 基础语法 + 面向对象，无需算法底层</div>
+    <div>Lesson 01 · Objectives</div>
+  </div>
+</section>
+
+<!-- ========== S3 什么是 Agent ========== -->
+<section class="slide dark" data-animate="pipeline">
+  <div class="chrome">
+    <div>核心概念 · Definition</div>
+    <div>L01 · 03 / 15</div>
+  </div>
+  <div class="frame">
+    <div class="kicker" data-anim>定义 · Definition</div>
+    <h2 class="h-xl" style="margin-bottom:1.5vh" data-anim>什么是 AI Agent</h2>
+    <p class="lead" style="max-width:70vw" data-anim>具备自主<span class="hi">感知、思考、决策、行动、迭代</span>能力的智能体——区别于传统大模型的单次问答。</p>
+    <div class="pipeline-section">
+      <div class="pipeline-label">标准 Agent 运行闭环 · The Agent Loop</div>
+      <div class="pipeline">
+        <div class="step" data-anim="step">
+          <div class="step-nb">01</div>
+          <div class="step-title">感知输入</div>
+          <div class="step-desc">接收用户任务与环境信息</div>
+        </div>
+        <div class="step" data-anim="step">
+          <div class="step-nb">02</div>
+          <div class="step-title">思考推理</div>
+          <div class="step-desc">自主拆解任务、规划路径</div>
+        </div>
+        <div class="step" data-anim="step">
+          <div class="step-nb">03</div>
+          <div class="step-title">决策行动</div>
+          <div class="step-desc">调用工具或生成内容</div>
+        </div>
+        <div class="step" data-anim="step">
+          <div class="step-nb">04</div>
+          <div class="step-title">结果校验</div>
+          <div class="step-desc">验证输出是否达标</div>
+        </div>
+        <div class="step" data-anim="step">
+          <div class="step-nb">05</div>
+          <div class="step-title">迭代优化</div>
+          <div class="step-desc">修正后循环执行直至完成</div>
+        </div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:4vh; max-width:66vw" data-anim>
+      传统大模型是"单次问答"；Agent 是<span class="hi">循环迭代的多步骤工作系统</span>——按空格键逐步点亮这条闭环。
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 01 · What is an Agent</div>
+    <div>Pipeline · 按空格推进</div>
+  </div>
+</section>
+
+<!-- ========== S4 Agent vs 传统问答 ========== -->
+<section class="slide light" data-animate="directional">
+  <div class="chrome">
+    <div>范式对比 · The Shift</div>
+    <div>L01 · 04 / 15</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>Before / After · 范式转变</div>
+    <h2 class="h-xl" style="margin-bottom:4vh" data-anim>从"问答机"到"工作系统"</h2>
+    <div class="grid-2-6-6" style="gap:5vw 4vh">
+      <div data-anim="left" style="padding:3vh 2vw; border-left:3px solid currentColor; opacity:.55">
+        <div class="kicker" style="opacity:.9">Before · 传统 LLM 问答</div>
+        <h3 class="h-md" style="margin-top:2vh">一问一答，一次生成</h3>
+        <ul style="margin-top:3vh; padding-left:1.2em; display:flex; flex-direction:column; gap:1.4vh; font-family:var(--sans-zh); font-size:max(14px,1.1vw); line-height:1.55">
+          <li>单轮输入，单轮输出，无法追加任务</li>
+          <li>无法调用搜索、计算等外部工具</li>
+          <li>没有记忆，上下文随会话断裂</li>
+          <li>输出错了，自己无法发现与修正</li>
+        </ul>
+      </div>
+      <div data-anim="right" style="padding:3vh 2vw; border-left:3px solid currentColor">
+        <div class="kicker" style="opacity:.9">After · AI Agent 闭环</div>
+        <h3 class="h-md" style="margin-top:2vh">自主拆解，循环迭代</h3>
+        <ul style="margin-top:3vh; padding-left:1.2em; display:flex; flex-direction:column; gap:1.4vh; font-family:var(--sans-zh); font-size:max(14px,1.1vw); line-height:1.55">
+          <li>自主拆解复杂任务为多步骤计划</li>
+          <li>主动调用外部工具补齐自身短板</li>
+          <li>记忆上下文，多轮任务持续关联</li>
+          <li>循环校验结果，迭代修正到达标</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 01 · LLM vs Agent</div>
+    <div>Before / After</div>
+  </div>
+</section>
+
+<!-- ========== S5 幕封 Act I ========== -->
+<section class="slide hero light">
+  <div class="chrome">
+    <div>第一幕 · 框架选型</div>
+    <div>Act I · 05 / 15</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>ACT I · Framework</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>选对框架</h1>
+    <p class="lead" style="max-width:55vw" data-anim>生态、定制化、社区活跃度——企业落地的三个硬指标。</p>
+  </div>
+  <div class="foot">
+    <div>第一幕引子 · 框架选型</div>
+    <div>— · —</div>
+  </div>
+</section>
+
+<!-- ========== S6 框架对比 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>主流框架对比 · Landscape</div>
+    <div>L01 · 06 / 15</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>三种答案 · 三种代价</div>
+    <h2 class="h-xl" data-anim>主流 Agent 框架对比</h2>
+    <div style="margin-top:5vh">
+      <div class="rowline" data-anim style="grid-template-columns:6rem 1fr 8rem">
+        <div class="k" style="font-size:1.5vw">LangChain</div>
+        <div class="v">生态最全、组件成熟、社区活跃；链式调用 + RAG + 工具扩展，兼容性极强，可深度定制</div>
+        <div class="m">企业主流首选</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:6rem 1fr 8rem">
+        <div class="k" style="font-size:1.5vw">LangGraph</div>
+        <div class="v">基于 LangChain 扩展：状态机、循环迭代、条件分支、多节点协作，面向复杂工作流</div>
+        <div class="m">复杂任务进阶</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:6rem 1fr 8rem">
+        <div class="k" style="font-size:1.5vw">AutoGPT</div>
+        <div class="v">开箱即用、全自动任务拆解；但定制化能力弱，难以改造适配真实业务</div>
+        <div class="m">简单自动化</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:4vh; max-width:70vw" data-anim>
+      企业级落地看重的不是"全自动"，而是<span class="hi">可控、可调试、可迭代</span>——这正是 LangChain 生态的护城河。
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 01 · Framework Landscape</div>
+    <div>LangChain × LangGraph × AutoGPT</div>
+  </div>
+</section>
+
+<!-- ========== S7 LangChain × LangGraph 关系 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>框架关系 · Relationship</div>
+    <div>L01 · 07 / 15</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>关系 · 不是替代</div>
+    <h2 class="h-xl" data-anim>LangGraph 不是替代者</h2>
+    <p class="lead" style="margin-bottom:3vh" data-anim>它是 LangChain 的高阶工作流扩展框架——两者分工明确，互为地基。</p>
+    <div class="grid-2-6-6" style="margin-top:2vh">
+      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
+        <div class="ic">LC</div>
+        <div class="t" style="font-size:2vw">LangChain · 能力层</div>
+        <div class="d">负责基础能力封装：模型调用、提示词模板、链式组合、工具扩展、对话记忆、RAG 检索。六层组件，是整个体系的"地基"。</div>
+      </div>
+      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
+        <div class="ic">LG</div>
+        <div class="t" style="font-size:2vw">LangGraph · 编排层</div>
+        <div class="d">负责流程编排：循环、分支、状态持久化、多节点调度——解决链式调用无法实现的复杂工作流问题。</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:4vh" data-anim>
+      一句话记住：<span class="hi">LangChain 负责"能力"，LangGraph 负责"流程"。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 01 · LangChain × LangGraph</div>
+    <div>能力层 × 编排层</div>
+  </div>
+</section>
+
+<!-- ========== S8 六层架构 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>架构解析 · Architecture</div>
+    <div>L01 · 08 / 15</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>设计理念 · 组件化 · 可组合 · 可扩展</div>
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>LangChain 六层架构</h2>
+    <p class="lead" style="margin-bottom:3vh" data-anim>所有能力由独立模块封装，支持自由拼接组合，适配任意 Agent 业务场景。</p>
+    <div class="grid-3-3">
+      <div class="pillar" data-anim>
+        <div class="ic">L1</div>
+        <div class="t" style="font-size:1.7vw">模型层 Models</div>
+        <div class="d">统一接口对接 OpenAI、通义千问、星火、本地开源模型，实现无感切换</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="ic">L2</div>
+        <div class="t" style="font-size:1.7vw">提示词层 Prompts</div>
+        <div class="d">模板化管理：动态参数填充、Few-shot 示例、角色定制</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="ic">L3</div>
+        <div class="t" style="font-size:1.7vw">数据层 Data</div>
+        <div class="d">文档加载、解析、切片、向量存储——RAG 知识库能力的底座</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="ic">L4</div>
+        <div class="t" style="font-size:1.7vw">链路层 Chains</div>
+        <div class="d">将多个单一能力串联为完整业务链路，是核心调度单元</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="ic">L5</div>
+        <div class="t" style="font-size:1.7vw">增强层 Memory / Tools</div>
+        <div class="d">对话记忆持久化 + 外部工具：搜索、计算、接口、文件操作</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="ic">L6</div>
+        <div class="t" style="font-size:1.7vw">智能体层 Agents</div>
+        <div class="d">基于以上全部模块：自主决策、工具选择、任务迭代的终极形态</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 01 · Six-Layer Architecture</div>
+    <div>自下而上 · 层层组合</div>
+  </div>
+</section>
+
+<!-- ========== S9 幕封 Act II ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>第二幕 · 环境搭建</div>
+    <div>Act II · 09 / 15</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>ACT II · Setup</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>从零开始</h1>
+    <p class="lead" style="max-width:55vw" data-anim>十分钟，装好依赖、配好模型、开好追踪——跑通第一条链路前的全部准备。</p>
+  </div>
+  <div class="foot">
+    <div>第二幕引子 · 环境搭建</div>
+    <div>— · —</div>
+  </div>
+</section>
+
+<!-- ========== S10 依赖安装 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>环境搭建 · Dependencies</div>
+    <div>L01 · 10 / 15</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>Step 01 · 安装依赖</div>
+      <h2 class="h-md" data-anim>四组依赖，各司其职</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 核心框架</span>
+pip install langchain==1.3.0 \
+    langchain-openai langchain-community
+
+<span class="cmt"># 向量库依赖（RAG 必备）</span>
+pip install chromadb faiss-cpu
+
+<span class="cmt"># 文档解析依赖</span>
+pip install pypdf python-docx
+
+<span class="cmt"># 调试追踪工具</span>
+pip install langsmith</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.6vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">框架本体</div>
+        <div class="d">langchain 核心 + langchain-openai 模型对接 + community 社区集成</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">向量库</div>
+        <div class="d">Chroma 轻量持久化，FAISS 高性能检索——第 3 课 RAG 的地基</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">文档解析</div>
+        <div class="d">pypdf 解析 PDF、python-docx 解析 Word——企业文档入口</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">调试追踪</div>
+        <div class="d">LangSmith 是 Agent 链路的"CT 机"，从第一行代码就开启</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 01 · pip install</div>
+    <div>Python 3.10+ 建议 venv 隔离</div>
+  </div>
+</section>
+
+<!-- ========== S11 全局配置 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>环境搭建 · Configuration</div>
+    <div>L01 · 11 / 15</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>Step 02 · 全局配置</div>
+      <h2 class="h-md" data-anim>模型 + 追踪，一次配齐</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">import</span> os
+
+<span class="cmt"># 大模型配置（可替换为国产模型）</span>
+os.environ[<span class="str">"OPENAI_API_KEY"</span>] = <span class="str">"你的API密钥"</span>
+os.environ[<span class="str">"OPENAI_BASE_URL"</span>] = <span class="str">"模型接口地址"</span>
+
+<span class="cmt"># LangSmith 调试追踪（必开）</span>
+os.environ[<span class="str">"LANGSMITH_TRACING"</span>] = <span class="str">"true"</span>
+os.environ[<span class="str">"LANGSMITH_API_KEY"</span>] = <span class="str">"你的密钥"</span>
+os.environ[<span class="str">"LANGSMITH_PROJECT"</span>] = \
+    <span class="str">"langchain-agent-learning"</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.6vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">无感切换</div>
+        <div class="d">只改 BASE_URL，代码零改动接入通义千问、DeepSeek 等国产模型</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">项目隔离</div>
+        <div class="d">PROJECT 名是你在 LangSmith 面板里的"实验田"，按项目归档所有 trace</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">密钥安全</div>
+        <div class="d">生产环境用 .env 文件或环境变量注入，永远不要把密钥写进代码仓库</div>
+      </div>
+      <div class="callout" data-anim>
+        配置完成后，运行你的第一次 <span style="font-family:var(--mono)">llm.invoke("你好")</span> 验证链路。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 01 · Global Config</div>
+    <div>模型 × 追踪</div>
+  </div>
+</section>
+
+<!-- ========== S12 LangSmith ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>调试追踪 · Tracing</div>
+    <div>L01 · 12 / 15</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>必开理由 · Why LangSmith</div>
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>LangSmith，Agent 的 CT 机</h2>
+    <p class="lead" style="margin-bottom:3vh" data-anim>Agent 是多层嵌套的调用链，出问题时肉眼看代码像雾里看花——你需要透视能力。</p>
+    <div class="grid-3">
+      <div class="pillar" data-anim>
+        <div class="ic">A</div>
+        <div class="t" style="font-size:1.8vw">全链路可视</div>
+        <div class="d">每次调用、每个节点、每条提示词完整留痕，输入输出逐层可查</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="ic">B</div>
+        <div class="t" style="font-size:1.8vw">精准定位</div>
+        <div class="d">检索失效、提示词问题、工具调用异常、模型输出异常——一眼定位</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="ic">C</div>
+        <div class="t" style="font-size:1.8vw">团队协作</div>
+        <div class="d">分享 trace 链接，问题复现零成本，是工程开发的必备调试工具</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:4vh" data-anim>
+      <span class="hi">不开追踪的 Agent 开发，等于闭眼开车。</span>
+      <div class="callout-src">— 本课程全程强制开启 LangSmith</div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 01 · LangSmith Tracing</div>
+    <div>smith.langchain.com</div>
+  </div>
+</section>
+
+<!-- ========== S13 金句小结 ========== -->
+<section class="slide hero light" data-animate="quote">
+  <div class="chrome">
+    <div>本课小结 · Takeaway</div>
+    <div>L01 · 13 / 15</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>Quote · 本课金句</div>
+    <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:4.6vw; line-height:1.28; letter-spacing:-.01em; max-width:76vw">
+      <span data-anim="line" style="display:block">Agent 的本质不是更聪明的模型，</span>
+      <span data-anim="line" style="display:block">而是会用工具、有记忆、</span>
+      <span data-anim="line" style="display:block">能迭代的系统。</span>
+    </blockquote>
+    <p class="lead" style="max-width:60vw; opacity:.65" data-anim>
+      Not a smarter model —<br>a system that uses tools, remembers, and iterates.
+    </p>
+    <div class="meta-row" data-anim>
+      <span>第 1 课</span><span>·</span><span>认知 × 架构 × 环境</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 01 · Takeaway</div>
+    <div>— · —</div>
+  </div>
+</section>
+
+<!-- ========== S14 习题 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>课后习题 · Homework</div>
+    <div>L01 · 14 / 15</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>HOMEWORK · 学完就练</div>
+    <h2 class="h-xl" data-anim>第 1 课习题</h2>
+    <div style="margin-top:3.5vh; display:flex; flex-direction:column">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q1</div>
+        <div class="v">【选择】下列哪项<b>不属于</b> AI Agent 标准运行闭环？&nbsp;&nbsp;A. 感知输入&nbsp;&nbsp;B. 结果校验&nbsp;&nbsp;C. 梯度反向传播&nbsp;&nbsp;D. 迭代优化</div>
+        <div class="qtag">选择</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q2</div>
+        <div class="v">【简答】LangChain 与 LangGraph 的分工边界是什么？各自解决了对方做不到的什么问题？</div>
+        <div class="qtag">简答</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q3</div>
+        <div class="v">【简答】画出/描述 LangChain 六层架构，并说明"数据层"与"增强能力层"分别承载哪些能力。</div>
+        <div class="qtag">简答</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q4</div>
+        <div class="v">【实操】搭建 Python 3.10+ 环境，安装 langchain / langchain-openai / chromadb / langsmith，配置 API Key 与 LangSmith 追踪，跑通第一次 llm.invoke 并在 LangSmith 面板找到这条 trace。</div>
+        <div class="qtag">实操</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q5</div>
+        <div class="v">【思考】为什么企业级 Agent 落地首选 LangChain 生态而非 AutoGPT？请从"可控性、可调试性、可迭代性"三个角度分析。</div>
+        <div class="qtag">思考</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3vh; max-width:70vw" data-anim>
+      Q4 是后续所有课程的地基——<span class="hi">环境没跑通，请先停下来解决它。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>第 1 课 · 5 题</div>
+    <div>选择 × 1 · 简答 × 2 · 实操 × 1 · 思考 × 1</div>
+  </div>
+</section>
+
+<!-- ========== S15 结尾预告 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>下一课 · Next</div>
+    <div>Lesson 02 / 06</div>
+  </div>
+  <div class="frame" style="display:grid; gap:4.5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>NEXT · 第 2 课预告</div>
+    <h1 class="h-hero" style="font-size:8vw" data-anim>模块精讲</h1>
+    <p class="lead" style="max-width:58vw" data-anim>
+      模型 · 提示词 · 链 · 记忆——LangChain 四大核心模块的底层原理与高阶用法，逐个拆到源码级。
+    </p>
+    <div class="meta-row" data-anim>
+      <span>ChatOpenAI</span><span>·</span><span>PromptTemplate</span><span>·</span><span>LLMChain</span><span>·</span><span>Memory</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>下课前 · 完成第 1 课习题</div>
+    <div>— 第 1 课 完 —</div>
+  </div>
+</section>
+
+</div>
+
+<div id="nav"></div>
+
+<script>
+const VS = `attribute vec2 position;void main(){gl_Position=vec4(position,0.0,1.0);}`;
+
+const FS_DARK = `precision highp float;
+uniform vec2 u_resolution;uniform float u_time;uniform vec2 u_mouse;
+vec3 palette(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_resolution.xy;
+  vec2 p=uv*2.0-1.0;p.x*=u_resolution.x/u_resolution.y;
+  vec2 m=u_mouse*2.0-1.0;m.x*=u_resolution.x/u_resolution.y;
+  float md=length(p-m);
+  float mr=sin(md*15.0-u_time*4.0)*exp(-md*3.0);p+=mr*0.08;
+  vec2 p0=p;
+  for(float i=1.0;i<4.0;i++){
+    p.x+=0.1/i*sin(i*3.0*p.y+u_time*0.4)+0.05;
+    p.y+=0.1/i*cos(i*2.0*p.x+u_time*0.3)-0.05;
+  }
+  float r=length(p);float ang=atan(p.y,p.x);
+  vec3 a=vec3(0.12,0.12,0.13);
+  vec3 b=vec3(0.03,0.04,0.05);
+  vec3 c=vec3(1.0,1.0,1.0);
+  vec3 d=vec3(0.1,0.2,0.4);
+  vec3 col=palette(r*1.5+p0.x*0.5+u_time*0.1,a,b,c,d);
+  float disp=sin(r*25.0-u_time*1.5+ang*2.0)*0.5+0.5;
+  col+=vec3(disp*0.015,disp*0.01,disp*0.02);
+  float hi=pow(sin(p.x*4.0+p.y*3.0+u_time)*0.5+0.5,8.0);
+  col+=hi*0.08;
+  vec3 base=vec3(0.05,0.05,0.06);
+  col=mix(base,col,0.85);
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const FS_LIGHT = `precision highp float;
+uniform vec2 u_resolution;uniform float u_time;uniform vec2 u_mouse;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){
+  vec2 i=floor(p),f=fract(p);
+  float a=hash(i),b=hash(i+vec2(1,0));
+  float c=hash(i+vec2(0,1)),d=hash(i+vec2(1,1));
+  vec2 u=f*f*(3.0-2.0*f);
+  return mix(a,b,u.x)+(c-a)*u.y*(1.0-u.x)+(d-b)*u.x*u.y;
+}
+float fbm(vec2 p){
+  float v=0.0,a=0.5;
+  mat2 m=mat2(0.80,0.60,-0.60,0.80);
+  for(int i=0;i<5;i++){v+=a*noise(p);p=m*p*2.02;a*=0.5;}
+  return v;
+}
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_resolution.xy;
+  vec2 p=uv;p.x*=u_resolution.x/u_resolution.y;
+  vec2 m=u_mouse;m.x*=u_resolution.x/u_resolution.y;
+  vec2 md=p-m;float dl=length(md);
+  p+=normalize(md+vec2(0.0001))*exp(-dl*5.0)*0.03;
+  vec2 q=vec2(fbm(p*1.8+u_time*0.07),fbm(p*1.8+vec2(5.2,1.3)+u_time*0.06));
+  vec2 r=vec2(fbm(p*2.0+q*1.3+vec2(1.7,9.2)+u_time*0.05),
+              fbm(p*2.0+q*1.3+vec2(8.3,2.8)+u_time*0.04));
+  float f=fbm(p*2.2+r*1.5);
+  vec3 silverDark=vec3(0.86,0.85,0.84);
+  vec3 paper=vec3(0.955,0.945,0.925);
+  vec3 col=mix(silverDark,paper,f);
+  float ph=r.x*2.2+u_time*0.35;
+  col+=vec3(0.78,0.62,0.92)*sin(ph)*0.055;
+  col+=vec3(0.55,0.72,0.95)*sin(ph*0.8+2.0)*0.05;
+  float hl=smoothstep(0.48,0.92,f);
+  col+=hl*0.06;
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const mouse={x:0.5,y:0.5};
+addEventListener('mousemove',e=>{mouse.x=e.clientX/innerWidth;mouse.y=e.clientY/innerHeight});
+
+function bootGL(canvasId, fsSrc){
+  const canvas=document.getElementById(canvasId);
+  const gl=canvas.getContext('webgl',{alpha:false,antialias:true});
+  if(!gl) return ()=>false;
+  const mk=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);return sh};
+  const prog=gl.createProgram();
+  gl.attachShader(prog,mk(gl.VERTEX_SHADER,VS));
+  gl.attachShader(prog,mk(gl.FRAGMENT_SHADER,fsSrc));
+  gl.linkProgram(prog);gl.useProgram(prog);
+  const buf=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
+  const pos=gl.getAttribLocation(prog,'position');
+  gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+  const lRes=gl.getUniformLocation(prog,'u_resolution');
+  const lT=gl.getUniformLocation(prog,'u_time');
+  const lM=gl.getUniformLocation(prog,'u_mouse');
+  const resize=()=>{
+    const d=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=innerWidth*d;canvas.height=innerHeight*d;
+    gl.viewport(0,0,canvas.width,canvas.height);
+  };
+  addEventListener('resize',resize);resize();
+  return (tSec)=>{
+    gl.uniform2f(lRes,canvas.width,canvas.height);
+    gl.uniform1f(lT,tSec);
+    gl.uniform2f(lM,mouse.x,1-mouse.y);
+    gl.drawArrays(gl.TRIANGLES,0,6);
+    return true;
+  };
+}
+const drawDark=bootGL('bg-dark',FS_DARK);
+const drawLight=bootGL('bg-light',FS_LIGHT);
+const t0=Date.now();
+(function loop(){
+  const t=(Date.now()-t0)/1000;
+  drawDark(t);drawLight(t);
+  requestAnimationFrame(loop);
+})();
+
+// =============== 导航 ===============
+const deck=document.getElementById('deck');
+const slides=deck.querySelectorAll('.slide');
+const nav=document.getElementById('nav');
+let idx=0,total=slides.length,lock=false;
+
+deck.style.width=(total*100)+'vw';
+
+slides.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.className='dot';b.dataset.i=i;b.setAttribute('aria-label','Page '+(i+1));
+  b.onclick=()=>go(i);
+  nav.appendChild(b);
+});
+
+function go(n){
+  if(lock)return;
+  idx=Math.max(0,Math.min(total-1,n));
+  deck.style.transform=`translateX(${-idx*100}vw)`;
+  nav.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
+  const el=slides[idx];
+  const th=el.dataset.theme || (el.classList.contains('light')?'light':(el.classList.contains('dark')?'dark':'dark'));
+  document.body.classList.toggle('light-bg',th==='light');
+  if(window.__playSlide) setTimeout(()=>window.__playSlide(idx), 450);
+  lock=true;setTimeout(()=>lock=false,700);
+}
+
+/* =============== ESC 索引视图 =============== */
+let overviewOn=false;
+const ov=document.createElement('div');
+ov.id='overview';
+ov.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(var(--ink-rgb),.92);backdrop-filter:blur(12px);display:none;overflow-y:auto;padding:4vh 4vw';
+document.body.appendChild(ov);
+
+function buildOverview(){
+  ov.innerHTML='';
+  const grid=document.createElement('div');
+  grid.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:2vh 1.6vw;max-width:90vw;margin:0 auto';
+  slides.forEach((s,i)=>{
+    const card=document.createElement('div');
+    card.style.cssText='cursor:pointer;border-radius:6px;overflow:hidden;border:2px solid '+(i===idx?'rgba(var(--paper-rgb),.8)':'rgba(var(--paper-rgb),.15)')+';transition:border-color .2s';
+    card.onmouseenter=()=>card.style.borderColor='rgba(var(--paper-rgb),.6)';
+    card.onmouseleave=()=>card.style.borderColor=i===idx?'rgba(var(--paper-rgb),.8)':'rgba(var(--paper-rgb),.15)';
+    const wrap=document.createElement('div');
+    wrap.style.cssText='width:100%;aspect-ratio:16/9;overflow:hidden;position:relative;pointer-events:none;background:'+(s.classList.contains('light')?'var(--paper)':'var(--ink)');
+    const clone=s.cloneNode(true);
+    clone.style.cssText='width:100vw;height:100vh;transform:scale('+(1/4.5)+');transform-origin:top left;position:absolute;top:0;left:0;pointer-events:none';
+    wrap.appendChild(clone);
+    const label=document.createElement('div');
+    label.style.cssText='padding:6px 10px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--paper);opacity:.7';
+    label.textContent=(i+1)+' / '+total;
+    card.appendChild(wrap);
+    card.appendChild(label);
+    card.onclick=()=>{toggleOverview();go(i)};
+    grid.appendChild(card);
+  });
+  ov.appendChild(grid);
+}
+
+function toggleOverview(){
+  overviewOn=!overviewOn;
+  if(overviewOn){buildOverview();ov.style.display='block';}
+  else{ov.style.display='none';}
+}
+
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();toggleOverview();return;}
+  if(overviewOn)return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '||e.key==='ArrowDown'){
+    if(window.__pipeAdvance && window.__pipeAdvance()) return;
+    go(idx+1);
+    return;
+  }
+  if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='ArrowUp')go(idx-1);
+  if(e.key==='Home')go(0);
+  if(e.key==='End')go(total-1);
+});
+
+let wheelTO=null,wheelAcc=0;
+addEventListener('wheel',e=>{
+  wheelAcc+=e.deltaY+e.deltaX;
+  if(Math.abs(wheelAcc)>50){
+    if(wheelAcc>0 && window.__pipeAdvance && window.__pipeAdvance()){
+      wheelAcc=0;
+    }else{
+      go(idx+(wheelAcc>0?1:-1));wheelAcc=0;
+    }
+  }
+  clearTimeout(wheelTO);wheelTO=setTimeout(()=>wheelAcc=0,150);
+},{passive:true});
+
+let tx=0,ty=0;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{
+  const dx=(e.changedTouches[0].clientX-tx);
+  const dy=(e.changedTouches[0].clientY-ty);
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){
+    if(dx<0 && window.__pipeAdvance && window.__pipeAdvance()) return;
+    go(idx+(dx<0?1:-1));
+  }
+},{passive:true});
+
+go(0);
+</script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>lucide.createIcons();</script>
+
+<script type="module">
+let motion;
+try {
+  motion = await import('./assets/motion.min.js');
+} catch(e1) {
+  try {
+    motion = await import('https://cdn.jsdelivr.net/npm/motion@11.11.17/+esm');
+  } catch(e2) {
+    console.warn('[motion] local + CDN both failed, disabling animations', e1, e2);
+    document.querySelectorAll('[data-anim]').forEach(el=>{el.style.opacity='1';el.style.transform='none'});
+    document.querySelectorAll('[data-animate="pipeline"] [data-anim]').forEach(el=>el.style.opacity='1');
+  }
+}
+
+if(motion){
+  const { animate, stagger } = motion;
+  document.body.classList.add('motion-ready');
+  const EASE = [.22, 1, .36, 1];
+  const slides = [...document.querySelectorAll('.slide')];
+  let pipeStep = -1;
+  let lastIdx = -1;
+
+  function resetAnims(slide){
+    slide.querySelectorAll('[data-anim]').forEach(el=>{
+      el.style.opacity='';
+      el.style.transform='';
+    });
+  }
+
+  function playSlide(i){
+    const slide = slides[i];
+    if(!slide) return;
+    lastIdx = i;
+    const recipe = slide.dataset.animate || (slide.classList.contains('hero') ? 'hero' : 'cascade');
+
+    if(recipe === 'pipeline'){
+      pipeStep = -1;
+      slide.querySelectorAll('[data-anim]').forEach(el=>{
+        el.style.opacity='0.15';
+        el.style.transform='none';
+      });
+      return;
+    }
+
+    resetAnims(slide);
+    const all = [...slide.querySelectorAll('[data-anim]')];
+    if(!all.length) return;
+
+    if(recipe === 'directional'){
+      const lefts  = all.filter(el=>el.dataset.anim==='left');
+      const divs   = all.filter(el=>el.dataset.anim==='divider');
+      const rights = all.filter(el=>el.dataset.anim==='right');
+      const others = all.filter(el=>!['left','right','divider'].includes(el.dataset.anim));
+      if(others.length) animate(others, {opacity:[0,1], y:[12,0]}, {duration:.6, delay:stagger(.1, {start:.15}), easing:EASE});
+      if(lefts.length)  animate(lefts,  {opacity:[0,1], x:[-24,0]}, {duration:.8, delay:.35, easing:EASE});
+      if(divs.length)   animate(divs,   {opacity:[0,.25]},          {duration:.5, delay:.9});
+      if(rights.length) animate(rights, {opacity:[0,1], x:[24,0]},  {duration:.8, delay:1.0, easing:EASE});
+      return;
+    }
+
+    if(recipe === 'quote'){
+      const lines = all.filter(el=>el.dataset.anim==='line');
+      const others = all.filter(el=>el.dataset.anim!=='line');
+      if(others.length) animate(others, {opacity:[0,1], y:[8,0]},    {duration:.6, delay:stagger(.12, {start:.2}), easing:EASE});
+      if(lines.length)  animate(lines,  {opacity:[.35,1], y:[10,0]}, {duration:.8, delay:stagger(.55, {start:.5}), easing:EASE});
+      return;
+    }
+
+    if(recipe === 'hero'){
+      animate(all, {opacity:[0,1], y:[14,0]}, {duration:.9, delay:stagger(.16, {start:.2}), easing:EASE});
+      return;
+    }
+
+    // default: cascade
+    animate(all, {opacity:[0,1], y:[16,0]}, {duration:.75, delay:stagger(.1, {start:.15}), easing:EASE});
+  }
+
+  function pipeAdvance(){
+    const slide = slides[lastIdx];
+    if(!slide || slide.dataset.animate !== 'pipeline') return false;
+    const steps  = [...slide.querySelectorAll('[data-anim="step"]')];
+    const arrows = [...slide.querySelectorAll('[data-anim="arrow"]')];
+    if(pipeStep >= steps.length - 1) return false;
+    pipeStep++;
+    animate(steps[pipeStep], {opacity:[0.15,1], y:[8,0]}, {duration:.5, easing:EASE});
+    if(pipeStep > 0 && arrows[pipeStep-1]){
+      animate(arrows[pipeStep-1], {opacity:[0.15,.7]}, {duration:.3, delay:.15});
+    }
+    return true;
+  }
+
+  window.__playSlide = playSlide;
+  window.__pipeAdvance = pipeAdvance;
+
+  playSlide(0);
+}
+</script>
+</body>
+</html>
