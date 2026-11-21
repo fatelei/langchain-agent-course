@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>第6课 · 综合实战：智能客服 RAG Agent 与工程化 · AI Agent 开发框架实战</title>
+<title>第6课 · 上线前的最后一课 · AI Agent 开发框架实战</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
@@ -27,14 +27,12 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{width:100%;height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font-family:var(--sans-zh);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 
-  /* ============ WebGL 双背景 ============ */
   canvas.bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block;transition:opacity 1.2s ease}
   canvas#bg-light{opacity:0}
   canvas#bg-dark{opacity:1}
   body.light-bg canvas#bg-light{opacity:1}
   body.light-bg canvas#bg-dark{opacity:0}
 
-  /* ============ Deck 容器 + 翻页 ============ */
   #deck{position:fixed;inset:0;width:10000vw;height:100vh;display:flex;flex-wrap:nowrap;transition:transform .9s cubic-bezier(.77,0,.175,1);z-index:10;will-change:transform}
   .slide{width:100vw;height:100vh;flex:0 0 100vw;position:relative;padding:6vh 6vw 10vh 6vw;display:flex;flex-direction:column;overflow:hidden}
   .slide.light{color:var(--ink);background:var(--paper)}
@@ -49,7 +47,6 @@
   .slide.hero.light::after{background:linear-gradient(180deg,rgba(var(--paper-rgb),.28) 0%,rgba(var(--paper-rgb),0) 14%,rgba(var(--paper-rgb),0) 86%,rgba(var(--paper-rgb),.28) 100%)}
   .slide.hero.dark::after{background:linear-gradient(180deg,rgba(var(--ink-rgb),.32) 0%,rgba(var(--ink-rgb),0) 14%,rgba(var(--ink-rgb),0) 86%,rgba(var(--ink-rgb),.32) 100%)}
 
-  /* ============ Magazine chrome / foot ============ */
   .chrome{display:flex;justify-content:space-between;align-items:flex-start;font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.7}
   .chrome .left,.chrome .right{display:flex;gap:2.4em;align-items:center}
   .chrome .sep{width:40px;height:1px;background:currentColor;opacity:.4}
@@ -60,7 +57,6 @@
   .rule{width:100%;height:1px;background:currentColor;opacity:.25;margin:3vh 0}
   .rule.v{width:1px;height:100%;margin:0}
 
-  /* ============ 字体规则 ============ */
   .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.6;margin-bottom:2.6vh}
   .display{font-family:var(--serif-en);font-weight:700;font-size:11vw;line-height:.92;letter-spacing:-.025em}
   .display-zh{font-family:var(--serif-zh);font-weight:700;font-size:7.8vw;line-height:1.04;letter-spacing:-.005em}
@@ -77,7 +73,6 @@
   em{font-style:italic;font-family:var(--serif-en)}
   .en{font-family:var(--serif-en);font-style:italic;font-weight:500}
 
-  /* ============ 布局工具 ============ */
   .col{display:flex;flex-direction:column;gap:2.4vh}
   .row{display:flex;align-items:center;gap:3vw}
   .grid-6{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:4vw 6vw;flex:1;align-content:center;padding:2vh 0}
@@ -92,54 +87,46 @@
   .bottom-right{position:absolute;right:6vw;bottom:9vh;max-width:50vw;text-align:right}
   .top-right{position:absolute;right:6vw;top:6vh;text-align:right}
 
-  /* ============ Stat ============ */
   .stat{display:flex;flex-direction:column;gap:1vh;align-items:flex-start}
   .stat .n{font-family:var(--serif-en);font-weight:800;font-size:8vw;line-height:.88;letter-spacing:-.03em;font-feature-settings:"tnum"}
   .stat .l{font-family:var(--sans-zh);font-size:max(13px,1.05vw);opacity:.7;margin-top:1vh;font-weight:400;line-height:1.5}
   .stat .m{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.5;margin-bottom:.2vh}
 
-  /* ============ Callout ============ */
   .callout{padding:3vh 2.4vw;border-left:3px solid currentColor;position:relative;font-family:var(--serif-zh);font-size:max(15px,1.2vw);line-height:1.55;opacity:.92}
   .slide.light .callout{background:rgba(var(--ink-rgb),.05)}
   .slide.dark .callout{background:rgba(var(--paper-rgb),.06)}
   .callout .cite{display:block;margin-top:1.6vh;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
   .callout .q-big{font-family:var(--serif-zh);font-weight:600;font-size:max(17px,1.6vw);line-height:1.42}
 
-  /* ============ Platform ============ */
   .plat{display:flex;flex-direction:column;justify-content:flex-end;padding:2vh 0;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35)}
   .plat .name{font-family:var(--serif-zh);font-weight:700;font-size:1.8vw;margin-bottom:.6vh}
   .plat .nb{font-family:var(--serif-en);font-weight:700;font-size:3.2vw;letter-spacing:-.02em;line-height:1;font-feature-settings:"tnum"}
   .plat .sub{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.55;margin-top:.6vh}
   .plat .fill{font-family:var(--sans-zh);font-weight:300;font-size:2.4vw;opacity:.28;letter-spacing:-.01em;line-height:1}
 
-  /* ============ Rowline ============ */
   .rowline{display:grid;grid-template-columns:1fr 2fr 1fr;gap:2vw;padding:2.2vh 0;border-top:1px solid currentColor;align-items:center;border-color:rgba(127,127,127,.25)}
   .rowline:last-child{border-bottom:1px solid currentColor;border-color:rgba(127,127,127,.25)}
   .rowline .k{font-family:var(--serif-zh);font-weight:700;font-size:1.7vw}
   .rowline .v{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.2vw);opacity:.85;line-height:1.55}
   .rowline .m{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;justify-self:end}
 
-  /* ============ Pillar ============ */
   .pillar{display:flex;flex-direction:column;gap:1.8vh}
   .pillar .ic{font-family:var(--serif-en);font-style:italic;font-size:2.6vw;opacity:.45;font-weight:400}
   .pillar .ic svg{width:2.8vw;height:2.8vw;stroke-width:1.2;opacity:.7}
   .pillar .t{font-family:var(--serif-zh);font-weight:700;font-size:2.4vw;line-height:1.1}
   .pillar .d{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.1vw);opacity:.76;line-height:1.6}
 
-  /* ============ Signature / Highlight ============ */
   .sign{font-family:var(--serif-en);font-style:italic;font-weight:500;font-size:2vw;opacity:.7}
   .hi{position:relative;display:inline}
   .slide.dark .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--paper-rgb),.15);z-index:-1}
   .slide.light .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--ink-rgb),.08);z-index:-1}
 
-  /* ============ Icons ============ */
   .ico{width:1em;height:1em;display:inline-block;vertical-align:-.12em;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
   .ico-lg,.ico-md,.ico-sm{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
   .ico-lg{width:2.6vw;height:2.6vw;stroke-width:1.2;display:inline-block}
   .ico-md{width:1.8vw;height:1.8vw;stroke-width:1.3;display:inline-block;vertical-align:-.4em}
   .ico-sm{width:1.1vw;height:1.1vw;stroke-width:1.4;display:inline-block;vertical-align:-.15em;opacity:.7}
 
-  /* ============ 图片框 ============ */
   .img-slot{border:1.5px dashed rgba(127,127,127,.4);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1vh;padding:2vh 2vw;font-family:var(--mono);font-size:10px;letter-spacing:.28em;text-transform:uppercase;opacity:.55;position:relative;aspect-ratio:16/9;width:100%;max-height:56vh;margin-inline:auto;box-sizing:border-box}
   .img-slot::before{content:"";position:absolute;inset:8px;border:1px solid currentColor;opacity:.2}
   .img-slot .plus{font-size:2vw;font-weight:300;opacity:.5;letter-spacing:0}
@@ -170,7 +157,6 @@
   figure.tile{display:flex;flex-direction:column;margin:0;min-width:0}
   figure.tile > .frame-img{flex:0 0 auto}
 
-  /* ============ 导航 ============ */
   #nav{position:fixed;left:50%;bottom:2.6vh;transform:translateX(-50%);z-index:30;display:flex;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
   #nav .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:all .3s ease;border:0;padding:0}
   #nav .dot:hover{background:rgba(255,255,255,.5);transform:scale(1.15)}
@@ -180,7 +166,6 @@
   body.light-bg #nav .dot.active{background:rgba(var(--ink-rgb),.9)}
   #hint{position:fixed;bottom:3vh;right:3vw;z-index:30;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.4;mix-blend-mode:difference;color:#aaa}
 
-  /* ============ LAYOUTS API ============ */
   .frame{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
   .frame.grid-2-7-5,
   .frame.grid-2-6-6,
@@ -235,10 +220,12 @@
   .slide.dark .codeblk{background:rgba(var(--paper-rgb),.06)}
   .codeblk .cmt{opacity:.42}
   .codeblk .kw{font-weight:600}
+  .codeblk .str{opacity:.85}
+  .codeblk .out{opacity:.62}
   .code-cap{font-family:var(--mono);font-size:max(10px,.78vw);letter-spacing:.2em;text-transform:uppercase;opacity:.5;margin-bottom:1vh}
   .qtag{font-family:var(--mono);font-size:max(10px,.8vw);letter-spacing:.22em;text-transform:uppercase;opacity:.62;justify-self:end}
+  .badge{display:inline-block;font-family:var(--mono);font-size:max(11px,.85vw);letter-spacing:.2em;padding:.5vh 1.2vw;border:1px solid currentColor;opacity:.85}
 
-  /* ---------- 响应式降级 ---------- */
   @media (max-width:900px){
     .display{font-size:16vw}
     .display-zh{font-size:12vw}
@@ -264,116 +251,86 @@
     <div>AI Agent 开发框架实战 · 2026</div>
     <div>Lesson 06 / 06</div>
   </div>
-  <div class="frame" style="display:grid; gap:4vh; align-content:center; min-height:80vh">
+  <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:80vh">
     <div class="kicker" data-anim>第 6 课 · 毕业实战</div>
-    <h1 class="h-hero" data-anim>综合实战</h1>
-    <h2 class="h-sub" data-anim>生产级智能客服 RAG Agent + 工程化</h2>
-    <p class="lead" style="max-width:62vw" data-anim>
-      LangChain 全模块 × LangGraph 工作流——从零开发可直接部署的企业智能客服 Agent，并完成工程化优化与调试闭环。
-    </p>
+    <h1 class="h-hero" data-anim>上线前的最后一课</h1>
+    <h2 class="h-sub" data-anim>配置管理 × 成本账单 × 验收清单 × 排查手册</h2>
     <div class="meta-row" data-anim>
-      <span>知识库问答</span><span>·</span><span>多轮记忆</span><span>·</span><span>自动审核</span><span>·</span><span>循环迭代</span>
+      <span class="badge">v4 状态机 ✓</span><span>→</span><span class="badge">本课交付 v5 · support_agent.py</span>
     </div>
+    <p class="lead" style="max-width:62vw" data-anim>
+      v4 已经能跑，但离"能交给运维"还差四件事。补齐它们，你的第一个企业级 Agent 就毕业了。
+    </p>
   </div>
   <div class="foot">
-    <div>六讲合体 · 可部署的企业级交付物</div>
+    <div>v5 = 上线版</div>
     <div>— 第 6 课 —</div>
   </div>
 </section>
 
-<!-- ========== S2 项目功能 ========== -->
+<!-- ========== S2 The Problem：差距表 ========== -->
 <section class="slide light">
   <div class="chrome">
-    <div>实战项目 · Requirements</div>
-    <div>L06 · 02 / 17</div>
+    <div>The Problem · 差距</div>
+    <div>L06 · 02 / 12</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>需求清单 · Six Features</div>
-    <h2 class="h-xl" style="margin-bottom:1.5vh" data-anim>这个客服 Agent 要做什么</h2>
-    <p class="lead" style="margin-bottom:2vh" data-anim>六项能力，对应前五课的六个知识点。</p>
-    <div class="grid-3-3">
-      <div class="pillar" data-anim>
-        <div class="ic">F1</div>
-        <div class="t" style="font-size:1.55vw">知识库问答</div>
-        <div class="d">基于企业私有产品文档精准回答，杜绝幻觉 <span style="font-family:var(--mono);font-size:.8em">← 第 3 课 RAG</span></div>
+    <div class="kicker" data-anim>THE PROBLEM · v4 与"能上线"之间</div>
+    <h2 class="h-xl" style="margin-bottom:2.5vh" data-anim>四条硬差距</h2>
+    <div>
+      <div class="rowline" data-anim style="grid-template-columns:10rem 1fr 15rem">
+        <div class="k" style="font-size:1.3vw">密钥</div>
+        <div class="v">测试脚本里散落硬编码，git push 一次就永久泄露（Git 历史删不掉）</div>
+        <div class="m">→ .env + 启动校验</div>
       </div>
-      <div class="pillar" data-anim>
-        <div class="ic">F2</div>
-        <div class="t" style="font-size:1.55vw">多轮记忆</div>
-        <div class="d">上下文关联的连续对话 <span style="font-family:var(--mono);font-size:.8em">← 第 2 课 Memory</span></div>
+      <div class="rowline" data-anim style="grid-template-columns:10rem 1fr 15rem">
+        <div class="k" style="font-size:1.3vw">成本</div>
+        <div class="v">不知道一轮对话多少钱，流量一上来账单失控</div>
+        <div class="m">→ 单轮账单测算</div>
       </div>
-      <div class="pillar" data-anim>
-        <div class="ic">F3</div>
-        <div class="t" style="font-size:1.55vw">工具扩展</div>
-        <div class="d">数学计算、信息查询即插即用 <span style="font-family:var(--mono);font-size:.8em">← 第 3 课 Tools</span></div>
+      <div class="rowline" data-anim style="grid-template-columns:10rem 1fr 15rem">
+        <div class="k" style="font-size:1.3vw">可观测</div>
+        <div class="v">只有终端 verbose，出了问题用户先发现</div>
+        <div class="m">→ LangSmith 验收</div>
       </div>
-      <div class="pillar" data-anim>
-        <div class="ic">F4</div>
-        <div class="t" style="font-size:1.55vw">自动审核</div>
-        <div class="d">答案合规校验，不合格自动重新生成 <span style="font-family:var(--mono);font-size:.8em">← 第 5 课条件路由</span></div>
+      <div class="rowline" data-anim style="grid-template-columns:10rem 1fr 15rem">
+        <div class="k" style="font-size:1.3vw">质量</div>
+        <div class="v">只有单次审核，没有"整体答得怎么样"的量化</div>
+        <div class="m">→ 抽样评估基线</div>
       </div>
-      <div class="pillar" data-anim>
-        <div class="ic">F5</div>
-        <div class="t" style="font-size:1.55vw">循环迭代</div>
-        <div class="d">LangGraph 闭环自动优化答案 <span style="font-family:var(--mono);font-size:.8em">← 第 5 课循环</span></div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="ic">F6</div>
-        <div class="t" style="font-size:1.55vw">工程可用</div>
-        <div class="d">异常重试、链路追踪、性能调优 <span style="font-family:var(--mono);font-size:.8em">← 本课 Act II</span></div>
-      </div>
+    </div>
+    <div class="callout" style="margin-top:3.5vh" data-anim>
+      这四条不是"锦上添花"——<span class="hi">任何一条缺失，系统都会在第一次真实流量面前露馅。</span>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 06 · Requirements</div>
-    <div>每个功能都有出处</div>
+    <div>Lesson 06 · The Gap</div>
+    <div>能跑 → 能上线</div>
   </div>
 </section>
 
-<!-- ========== S3 整体架构 ========== -->
+<!-- ========== S3 The Solution + 架构 ========== -->
 <section class="slide dark" data-animate="pipeline">
   <div class="chrome">
-    <div>实战项目 · Architecture</div>
-    <div>L06 · 03 / 17</div>
+    <div>The Solution · 架构</div>
+    <div>L06 · 03 / 12</div>
   </div>
   <div class="frame">
-    <div class="kicker" data-anim>整体架构 · The Big Picture</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>六段架构，一条主线</h2>
-    <p class="lead" style="margin-bottom:2vh" data-anim>文档解析切片 → 向量知识库构建 → LangChain RAG 检索增强 → LangGraph 状态工作流 → 思考-检索-审核闭环 → 输出标准答案。</p>
+    <div class="kicker" data-anim>THE SOLUTION · 四步工程化</div>
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>配置 → 组装 → 算账 → 验收</h2>
     <div class="pipeline-section">
-      <div class="pipeline-label">数据流 · Data Flow</div>
+      <div class="pipeline-label">v5 数据流全景 · 六段架构（按空格点亮）</div>
       <div class="pipeline" data-cols="3">
-        <div class="step" data-anim="step">
-          <div class="step-nb">01</div>
-          <div class="step-title">文档解析切片</div>
-          <div class="step-desc">企业文档 → 语义分块</div>
-        </div>
-        <div class="step" data-anim="step">
-          <div class="step-nb">02</div>
-          <div class="step-title">向量知识库</div>
-          <div class="step-desc">Embeddings + Chroma 落盘</div>
-        </div>
-        <div class="step" data-anim="step">
-          <div class="step-nb">03</div>
-          <div class="step-title">RAG 检索增强</div>
-          <div class="step-desc">Top3 相似资料召回</div>
-        </div>
-        <div class="step" data-anim="step">
-          <div class="step-nb">04</div>
-          <div class="step-title">状态工作流</div>
-          <div class="step-desc">StateGraph 三节点编排</div>
-        </div>
-        <div class="step" data-anim="step">
-          <div class="step-nb">05</div>
-          <div class="step-title">审核闭环</div>
-          <div class="step-desc">不合规自动重生成</div>
-        </div>
-        <div class="step" data-anim="step">
-          <div class="step-nb">06</div>
-          <div class="step-title">标准答案</div>
-          <div class="step-desc">有据可查的最终回复</div>
-        </div>
+        <div class="step" data-anim="step"><div class="step-nb">01</div><div class="step-title">文档解析切片</div><div class="step-desc">kb.py · 离线一次</div></div>
+        <div class="step" data-anim="step"><div class="step-nb">02</div><div class="step-title">向量知识库</div><div class="step-desc">chroma_db/ 落盘</div></div>
+        <div class="step" data-anim="step"><div class="step-nb">03</div><div class="step-title">RAG 检索增强</div><div class="step-desc">Top3 资料</div></div>
+        <div class="step" data-anim="step"><div class="step-nb">04</div><div class="step-title">状态工作流</div><div class="step-desc">graph.py 三节点</div></div>
+        <div class="step" data-anim="step"><div class="step-nb">05</div><div class="step-title">审核闭环</div><div class="step-desc">不过审自动重写</div></div>
+        <div class="step" data-anim="step"><div class="step-nb">06</div><div class="step-title">标准答案</div><div class="step-desc">+ 成本与 trace 记录</div></div>
       </div>
+    </div>
+    <div class="callout" style="margin-top:3vh; max-width:72vw" data-anim>
+      架构没变——变的是外围：<span class="hi">配置集中、成本可见、质量可量。</span>
     </div>
   </div>
   <div class="foot">
@@ -382,412 +339,268 @@
   </div>
 </section>
 
-<!-- ========== S4 Step1 知识库 ========== -->
+<!-- ========== S4 Step1 配置管理 ========== -->
 <section class="slide light">
   <div class="chrome">
-    <div>代码实现 · Step 01</div>
-    <div>L06 · 04 / 17</div>
+    <div>How It Works · Step 1</div>
+    <div>L06 · 04 / 12</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>第一步 · 知识库初始化</div>
-      <h2 class="h-md" data-anim>复用第 3 课的 RAG 能力</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 加载企业产品文档</span>
-docs = TextLoader(
-    <span class="str">"enterprise_product_doc.txt"</span>).load()
+      <div class="kicker" data-anim>HOW IT WORKS · 保存为 config.py</div>
+      <h2 class="h-md" data-anim>启动即校验，失败就别启动</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">import</span> os
+<span class="kw">from</span> dotenv <span class="kw">import</span> load_dotenv
+load_dotenv()
 
-<span class="cmt"># 文本切片</span>
-split_docs = splitter.split_documents(docs)
+<span class="cmt"># 启动即校验：缺密钥就直接失败</span>
+<span class="cmt"># 优于运行到一半才报错</span>
+<span class="kw">for</span> key <span class="kw">in</span> (<span class="str">"OPENAI_API_KEY"</span>,
+            <span class="str">"LANGSMITH_API_KEY"</span>):
+    <span class="kw">assert</span> os.getenv(key), \
+        f<span class="str">"缺少 {key}，检查 .env"</span>
 
-<span class="cmt"># 向量化入库（落盘持久化）</span>
-vector_db = Chroma.from_documents(
-    documents=split_docs,
-    embedding=OpenAIEmbeddings(),
-    persist_directory=<span class="str">"./chroma_db"</span>)
-
-<span class="cmt"># 构建检索器：每次召回 Top3</span>
-retriever = vector_db.as_retriever(
-    search_k=<span class="str">3</span>)</div>
+<span class="cmt"># 所有参数集中一处，均可被环境变量覆盖</span>
+MODEL = os.getenv(<span class="str">"MODEL"</span>, <span class="str">"gpt-4o-mini"</span>)
+TEMPERATURE = <span class="kw">float</span>(os.getenv(
+    <span class="str">"TEMPERATURE"</span>, <span class="str">"0.2"</span>))
+RETRIEVER_K = <span class="kw">int</span>(os.getenv(
+    <span class="str">"RETRIEVER_K"</span>, <span class="str">"3"</span>))</div>
     </div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">离线一次，在线复用</div>
-        <div class="d">知识库构建是离线任务；persist_directory 落盘后服务启动直接加载</div>
+        <div class="t" style="font-size:1.45vw">.env 进 .gitignore</div>
+        <div class="d">仓库里只放 .env.example 模板——真实密钥永不入库</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">参数沿用</div>
-        <div class="d">chunk_size 500 / overlap 50 / search_k 3——第 3 课调优结论直接复用</div>
+        <div class="t" style="font-size:1.45vw">参数全覆盖</div>
+        <div class="d">模型名、温度、检索数都可环境变量覆盖——同一份代码跑通开发 / 生产两套配置</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">生产提醒</div>
-        <div class="d">文档更新要走"重建-校验-切换"流程，不要热改向量库</div>
+        <div class="t" style="font-size:1.45vw">fail fast</div>
+        <div class="d">缺配置在 import 时就报错——运维 3 秒定位，而不是运行 3 小时后诡异失败</div>
       </div>
       <div class="callout" data-anim>
-        十二行代码，企业知识库就绪。
+        顺手做：<span class="hi">git log -p 搜一遍 sk-，确认历史里没有泄露过的密钥</span>，有就立刻去平台吊销。
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 06 · Knowledge Base</div>
-    <div>Load → Split → Chroma</div>
+    <div>Lesson 06 · config.py</div>
+    <div>fail fast × 参数集中</div>
   </div>
 </section>
 
-<!-- ========== S5 Step2 工具与提示词 ========== -->
+<!-- ========== S5 Step2 组装主脚本 ========== -->
 <section class="slide dark">
   <div class="chrome">
-    <div>代码实现 · Step 02</div>
-    <div>L06 · 05 / 17</div>
+    <div>How It Works · Step 2</div>
+    <div>L06 · 05 / 12</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>第二步 · 工具与提示词</div>
-      <h2 class="h-md" data-anim>检索器变成工具</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">@tool</span>
-<span class="kw">def</span> product_query_tool(query: str) -> str:
-    <span class="str">"""企业产品知识库查询工具，
-    用于解答产品相关问题。
-    Args:
-        query: 用户产品相关问题
-    """</span>
-    <span class="kw">return</span> retriever.invoke(query)
+      <div class="kicker" data-anim>HOW IT WORKS · 保存为 support_agent.py</div>
+      <h2 class="h-md" data-anim>五讲成果，一个入口</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># support-agent/ 最终结构</span>
+<span class="cmt"># ├── .env / .env.example / config.py</span>
+<span class="cmt"># ├── kb.py → chroma_db/    离线建库</span>
+<span class="cmt"># ├── tools.py              两只手</span>
+<span class="cmt"># ├── chat.py               llm / memory 工厂</span>
+<span class="cmt"># ├── graph.py              retrieve/generate/review</span>
+<span class="cmt"># └── support_agent.py      主入口 ← v5</span>
 
-tools = [product_query_tool, calculator_tool]
+<span class="kw">from</span> config <span class="kw">import</span> MODEL, TEMPERATURE
+<span class="kw">from</span> graph <span class="kw">import</span> build_workflow
 
-customer_prompt = ChatPromptTemplate.from_messages([
-    (<span class="str">"system"</span>, <span class="str">"你是专业企业智能客服，基于知识库"</span>
-     <span class="str">"内容精准回答，禁止编造信息，回答简洁"</span>
-     <span class="str">"专业。若知识库无相关内容，如实告知"</span>),
-    (<span class="str">"human"</span>, <span class="str">"用户问题：{question}\n"</span>
-     <span class="str">"参考资料：{context}"</span>),
-])</div>
+workflow = build_workflow()
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    <span class="kw">print</span>(f<span class="str">"[启动] {MODEL} @ {TEMPERATURE}"</span>)
+    q = input(<span class="str">"客户："</span>)
+    res = workflow.invoke(
+        {<span class="str">"messages"</span>: [(<span class="str">"user"</span>, q)]})
+    <span class="kw">print</span>(<span class="str">"客服："</span>, res[<span class="str">"answer"</span>])
+    <span class="kw">print</span>(<span class="str">"[trace] 已上报 LangSmith"</span>)</div>
     </div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">检索器即工具</div>
-        <div class="d">把 retriever 包进 @tool——知识库从此成为 Agent 可调度的能力</div>
+        <div class="t" style="font-size:1.45vw">build_workflow 工厂</div>
+        <div class="d">把 v4 的建图代码封成函数返回 compiled graph——主入口只管调用</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">docstring 别偷懒</div>
-        <div class="d">写清"用于解答产品相关问题"——模型据此判断何时该查库</div>
+        <div class="t" style="font-size:1.45vw">依赖方向清晰</div>
+        <div class="d">入口 → 图 → 节点 → 工具/模型；反向 import 一律禁止——改节点不会碰到入口</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">system 三条铁律</div>
-        <div class="d">基于知识库 / 禁止编造 / 无内容如实告知——提示词层反幻觉三连</div>
+        <div class="t" style="font-size:1.45vw">六课文件各归其位</div>
+        <div class="d">回看第 1 课的架构映射表——每一行都变成了真实文件</div>
       </div>
       <div class="callout" data-anim>
-        <span class="hi">工具给能力，提示词给规矩。</span>
+        <span class="hi">验收标准：</span>python support_agent.py 完成一次问答，回答过审、trace 可查。
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 06 · Tools × Prompt</div>
-    <div>@tool × ChatPromptTemplate</div>
+    <div>Lesson 06 · Main Entry</div>
+    <div>六讲 → 六个文件</div>
   </div>
 </section>
 
-<!-- ========== S6 Step3 状态与检索节点 ========== -->
+<!-- ========== S6 Step3 成本账单 ========== -->
 <section class="slide light">
   <div class="chrome">
-    <div>代码实现 · Step 03</div>
-    <div>L06 · 06 / 17</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>第三步 · 状态与节点</div>
-      <h2 class="h-md" data-anim>先定 State，再写节点</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 1. 自定义全局状态</span>
-<span class="kw">class</span> CustomerAgentState(TypedDict):
-    messages: Annotated[
-        Sequence[BaseMessage], add_messages]
-    context: <span class="kw">str</span>
-    answer: <span class="kw">str</span>
-    review_pass: <span class="kw">bool</span>
-
-<span class="cmt"># 2. 检索节点</span>
-<span class="kw">def</span> retrieve_node(state) -> dict:
-    <span class="str">"""检索节点：获取知识库上下文"""</span>
-    question = state[<span class="str">"messages"</span>][-<span class="str">1</span>].content
-    context_docs = retriever.invoke(question)
-    <span class="kw">return</span> {<span class="str">"context"</span>: <span class="str">"\n"</span>.join(
-        [d.page_content <span class="kw">for</span> d <span class="kw">in</span> context_docs])}</div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">状态四字段</div>
-        <div class="d">messages 对话史 + context 资料 + answer 答案 + review_pass 审核位</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">单一职责</div>
-        <div class="d">retrieve_node 只做一件事：取最新问题 → 查库 → 写回 context</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">返回局部更新</div>
-        <div class="d">返回 {"context": ...}，框架自动合并进全局状态</div>
-      </div>
-      <div class="callout" data-anim>
-        生成节点与审核节点在下一页——<span class="hi">先记住节点三要素：读状态、做事、返回更新。</span>
-      </div>
-    </div>
-  </div>
-  <div class="foot">
-    <div>Lesson 06 · State × Nodes</div>
-    <div>TypedDict × retrieve_node</div>
-  </div>
-</section>
-
-<!-- ========== S7 幕封 闭环工作流 ========== -->
-<section class="slide hero light">
-  <div class="chrome">
-    <div>第二幕 · 闭环工作流</div>
-    <div>Act · 07 / 17</div>
-  </div>
-  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>ACT · The Review Loop</div>
-    <h1 class="h-hero" style="font-size:8.5vw" data-anim>审核-重试闭环</h1>
-    <p class="lead" style="max-width:58vw" data-anim>生成、审核、路由三节点连成回路——大幅降低幻觉率的关键设计。</p>
-  </div>
-  <div class="foot">
-    <div>第二幕引子 · 闭环迭代</div>
-    <div>— · —</div>
-  </div>
-</section>
-
-<!-- ========== S8 生成与审核节点 ========== -->
-<section class="slide dark">
-  <div class="chrome">
-    <div>闭环工作流 · 节点实现</div>
-    <div>L06 · 08 / 17</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>生成 × 审核 · Two Nodes</div>
-      <h2 class="h-md" data-anim>generate 与 review</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> generate_node(state) -> dict:
-    <span class="str">"""答案生成节点"""</span>
-    prompt = customer_prompt.format(
-        question=state[<span class="str">"messages"</span>][-<span class="str">1</span>].content,
-        context=state[<span class="str">"context"</span>])
-    <span class="kw">return</span> {<span class="str">"answer"</span>:
-        llm.invoke(prompt).content}
-
-<span class="kw">def</span> review_node(state) -> dict:
-    <span class="str">"""答案审核节点：判断是否合规"""</span>
-    res = llm.invoke(f<span class="str">"""请审核客服回答是否合规：
-无幻觉、贴合问题、基于参考资料。
-回答：{state['answer']}
-仅返回 True/False"""</span>)
-    <span class="kw">return</span> {<span class="str">"review_pass"</span>:
-        res.content.strip() == <span class="str">"True"</span>}</div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">生成节点</div>
-        <div class="d">模板填充 question + context → 生成 → 写回 answer</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">审核节点</div>
-        <div class="d">用另一个 LLM 调用当"质检员"，只输出 True / False</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">审核三标准</div>
-        <div class="d">无幻觉、贴合问题、基于参考资料——可按业务随时增删规则</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">强约束输出</div>
-        <div class="d">"仅返回 True/False"——让审核结果可程序化判断</div>
-      </div>
-    </div>
-  </div>
-  <div class="foot">
-    <div>Lesson 06 · generate × review</div>
-    <div>质检员是另一个 LLM 调用</div>
-  </div>
-</section>
-
-<!-- ========== S9 组图与运行 ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>闭环工作流 · 组装运行</div>
-    <div>L06 · 09 / 17</div>
-  </div>
-  <div class="frame grid-2-7-5" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>第四步 · 组图 + 调用测试</div>
-      <h2 class="h-md" data-anim>连边、编译、跑通</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim>graph = StateGraph(CustomerAgentState)
-graph.add_node(<span class="str">"retrieve"</span>, retrieve_node)
-graph.add_node(<span class="str">"generate"</span>, generate_node)
-graph.add_node(<span class="str">"review"</span>, review_node)
-
-graph.add_edge(START, <span class="str">"retrieve"</span>)
-graph.add_edge(<span class="str">"retrieve"</span>, <span class="str">"generate"</span>)
-graph.add_edge(<span class="str">"generate"</span>, <span class="str">"review"</span>)
-graph.add_conditional_edges(
-    <span class="str">"review"</span>, route_review,
-    {<span class="str">"end"</span>: END, <span class="str">"generate"</span>: <span class="str">"generate"</span>})
-
-customer_agent = graph.compile()
-
-<span class="cmt"># 调用测试</span>
-res = customer_agent.invoke({
-    <span class="str">"messages"</span>: [(<span class="str">"user"</span>,
-     <span class="str">"咱们企业产品的售后保障政策是什么？"</span>)]})
-<span class="kw">print</span>(<span class="str">"最终客服回答："</span>, res[<span class="str">"answer"</span>])</div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">三条固定边</div>
-        <div class="d">START → retrieve → generate → review，主链路走死</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">一条条件边</div>
-        <div class="d">review 出发的路由：通过 → END；不通过 → 回 generate</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">验证方式</div>
-        <div class="d">跑一条知识库内的问题 + 一条库外问题，看回答是否"如实告知"</div>
-      </div>
-      <div class="callout" data-anim>
-        至此，完整 Agent 跑通——<span class="hi">三十行核心代码。</span>
-      </div>
-    </div>
-  </div>
-  <div class="foot">
-    <div>Lesson 06 · Compile &amp; Run</div>
-    <div>3 固定边 + 1 条件边</div>
-  </div>
-</section>
-
-<!-- ========== S10 项目亮点 ========== -->
-<section class="slide dark">
-  <div class="chrome">
-    <div>实战项目 · Highlights</div>
-    <div>L06 · 10 / 17</div>
+    <div>How It Works · Step 3</div>
+    <div>L06 · 06 / 12</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>复盘 · Four Highlights</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>项目四大亮点</h2>
-    <p class="lead" style="margin-bottom:3vh" data-anim>不只是"能跑"——每一处设计都有工程理由。</p>
-    <div class="grid-4">
-      <div class="pillar" data-anim style="padding:2.5vh 1.5vw; border-left:3px solid currentColor">
-        <div class="ic">01</div>
-        <div class="t" style="font-size:1.7vw">闭环迭代</div>
-        <div class="d">条件路由实现审核-重试，大幅降低幻觉率——答案"不过审不出门"</div>
+    <div class="kicker" data-anim>HOW IT WORKS · 单轮问答成本测算（示例牌价：gpt-4o-mini）</div>
+    <h2 class="h-xl" data-anim>算清一笔账：一问多少钱</h2>
+    <div style="margin-top:3.5vh">
+      <div class="rowline" data-anim style="grid-template-columns:15rem 1fr 10rem">
+        <div class="k" style="font-size:1.25vw">生成调用 input</div>
+        <div class="v">system 120 + 检索资料(Top3) 900 + 历史 400 + 问题 30</div>
+        <div class="m">≈ 1450 tok</div>
       </div>
-      <div class="pillar" data-anim style="padding:2.5vh 1.5vw; border-left:3px solid currentColor">
-        <div class="ic">02</div>
-        <div class="t" style="font-size:1.7vw">模块解耦</div>
-        <div class="d">检索、生成、审核节点独立拆分，迭代维护互不牵连</div>
+      <div class="rowline" data-anim style="grid-template-columns:15rem 1fr 10rem">
+        <div class="k" style="font-size:1.25vw">审核调用</div>
+        <div class="v">资料截断 800 + 回答 + 审核指令；重试时再翻倍</div>
+        <div class="m">≈ 850 tok</div>
       </div>
-      <div class="pillar" data-anim style="padding:2.5vh 1.5vw; border-left:3px solid currentColor">
-        <div class="ic">03</div>
-        <div class="t" style="font-size:1.7vw">扩展性极强</div>
-        <div class="d">新增工具、新增审核规则、新增知识库——都是"加一个节点/函数"的事</div>
+      <div class="rowline" data-anim style="grid-template-columns:15rem 1fr 10rem">
+        <div class="k" style="font-size:1.25vw">output 合计</div>
+        <div class="v">答案 150 + 审核结论 5，两轮循环时 ×2</div>
+        <div class="m">≈ 160 tok</div>
       </div>
-      <div class="pillar" data-anim style="padding:2.5vh 1.5vw; border-left:3px solid currentColor">
-        <div class="ic">04</div>
-        <div class="t" style="font-size:1.7vw">工程落地</div>
-        <div class="d">适配企业真实客服场景，支持私有化部署，非演示玩具</div>
+      <div class="rowline" data-anim style="grid-template-columns:15rem 1fr 10rem">
+        <div class="k" style="font-size:1.25vw">单问合计</div>
+        <div class="v">按牌价折算约 ¥0.003/问（数量级测算）</div>
+        <div class="m">≈ ¥0.003</div>
       </div>
-    </div>
-    <div class="callout" style="margin-top:3.5vh" data-anim>
-      <span class="hi">把亮点讲给面试官/老板听</span>——每一条都对应一个可展示的设计决策。
-    </div>
-  </div>
-  <div class="foot">
-    <div>Lesson 06 · Highlights</div>
-    <div>闭环 × 解耦 × 扩展 × 落地</div>
-  </div>
-</section>
-
-<!-- ========== S11 幕封 工程化 ========== -->
-<section class="slide hero light">
-  <div class="chrome">
-    <div>第三幕 · 工程化</div>
-    <div>Act III · 11 / 17</div>
-  </div>
-  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>ACT III · Engineering</div>
-    <h1 class="h-hero" style="font-size:8.5vw" data-anim>从能跑到好用</h1>
-    <p class="lead" style="max-width:58vw" data-anim>性能优化、问题排查、链路追踪——Agent 工程化的最后一公里。</p>
-  </div>
-  <div class="foot">
-    <div>第三幕引子 · 工程化优化</div>
-    <div>— · —</div>
-  </div>
-</section>
-
-<!-- ========== S12 性能优化 ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>工程化 · Performance</div>
-    <div>L06 · 12 / 17</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>三个优化抓手 · Performance</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>性能优化方案</h2>
-    <p class="lead" style="margin-bottom:3vh" data-anim>检索精度、生成成本、上下文质量——各管一段。</p>
-    <div class="grid-3">
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">R</div>
-        <div class="t" style="font-size:1.9vw">切片优化</div>
-        <div class="d">按文档类型调整 chunk_size 与重叠度；结构化文档按标题切段——提升检索精度</div>
-      </div>
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">P</div>
-        <div class="t" style="font-size:1.9vw">参数调优</div>
-        <div class="d">低 temperature 保证严谨；max_tokens 限制输出——回答质量与 token 成本双控</div>
-      </div>
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">M</div>
-        <div class="t" style="font-size:1.9vw">记忆分层</div>
-        <div class="d">短期 BufferMemory + 长期向量记忆——平衡 token 占用与上下文完整性</div>
+      <div class="rowline" data-anim style="grid-template-columns:15rem 1fr 10rem">
+        <div class="k" style="font-size:1.25vw">月度预算</div>
+        <div class="v">1000 日活 × 3 问 × 30 天 = 9 万问/月</div>
+        <div class="m">≈ ¥270/月</div>
       </div>
     </div>
-    <div class="callout" style="margin-top:3.5vh" data-anim>
-      优化顺序：<span class="hi">先测基线，再单变量调整</span>——一次只动一个参数，否则归因不了。
+    <div class="callout" style="margin-top:3vh; max-width:76vw" data-anim>
+      降本三杠杆，按效果排序：<span class="hi">① context 占大头 → 降 search_k 或换 rerank；② 循环重试 ×2 → 提升首过率；③ 历史膨胀 → 换 SummaryMemory。</span>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 06 · Performance</div>
-    <div>切片 × 参数 × 记忆</div>
+    <div>Lesson 06 · Cost Sheet</div>
+    <div>context 是大头</div>
   </div>
 </section>
 
-<!-- ========== S13 问题排查 ========== -->
+<!-- ========== S7 Step4 LangSmith 验收清单 ========== -->
 <section class="slide dark">
   <div class="chrome">
-    <div>工程化 · Troubleshooting</div>
-    <div>L06 · 13 / 17</div>
+    <div>How It Works · Step 4</div>
+    <div>L06 · 07 / 12</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>运维手册 · Troubleshooting</div>
-    <h2 class="h-xl" data-anim>四大故障排查表</h2>
+    <div class="kicker" data-anim>HOW IT WORKS · 上线前四项指标</div>
+    <h2 class="h-xl" data-anim>LangSmith 验收清单</h2>
+    <div style="margin-top:3.5vh">
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 13rem">
+        <div class="k" style="font-size:1.3vw">检索命中率</div>
+        <div class="v">抽 50 个真实问题人工标注：Top3 是否包含答案块</div>
+        <div class="m">≥ 80% 达标</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 13rem">
+        <div class="k" style="font-size:1.3vw">审核首过率</div>
+        <div class="v">过低 = 生成质量差；过高 = 审核形同虚设——两头都要盯</div>
+        <div class="m">85% 上下为健康</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 13rem">
+        <div class="k" style="font-size:1.3vw">p95 延迟</div>
+        <div class="v">检索 + 生成 + 审核（可能 ×2 轮）端到端计时，从 trace 的 latency 列统计</div>
+        <div class="m">≤ 8s 达标</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 13rem">
+        <div class="k" style="font-size:1.3vw">成本偏差</div>
+        <div class="v">单问成本对比第 6 页基线，超 50% 说明某环节失控（检索块暴涨/循环异常）</div>
+        <div class="m">+50% 告警</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3vh" data-anim>
+      这四项每项都能在 LangSmith 面板直接统计——<span class="hi">上线评审时，拿数据说话。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 06 · Acceptance</div>
+    <div>命中率 × 过审率 × 延迟 × 成本</div>
+  </div>
+</section>
+
+<!-- ========== S8 Try It ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Try It · 交付 v5</div>
+    <div>L06 · 08 / 12</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>TRY IT · 完整启动（示例输出）</div>
+    <h2 class="h-md" data-anim>v5 · 最终验收现场</h2>
+    <div class="codeblk" style="margin-top:2vh" data-anim><span class="out">$ python support_agent.py</span>
+[启动 ] gpt-4o-mini @ 0.2 · 检索 Top3
+[知识库] 加载 ./chroma_db（23 块）
+[trace ] LangSmith → support-agent
+
+客户：你们保修多久？
+
+[retrieve] Top1 命中保修条款
+[generate] 第 1 轮 …
+[review  ] False → 重写
+[generate] 第 2 轮 …
+[review  ] True → END
+
+客服：整机质保 12 个月，核心部件 24 个月，
+需提供购买凭证。
+[trace ] 本次问答已上报（含每节点 token 与耗时）</div>
+    <div class="callout" style="margin-top:2vh; max-width:74vw" data-anim>
+      <span class="hi">验收标准：</span>本页输出逐行复现——配置校验通过、两轮循环、trace 上报。
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 06 · v5 Delivered</div>
+    <div>python support_agent.py</div>
+  </div>
+</section>
+
+<!-- ========== S9 排查手册 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Ops · 排查手册</div>
+    <div>L06 · 09 / 12</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>OPS · 四大故障的定位与处置</div>
+    <h2 class="h-xl" data-anim>线上故障排查表</h2>
     <div style="margin-top:4vh">
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 11rem">
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 15rem">
         <div class="k" style="font-size:1.3vw">Agent 幻觉</div>
-        <div class="v">答案脱离知识库凭空发挥</div>
-        <div class="m">强化 RAG + 审核节点 + 限制自由生成</div>
+        <div class="v">答案脱离资料 → 先看 LangSmith 该次 trace 的 Observation 是否为空</div>
+        <div class="m">强化 RAG + 审核拦截</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 11rem">
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 15rem">
         <div class="k" style="font-size:1.3vw">工具调用失败</div>
-        <div class="v">选错工具、参数畸形、执行报错</div>
-        <div class="m">优化描述 + 参数校验 + 异常重试</div>
+        <div class="v">Action Input 畸形 / 执行报错 → 对照第 4 课三步排查法</div>
+        <div class="m">修 docstring + 异常重试</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 11rem">
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 15rem">
         <div class="k" style="font-size:1.3vw">上下文丢失</div>
-        <div class="v">长对话后模型"失忆"，关联断裂</div>
-        <div class="m">换 SummaryMemory 压缩历史</div>
+        <div class="v">长对话答非所问 → trace 里看 chat_history 是否已膨胀到被截断</div>
+        <div class="m">换 SummaryMemory</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 11rem">
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 15rem">
         <div class="k" style="font-size:1.3vw">工作流卡死</div>
-        <div class="v">循环无出口，token 燃烧不止</div>
-        <div class="m">超时机制 + 循环限制 + 断点续跑</div>
+        <div class="v">循环无出口 → 检查条件边分支与 recursion_limit 配置</div>
+        <div class="m">限步 + checkpointer 续跑</div>
       </div>
     </div>
-    <div class="callout" style="margin-top:3.5vh" data-anim>
-      <span class="hi">把这张表贴在工位上</span>——线上故障时按行排查，别凭感觉乱改。
+    <div class="callout" style="margin-top:3vh" data-anim>
+      排查口诀：<span class="hi">先检索、再提示词、后工具、最后模型</span>——按数据流方向走，别跳步。
     </div>
   </div>
   <div class="foot">
@@ -796,126 +609,89 @@ res = customer_agent.invoke({
   </div>
 </section>
 
-<!-- ========== S14 LangSmith 调试 ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>工程化 · Debugging</div>
-    <div>L06 · 14 / 17</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>可视化链路 · LangSmith</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>LangSmith 调试技巧</h2>
-    <p class="lead" style="margin-bottom:3vh" data-anim>Agent 工程开发的必备调试工具——每一次执行都有"行车记录仪"。</p>
-    <div class="grid-3">
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">01</div>
-        <div class="t" style="font-size:1.9vw">链路回放</div>
-        <div class="d">任意一次执行的完整轨迹可回放：哪个节点、什么顺序、循环几次</div>
-      </div>
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">02</div>
-        <div class="t" style="font-size:1.9vw">输入输出</div>
-        <div class="d">每个节点的 prompt 与响应逐层展开——检索失效、提示词问题一眼定位</div>
-      </div>
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">03</div>
-        <div class="t" style="font-size:1.9vw">延迟分析</div>
-        <div class="d">各节点耗时柱状图——找到最慢的一环，优化才有靶子</div>
-      </div>
-    </div>
-    <div class="callout" style="margin-top:3.5vh" data-anim>
-      排查顺序口诀：<span class="hi">先检索、再提示词、后工具、最后模型输出</span>。
-    </div>
-  </div>
-  <div class="foot">
-    <div>Lesson 06 · LangSmith</div>
-    <div>回放 × 输入输出 × 延迟</div>
-  </div>
-</section>
-
-<!-- ========== S15 课程总结 ========== -->
+<!-- ========== S10 课程总结 ========== -->
 <section class="slide hero dark" data-animate="quote">
   <div class="chrome">
-    <div>课程总结 · Wrap-up</div>
-    <div>L06 · 15 / 17</div>
+    <div>Wrap-up · 毕业</div>
+    <div>L06 · 10 / 12</div>
   </div>
-  <div class="frame" style="display:grid; gap:4.5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>Quote · 毕业寄语</div>
+  <div class="frame" style="display:grid; gap:4vh; align-content:center; min-height:78vh">
+    <div class="kicker" data-anim>QUOTE · 毕业寄语</div>
     <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:4.4vw; line-height:1.3; letter-spacing:-.01em; max-width:80vw">
-      <span data-anim="line" style="display:block">从调用 API，到交付系统——</span>
-      <span data-anim="line" style="display:block">这六讲给你的是一套</span>
-      <span data-anim="line" style="display:block">可落地的 Agent 工程方法。</span>
+      <span data-anim="line" style="display:block">从 15 行脚本，到能上线的系统——</span>
+      <span data-anim="line" style="display:block">每一步都有可运行的交付物，</span>
+      <span data-anim="line" style="display:block">这就是工程方法的全部含义。</span>
     </blockquote>
-    <div class="meta-row" data-anim style="max-width:78vw">
-      <span>01 认知架构</span><span>→</span><span>02 模型提示词链记忆</span><span>→</span><span>03 工具RAG</span><span>→</span><span>04 Agent实战</span><span>→</span><span>05 LangGraph</span><span>→</span><span>06 毕业实战</span>
+    <div class="meta-row" data-anim style="max-width:80vw">
+      <span class="badge">v0 环境 ✓</span><span class="badge">v1 记忆 ✓</span><span class="badge">v2 工具RAG ✓</span><span class="badge">v3 决策 ✓</span><span class="badge">v4 状态机 ✓</span><span class="badge">v5 上线 ✓</span>
     </div>
   </div>
   <div class="foot">
     <div>Lesson 06 · Wrap-up</div>
-    <div>— 六讲全程 完 —</div>
+    <div>六讲全程 完</div>
   </div>
 </section>
 
-<!-- ========== S16 习题 ========== -->
+<!-- ========== S11 习题（毕业大作业） ========== -->
 <section class="slide light">
   <div class="chrome">
-    <div>课后习题 · Homework</div>
-    <div>L06 · 16 / 17</div>
+    <div>Homework · 毕业大作业</div>
+    <div>L06 · 11 / 12</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>HOMEWORK · 毕业综合大作业</div>
+    <div class="kicker" data-anim>HOMEWORK · 三项升级 + 一份账单</div>
     <h2 class="h-xl" data-anim>第 6 课习题</h2>
     <div style="margin-top:3.5vh; display:flex; flex-direction:column">
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q1</div>
-        <div class="v">【选择】审核节点 review_pass=False 时，工作流的走向是？&nbsp;&nbsp;A. 直接输出答案&nbsp;&nbsp;B. 回到 retrieve 重新检索&nbsp;&nbsp;C. 回到 generate 重新生成&nbsp;&nbsp;D. 报错终止</div>
+        <div class="v">【选择】review_pass=False 时工作流走向？&nbsp;A. 直接输出&nbsp;B. 回到 retrieve&nbsp;C. 回到 generate 重新生成&nbsp;D. 抛异常终止</div>
         <div class="qtag">选择</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q2</div>
-        <div class="v">【简答】本项目通过哪三层机制降低幻觉率？请按"提示词层 → 检索层 → 工作流层"分别说明。</div>
+        <div class="v">【简答】成本账单中占比最大的一项是什么？给出至少两条结构性降本手段，并说明各自的副作用。</div>
         <div class="qtag">简答</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q3</div>
-        <div class="v">【简答】"工作流卡死"的三道保险丝分别是什么？各自防住什么场景？</div>
+        <div class="v">【简答】四项验收指标中，为什么"审核首过率"两头都要盯？85% 太低和 99% 过高分别说明什么？</div>
         <div class="qtag">简答</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q4</div>
-        <div class="v">【大作业】在智能客服 Agent 基础上完成三项升级：① 新增一个"退换货费用计算"工具；② 审核节点增加新规则（答案必须包含免责声明，否则不通过）；③ 开启 LangSmith 全链路追踪，归档一次"首次审核不过 → 自动重生成 → 二次过审"的完整 trace。</div>
+        <div class="v">【大作业】在 v5 上完成三项升级：① 新增"退换货费用计算"工具（验收：复合问题 verbose 可见先查库再计算）；② 审核节点新增"答案须含免责声明"规则（验收：构造缺声明回答被拒并重写）；③ 归档一条"两次循环过审"的完整 LangSmith trace。</div>
         <div class="qtag">大作业</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q5</div>
-        <div class="v">【思考】如果这个客服 Agent 要交付给 1000 人同时使用，你会优先做哪些工程改造？（提示：并发、缓存、监控、成本）</div>
+        <div class="v">【思考】要支撑 1000 人同时使用，你的改造优先级是什么？（提示：API 并发限流 / 向量检索缓存 / 会话级 checkpointer / 成本熔断——说清先后与理由）</div>
         <div class="qtag">思考</div>
       </div>
     </div>
   </div>
   <div class="foot">
     <div>第 6 课 · 5 题 · 含毕业大作业</div>
-    <div>选择 × 1 · 简答 × 2 · 大作业 × 1 · 思考 × 1</div>
+    <div>Q4 通过即课程结业</div>
   </div>
 </section>
 
-<!-- ========== S17 结束页 ========== -->
+<!-- ========== S12 结束页 ========== -->
 <section class="slide hero light">
   <div class="chrome">
-    <div>拓展方向 · What's Next</div>
+    <div>Course Complete · 拓展</div>
     <div>Course Complete</div>
   </div>
-  <div class="frame" style="display:grid; gap:4.5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>结课 · Keep Building</div>
+  <div class="frame" style="display:grid; gap:4vh; align-content:center; min-height:78vh">
+    <div class="kicker" data-anim>结课 · KEEP BUILDING</div>
     <h1 class="h-hero" style="font-size:7.5vw" data-anim>继续构建</h1>
     <p class="lead" style="max-width:60vw" data-anim>
-      基于毕业项目快速拓展：多智能体协作系统 · 自动化办公 Agent · 知识库问答平台 · 行业专属 Agent。
+      v5 是起点不是终点：多智能体协作、自动化办公 Agent、知识库问答平台、行业专属 Agent——都在同一套方法上生长。
     </p>
-    <div class="meta-row" data-anim>
+    <div class="meta-row" data-anim style="max-width:80vw">
       <span>多模态 Agent</span><span>·</span><span>部署上线</span><span>·</span><span>向量库优化</span><span>·</span><span>评估体系</span><span>·</span><span>自定义模型适配</span>
     </div>
     <div class="meta-row" data-anim>
-      <span>感谢完成全部六讲 · 习题提交后结课</span>
+      <span>感谢完成全部六讲 · 毕业大作业通过后结课</span>
     </div>
   </div>
   <div class="foot">
@@ -1041,7 +817,6 @@ const t0=Date.now();
   requestAnimationFrame(loop);
 })();
 
-// =============== 导航 ===============
 const deck=document.getElementById('deck');
 const slides=deck.querySelectorAll('.slide');
 const nav=document.getElementById('nav');
@@ -1068,7 +843,6 @@ function go(n){
   lock=true;setTimeout(()=>lock=false,700);
 }
 
-/* =============== ESC 索引视图 =============== */
 let overviewOn=false;
 const ov=document.createElement('div');
 ov.id='overview';
@@ -1221,7 +995,6 @@ if(motion){
       return;
     }
 
-    // default: cascade
     animate(all, {opacity:[0,1], y:[16,0]}, {duration:.75, delay:stagger(.1, {start:.15}), easing:EASE});
   }
 

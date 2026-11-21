@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>第2课 · LangChain 核心模块精讲（上）：模型 · 提示词 · 链 · 记忆</title>
+<title>第2课 · 30 行，一个记得住你的助手 · AI Agent 开发框架实战</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
@@ -221,8 +221,10 @@
   .codeblk .cmt{opacity:.42}
   .codeblk .kw{font-weight:600}
   .codeblk .str{opacity:.85}
+  .codeblk .out{opacity:.62}
   .code-cap{font-family:var(--mono);font-size:max(10px,.78vw);letter-spacing:.2em;text-transform:uppercase;opacity:.5;margin-bottom:1vh}
   .qtag{font-family:var(--mono);font-size:max(10px,.8vw);letter-spacing:.22em;text-transform:uppercase;opacity:.62;justify-self:end}
+  .badge{display:inline-block;font-family:var(--mono);font-size:max(11px,.85vw);letter-spacing:.2em;padding:.5vh 1.2vw;border:1px solid currentColor;opacity:.85}
 
   @media (max-width:900px){
     .display{font-size:16vw}
@@ -249,344 +251,234 @@
     <div>AI Agent 开发框架实战 · 2026</div>
     <div>Lesson 02 / 06</div>
   </div>
-  <div class="frame" style="display:grid; gap:4vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>第 2 课 · 核心模块精讲（上）</div>
-    <h1 class="h-hero" data-anim>四大模块</h1>
-    <h2 class="h-sub" data-anim>模型 · 提示词 · 链 · 记忆</h2>
-    <p class="lead" style="max-width:62vw" data-anim>
-      本章为课程重中之重——深入每个模块的底层原理与高阶用法，摒弃基础入门内容，聚焦工程实战能力。
-    </p>
+  <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>第 2 课 · 模型 · 提示词 · 链 · 记忆</div>
+    <h1 class="h-hero" data-anim>30 行，一个记得住你的助手</h1>
+    <h2 class="h-sub" data-anim>ChatOpenAI × PromptTemplate × LLMChain × Memory</h2>
     <div class="meta-row" data-anim>
-      <span>ChatOpenAI</span><span>·</span><span>PromptTemplate</span><span>·</span><span>Chain</span><span>·</span><span>Memory</span>
+      <span class="badge">v0 环境就绪 ✓</span><span>→</span><span class="badge">本课交付 v1 · chat.py</span>
     </div>
+    <p class="lead" style="max-width:62vw" data-anim>
+      四个模块拼成一个对话循环。本课结束时，你的助手重启之后还记得上一轮说过什么。
+    </p>
   </div>
   <div class="foot">
-    <div>LangChain 的地基，在这四块</div>
+    <div>v1 = v0 + 模板 + 记忆</div>
     <div>— 第 2 课 —</div>
   </div>
 </section>
 
-<!-- ========== S2 本课地图 ========== -->
-<section class="slide light" data-animate="pipeline">
+<!-- ========== S2 The Problem ========== -->
+<section class="slide light">
   <div class="chrome">
-    <div>本课地图 · Roadmap</div>
-    <div>L02 · 02 / 15</div>
-  </div>
-  <div class="frame">
-    <div class="kicker" data-anim>模块串联 · 一条主线</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>从模型到记忆</h2>
-    <p class="lead" style="margin-bottom:2vh" data-anim>四个模块不是孤立的 API，而是一条能力流水线——按空格逐步点亮。</p>
-    <div class="pipeline-section">
-      <div class="pipeline-label">LangChain 能力流水线 · Capability Pipeline</div>
-      <div class="pipeline" data-cols="4">
-        <div class="step" data-anim="step">
-          <div class="step-nb">M1</div>
-          <div class="step-title">模型 Models</div>
-          <div class="step-desc">统一调度，无感切换；绑定工具是 Agent 的伏笔</div>
-        </div>
-        <div class="step" data-anim="step">
-          <div class="step-nb">M2</div>
-          <div class="step-title">提示词 Prompts</div>
-          <div class="step-desc">模板复用、动态渲染、结构化角色管理</div>
-        </div>
-        <div class="step" data-anim="step">
-          <div class="step-nb">M3</div>
-          <div class="step-title">链 Chains</div>
-          <div class="step-desc">核心调度单元：串行、并行、嵌套组合</div>
-        </div>
-        <div class="step" data-anim="step">
-          <div class="step-nb">M4</div>
-          <div class="step-title">记忆 Memory</div>
-          <div class="step-desc">上下文持久化，多轮对话的关联能力</div>
-        </div>
-      </div>
-    </div>
-    <div class="callout" style="margin-top:4vh; max-width:66vw" data-anim>
-      学完本课，你将能把"提示词 + 模型 + 解析器"组装成<span class="hi">可复用的完整链路</span>。
-    </div>
-  </div>
-  <div class="foot">
-    <div>Lesson 02 · Roadmap</div>
-    <div>Pipeline · 按空格推进</div>
-  </div>
-</section>
-
-<!-- ========== S3 模型层三类 ========== -->
-<section class="slide dark">
-  <div class="chrome">
-    <div>模型层 · Models</div>
-    <div>L02 · 03 / 15</div>
+    <div>The Problem · 痛点</div>
+    <div>L02 · 02 / 12</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>M1 · 模型层</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>三类模型，一套接口</h2>
-    <p class="lead" style="margin-bottom:2vh" data-anim>封装统一调用接口，实现模型无感切换——换模型不改代码。</p>
-    <div class="grid-3" style="margin-top:2vh">
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">LLM</div>
-        <div class="t" style="font-size:1.9vw">LLM</div>
-        <div class="d">文本输入 → 文本输出。早期通用形态，适合单轮补全类任务。</div>
+    <div class="kicker" data-anim>THE PROBLEM · v0 的三个失忆瞬间</div>
+    <h2 class="h-xl" style="margin-bottom:1.5vh" data-anim>hello_llm.py 每次运行都是陌生人</h2>
+    <div style="margin-top:2.5vh">
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr">
+        <div class="k" style="font-size:1.3vw">重启即忘</div>
+        <div class="v">上一轮说过"我们聊保修"，这一轮问"刚才那个怎么申请"——模型一脸茫然：进程里根本没有历史</div>
       </div>
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">Chat</div>
-        <div class="t" style="font-size:1.9vw">ChatModel</div>
-        <div class="d">对话消息列表进出，支持 system / human / ai 角色。当前<span class="hi">主流选择</span>。</div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr">
+        <div class="k" style="font-size:1.3vw">贴上下文贴到手软</div>
+        <div class="v">想延续话题，只能手动把前文复制进 prompt——贴 3 轮尚可，贴 20 轮就是灾难</div>
       </div>
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">Embed</div>
-        <div class="t" style="font-size:1.9vw">Embeddings</div>
-        <div class="d">文本 → 向量。RAG 检索的地基：语义相似度匹配靠它。</div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr">
+        <div class="k" style="font-size:1.3vw">提示词散落各处</div>
+        <div class="v">人设写在字符串里、规则写在注释里、变量拼接在业务代码里——改一处文案要动三个文件</div>
       </div>
     </div>
-    <div class="callout" style="margin-top:3.5vh; max-width:70vw" data-anim>
-      本课主角是 <span style="font-family:var(--mono)">ChatModel</span>；Embeddings 留到第 3 课 RAG 实战再深挖。
+    <div class="callout" style="margin-top:4vh; max-width:74vw" data-anim>
+      v0 的 <span style="font-family:var(--mono)">llm.invoke("...")</span> 是"一次性调用"——没有状态、没有模板、没有组装。<span class="hi">本课用四个模块补齐这三块短板。</span>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 02 · Models</div>
-    <div>LLM × ChatModel × Embeddings</div>
+    <div>Lesson 02 · The Problem</div>
+    <div>一次性调用 → 可组装的循环</div>
   </div>
 </section>
 
-<!-- ========== S4 ChatOpenAI 实战 ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>模型层 · ChatOpenAI</div>
-    <div>L02 · 04 / 15</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>代码实战 · ChatModel</div>
-      <h2 class="h-md" data-anim>初始化对话模型</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">from</span> langchain_openai <span class="kw">import</span> ChatOpenAI
-
-llm = ChatOpenAI(
-    model=<span class="str">"gpt-4o-mini"</span>,
-    temperature=<span class="str">0.2</span>,   <span class="cmt"># 越低越严谨</span>
-    max_tokens=<span class="str">2048</span>,  <span class="cmt"># 控制输出长度</span>
-    timeout=<span class="str">30</span>,      <span class="cmt"># 超时保护</span>
-)
-
-<span class="cmt"># 基础调用</span>
-res = llm.invoke(<span class="str">"简单介绍 LangChain 框架"</span>)
-<span class="kw">print</span>(res.content)</div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">temperature 0.2</div>
-        <div class="d">越低越确定、越严谨——问答与 Agent 场景的标准取值；创意写作才调高</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">max_tokens 2048</div>
-        <div class="d">限制输出长度即控制成本，防止失控长文</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">timeout 30</div>
-        <div class="d">生产环境的必备防线：网络抖动不能拖死整个 Agent</div>
-      </div>
-      <div class="callout" data-anim>
-        换国产模型只改 <span style="font-family:var(--mono)">model</span> 与 <span style="font-family:var(--mono)">BASE_URL</span>，其余代码零改动。
-      </div>
-    </div>
-  </div>
-  <div class="foot">
-    <div>Lesson 02 · ChatOpenAI</div>
-    <div>参数即工程</div>
-  </div>
-</section>
-
-<!-- ========== S5 bind_tools ========== -->
+<!-- ========== S3 The Solution：四模块机制表 ========== -->
 <section class="slide dark">
   <div class="chrome">
-    <div>模型层 · 高阶能力</div>
-    <div>L02 · 05 / 15</div>
+    <div>The Solution · 方案</div>
+    <div>L02 · 03 / 12</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>THE SOLUTION · 四个模块，各管一件事</div>
+    <h2 class="h-xl" style="margin-bottom:2.5vh" data-anim>机制对照表</h2>
+    <div>
+      <div class="rowline" data-anim style="grid-template-columns:14rem 1fr 16rem">
+        <div class="k" style="font-size:1.35vw">ChatOpenAI</div>
+        <div class="v">统一模型调用入口——换模型只改 model 与 BASE_URL 两个参数</div>
+        <div class="m" style="font-family:var(--mono)">llm.invoke(text)</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:14rem 1fr 16rem">
+        <div class="k" style="font-size:1.35vw">ChatPromptTemplate</div>
+        <div class="v">提示词进模板：人设、规则、变量占位符集中管理，进版本库</div>
+        <div class="m" style="font-family:var(--mono)">from_messages([...])</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:14rem 1fr 16rem">
+        <div class="k" style="font-size:1.35vw">LLMChain</div>
+        <div class="v">组装器：模板 + 模型 + 记忆拧成一条可复用链路</div>
+        <div class="m" style="font-family:var(--mono)">chain.run(**vars)</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:14rem 1fr 16rem">
+        <div class="k" style="font-size:1.35vw">Memory</div>
+        <div class="v">自动把每轮输入输出写入历史，并在下一轮注入提示词</div>
+        <div class="m" style="font-family:var(--mono)">memory_key="chat_history"</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:4vh" data-anim>
+      最后一列就是 API 全貌——<span class="hi">本课四个模块，四个调用，没有更多。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 02 · The Four Modules</div>
+    <div>模型 × 模板 × 链 × 记忆</div>
+  </div>
+</section>
+
+<!-- ========== S4 Step1 模型：temperature 实验 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>How It Works · Step 1</div>
+    <div>L02 · 04 / 12</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>高阶 · Tool Binding</div>
-      <h2 class="h-md" data-anim>模型绑定工具：Agent 的底层核心</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># Agent 工具调用的底层核心：</span>
-<span class="cmt"># 将工具描述注入模型</span>
-llm_with_tools = llm.bind_tools(
-    tools=[calculator_tool]
-)
+      <div class="kicker" data-anim>HOW IT WORKS · 模型参数实测</div>
+      <h2 class="h-md" data-anim>temperature：0.2 vs 0.9</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 同一问题："给我的猫起个名字"，各跑 3 次</span>
 
-<span class="cmt"># 模型自主判断：直接回答，还是调工具？</span>
-res = llm_with_tools.invoke(<span class="str">"帮我算 1+2*3"</span>)
+<span class="cmt"># temperature=0.2</span>
+run1 → <span class="out">咪咪</span>
+run2 → <span class="out">咪咪</span>
+run3 → <span class="out">咪咪</span>
 
-<span class="kw">print</span>(res.tool_calls)
-<span class="cmt"># [{name: "calculator_tool",</span>
-<span class="cmt">#   args: {expr: "1+2*3"}}]</span></div>
+<span class="cmt"># temperature=0.9</span>
+run1 → <span class="out">奥利奥</span>
+run2 → <span class="out">星尘 Stardust</span>
+run3 → <span class="out">煤球·夜行者</span></div>
     </div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">注入的是什么</div>
-        <div class="d">工具的名称、功能描述、参数定义——模型据此理解"我有哪些能力可用"</div>
+      <div class="rowline" data-anim style="grid-template-columns:9rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.15vw">低温 0.2</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">输出趋同、可复现——问答、Agent、客服场景选它</div>
       </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">判断在哪发生</div>
-        <div class="d">在模型内部：简单问题直接答，需要外部能力时输出调用意图</div>
+      <div class="rowline" data-anim style="grid-template-columns:9rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.15vw">高温 0.9</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">输出多样、不可复现——创意文案、头脑风暴场景选它</div>
       </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">为什么重要</div>
-        <div class="d">第 4 课原生 Agent 的"自主决策"，底层就是这一行 bind_tools</div>
+      <div class="rowline" data-anim style="grid-template-columns:9rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.15vw">max_tokens</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">2048 封顶输出长度 = 成本上限；timeout=30 = 网络抖动保险丝</div>
       </div>
       <div class="callout" data-anim>
-        记住这个机制——<span class="hi">Agent 的自主性，从这里开始。</span>
+        结论先行：<span class="hi">support-agent 全程 temperature=0.2</span>——客服答错不能怪"手气"。
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 02 · bind_tools</div>
-    <div>Tool Calling 的地基</div>
+    <div>Lesson 02 · ChatOpenAI Params</div>
+    <div>参数即工程决策</div>
   </div>
 </section>
 
-<!-- ========== S6 PromptTemplate ========== -->
-<section class="slide light">
+<!-- ========== S5 Step2 提示词模板 ========== -->
+<section class="slide dark">
   <div class="chrome">
-    <div>提示词层 · Prompts</div>
-    <div>L02 · 06 / 15</div>
+    <div>How It Works · Step 2</div>
+    <div>L02 · 05 / 12</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>M2 · 提示词工程化</div>
-      <h2 class="h-md" data-anim>ChatPromptTemplate 模板管理</h2>
+      <div class="kicker" data-anim>HOW IT WORKS · 提示词模板化</div>
+      <h2 class="h-md" data-anim>把人设和变量装进模板</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">from</span> langchain.prompts <span class="kw">import</span> \
     ChatPromptTemplate
 
 prompt = ChatPromptTemplate.from_messages([
     (<span class="str">"system"</span>,
-     <span class="str">"你是专业的AI开发工程师，"</span>
-     <span class="str">"擅长通俗易懂讲解{field}知识"</span>),
+     <span class="str">"你是企业智能助手，回答简洁专业。"</span>
+     <span class="str">"不确定的信息如实说不知道"</span>),
     (<span class="str">"human"</span>,
-     <span class="str">"请讲解{topic}，结合实战案例"</span>),
+     <span class="str">"{chat_history}\n{input}"</span>),
 ])
 
-<span class="cmt"># 动态填充参数，渲染提示词</span>
-render = prompt.format(
-    field=<span class="str">"Agent开发"</span>,
-    topic=<span class="str">"LangChain链机制"</span>)</div>
+<span class="cmt"># 渲染验证：不调模型，只看拼出来的提示词</span>
+<span class="kw">print</span>(prompt.invoke({
+    <span class="str">"chat_history"</span>: <span class="str">""</span>,
+    <span class="str">"input"</span>: <span class="str">"你好"</span>}).to_string())</div>
     </div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">模板复用</div>
-        <div class="d">提示词进版本管理，改文案不用翻业务代码</div>
+        <div class="t" style="font-size:1.45vw">system 行 = 人设 + 规则</div>
+        <div class="d">"如实说不知道"这条反幻觉规则，从 v1 就写进去——第 5 课的审核节点会检查它</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">动态渲染</div>
-        <div class="d">变量占位符 + format 填充，一份模板服务 N 个请求</div>
+        <div class="t" style="font-size:1.45vw">{chat_history} 是预留插槽</div>
+        <div class="d">下一页 memory 会自动把历史填进这个变量——模板先立好位置</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">结构化角色</div>
-        <div class="d">system 定人设、human 给输入——对话模型的标准姿势</div>
+        <div class="t" style="font-size:1.45vw">先渲染再调用</div>
+        <div class="d">invoke().to_string() 能零成本查看最终提示词——排查"模型为什么这么答"的第一手段</div>
       </div>
       <div class="callout" data-anim>
-        普通字符串无法适配工程迭代；<span class="hi">模板化是提示词管理的唯一正解。</span>
+        模板文件进 Git——<span class="hi">提示词改了哪一行，diff 一目了然。</span>
       </div>
     </div>
   </div>
   <div class="foot">
     <div>Lesson 02 · PromptTemplate</div>
-    <div>system × human</div>
+    <div>人设 × 插槽 × 渲染验证</div>
   </div>
 </section>
 
-<!-- ========== S7 幕封 Chain ========== -->
-<section class="slide hero light">
-  <div class="chrome">
-    <div>第三模块 · 链机制</div>
-    <div>Act · 07 / 15</div>
-  </div>
-  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>M3 · LangChain 的灵魂</div>
-    <h1 class="h-hero" style="font-size:8.5vw" data-anim>链机制</h1>
-    <p class="lead" style="max-width:60vw" data-anim>把"提示词 + 模型 + 解析器"封装为可复用链路——串行、并行、嵌套，自由组合。</p>
-  </div>
-  <div class="foot">
-    <div>Chain · 核心调度单元</div>
-    <div>— · —</div>
-  </div>
-</section>
-
-<!-- ========== S8 Chain 本质 ========== -->
+<!-- ========== S6 Step3 组装 chain ========== -->
 <section class="slide light">
   <div class="chrome">
-    <div>链机制 · Chains</div>
-    <div>L02 · 08 / 15</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>本质 · 为什么需要链</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>Chain：核心调度单元</h2>
-    <p class="lead" style="margin-bottom:3vh" data-anim>解决单模型无法完成的复杂任务——多个单一能力，串成一条完整业务链路。</p>
-    <div class="grid-3">
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">R</div>
-        <div class="t" style="font-size:1.8vw">可复用</div>
-        <div class="d">一次封装，处处调用。链是标准化的执行组件。</div>
-      </div>
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">C</div>
-        <div class="t" style="font-size:1.8vw">可组合</div>
-        <div class="d">串行、并行、嵌套——链可以像乐高一样自由拼装。</div>
-      </div>
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">S</div>
-        <div class="t" style="font-size:1.8vw">可调度</div>
-        <div class="d">上一步输出作为下一步输入，模拟人类分步解决问题的思维。</div>
-      </div>
-    </div>
-    <div class="callout" style="margin-top:3.5vh" data-anim>
-      先掌握两种最常用的链：<span class="hi">LLMChain 基础链</span>与 <span class="hi">SequentialChain 串行多链路</span>。
-    </div>
-  </div>
-  <div class="foot">
-    <div>Lesson 02 · Chain Essentials</div>
-    <div>复用 × 组合 × 调度</div>
-  </div>
-</section>
-
-<!-- ========== S9 LLMChain ========== -->
-<section class="slide dark">
-  <div class="chrome">
-    <div>链机制 · LLMChain</div>
-    <div>L02 · 09 / 15</div>
+    <div>How It Works · Step 3</div>
+    <div>L02 · 06 / 12</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>基础链 · Classic</div>
-      <h2 class="h-md" data-anim>LLMChain：组合即链路</h2>
+      <div class="kicker" data-anim>HOW IT WORKS · 组装</div>
+      <h2 class="h-md" data-anim>LLMChain：两行拧成一条链</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">from</span> langchain.chains <span class="kw">import</span> LLMChain
 
-<span class="cmt"># 组合提示词 + 模型，形成完整链路</span>
+<span class="cmt"># 模板 + 模型 → 链</span>
 chain = LLMChain(
     llm=llm,
     prompt=prompt,
 )
 
-<span class="cmt"># 执行链路</span>
+<span class="cmt"># 调用：关键字参数自动填充模板变量</span>
 result = chain.run(
-    field=<span class="str">"Agent开发"</span>,
-    topic=<span class="str">"LangChain链原理"</span>,
+    chat_history=<span class="str">""</span>,
+    input=<span class="str">"咱们售后政策有哪些？"</span>,
 )
 
-<span class="kw">print</span>(result)</div>
+<span class="kw">print</span>(result)  <span class="cmt"># 直接是回答文本</span></div>
     </div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">两行核心</div>
-        <div class="d">LLMChain(llm, prompt) 一行组装，chain.run 一行执行</div>
+        <div class="t" style="font-size:1.45vw">链 = 标准化执行单元</div>
+        <div class="d">封装一次，处处调用；输入字典进、文本出——后续所有组合的最小积木</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">参数直达</div>
-        <div class="d">run 的关键字参数自动填充模板变量，无需手工 format</div>
+        <div class="t" style="font-size:1.45vw">run 的参数直达模板</div>
+        <div class="d">不需要手工 format——chain.run(chat_history=..., input=...) 按变量名对号入座</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">可再加料</div>
-        <div class="d">下一页给它加 memory，链就有了记忆——先记住这个扩展点</div>
+        <div class="t" style="font-size:1.45vw">还没有记忆</div>
+        <div class="d">此刻 chain.run 两次，第二次仍不知道第一次说了什么——下一页补上</div>
       </div>
       <div class="callout" data-anim>
-        这一页的代码请<span class="hi">亲手跑一遍</span>，它是后面所有链式组合的最小单元。
+        跑一遍并连续问两个相关问题——<span class="hi">亲眼看到"失忆"，再修它。</span>
       </div>
     </div>
   </div>
@@ -596,213 +488,258 @@ result = chain.run(
   </div>
 </section>
 
-<!-- ========== S10 SequentialChain ========== -->
-<section class="slide light" data-animate="pipeline">
-  <div class="chrome">
-    <div>链机制 · SequentialChain</div>
-    <div>L02 · 10 / 15</div>
-  </div>
-  <div class="frame">
-    <div class="kicker" data-anim>高阶链 · 串行多链路</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>SequentialChain 分步解决</h2>
-    <p class="lead" style="margin-bottom:2vh" data-anim>上一步输出作为下一步输入——复杂任务拆解为多步骤，模拟人类分步思维。</p>
-    <div class="pipeline-section">
-      <div class="pipeline-label">三步串行 · Step by Step</div>
-      <div class="pipeline" data-cols="3">
-        <div class="step" data-anim="step">
-          <div class="step-nb">01</div>
-          <div class="step-title">总结问题核心</div>
-          <div class="step-desc">第一个链读入原始问题，提炼关键诉求</div>
-        </div>
-        <div class="step" data-anim="step">
-          <div class="step-nb">02</div>
-          <div class="step-title">给出解决方案</div>
-          <div class="step-desc">第二个链基于第一步的总结，产出方案</div>
-        </div>
-        <div class="step" data-anim="step">
-          <div class="step-nb">03</div>
-          <div class="step-title">输出落地代码</div>
-          <div class="step-desc">第三个链把方案转译为可执行代码</div>
-        </div>
-      </div>
-    </div>
-    <div class="callout" style="margin-top:4vh; max-width:66vw" data-anim>
-      分步的隐形收益：每步上下文更聚焦，<span class="hi">错误可定位、中间结果可复用</span>——一次性长生成的两大痛点。
-    </div>
-  </div>
-  <div class="foot">
-    <div>Lesson 02 · SequentialChain</div>
-    <div>Pipeline · 按空格推进</div>
-  </div>
-</section>
-
-<!-- ========== S11 幕封 Memory ========== -->
-<section class="slide hero dark">
-  <div class="chrome">
-    <div>第四模块 · 记忆</div>
-    <div>Act · 11 / 15</div>
-  </div>
-  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>M4 · Memory</div>
-    <h1 class="h-hero" style="font-size:8.5vw" data-anim>让 Agent 记住你</h1>
-    <p class="lead" style="max-width:60vw" data-anim>大模型本身无记忆。Memory 模块赋予 Agent 对话记忆、历史复盘、上下文关联能力。</p>
-  </div>
-  <div class="foot">
-    <div>智能对话 Agent 的核心</div>
-    <div>— · —</div>
-  </div>
-</section>
-
-<!-- ========== S12 三种记忆 ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>记忆模块 · Memory Types</div>
-    <div>L02 · 12 / 15</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>选型 · 三种主流记忆</div>
-    <h2 class="h-xl" data-anim>记忆类型怎么选</h2>
-    <div style="margin-top:5vh">
-      <div class="rowline" data-anim style="grid-template-columns:16rem 1fr 8rem">
-        <div class="k" style="font-size:1.35vw">BufferMemory</div>
-        <div class="v">完整保存所有历史对话，零信息损失；但 token 随轮次线性膨胀</div>
-        <div class="m">短对话</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:16rem 1fr 8rem">
-        <div class="k" style="font-size:1.35vw">SummaryMemory</div>
-        <div class="v">自动总结压缩历史，token 占用恒定可控；细节会有损</div>
-        <div class="m">长对话</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:16rem 1fr 8rem">
-        <div class="k" style="font-size:1.35vw">VectorMemory</div>
-        <div class="v">VectorStoreRetrieverMemory：历史向量化入库，按语义检索相关记忆</div>
-        <div class="m">RAG Agent</div>
-      </div>
-    </div>
-    <div class="callout" style="margin-top:4vh; max-width:72vw" data-anim>
-      记忆选型的本质是<span class="hi">token 成本与上下文完整性的权衡</span>——没有万能选项，只有场景适配。
-    </div>
-  </div>
-  <div class="foot">
-    <div>Lesson 02 · Memory Selection</div>
-    <div>短 × 长 × 向量</div>
-  </div>
-</section>
-
-<!-- ========== S13 Memory 实战 ========== -->
+<!-- ========== S7 Step4 挂记忆 ========== -->
 <section class="slide dark">
   <div class="chrome">
-    <div>记忆模块 · 实战</div>
-    <div>L02 · 13 / 15</div>
+    <div>How It Works · Step 4</div>
+    <div>L02 · 07 / 12</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>代码实战 · 多轮对话</div>
-      <h2 class="h-md" data-anim>给链装上记忆</h2>
+      <div class="kicker" data-anim>HOW IT WORKS · 记忆</div>
+      <h2 class="h-md" data-anim>三行代码，接上记忆</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">from</span> langchain.memory <span class="kw">import</span> \
     ConversationBufferMemory
 
-memory = ConversationBufferMemory()
+<span class="cmt"># memory_key 必须与模板变量同名</span>
+memory = ConversationBufferMemory(
+    memory_key=<span class="str">"chat_history"</span>)
 
-<span class="cmt"># 绑定记忆到链路</span>
-chain = LLMChain(llm=llm,
-    prompt=prompt, memory=memory)
+chain = LLMChain(llm=llm, prompt=prompt,
+                 memory=memory)
 
-<span class="cmt"># 多轮对话，自动保存上下文</span>
-chain.run(<span class="str">"介绍 LangChain"</span>)
-chain.run(<span class="str">"基于刚才的内容，讲解 Chain 机制"</span>)
+chain.run(input=<span class="str">"咱们售后政策有哪些？"</span>)
+chain.run(input=<span class="str">"把刚才提到的第二点展开"</span>)
 
-<span class="cmt"># 查看历史记忆</span>
+<span class="cmt"># 随时查看记忆里存了什么</span>
 <span class="kw">print</span>(memory.load_memory_variables({}))</div>
     </div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">自动接管</div>
-        <div class="d">每轮 run 自动把输入与输出写入记忆，无需手工维护历史列表</div>
+        <div class="t" style="font-size:1.45vw">自动接管</div>
+        <div class="d">每轮 run 自动把"问"与"答"追加进 chat_history，无需手工拼历史字符串</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">上下文关联</div>
-        <div class="d">第二轮的"刚才的内容"能被正确理解——因为历史被注入了提示词</div>
+        <div class="t" style="font-size:1.45vw">同名约定</div>
+        <div class="d">memory_key="chat_history" 对应模板里的 {chat_history}——名字对不上，历史就注不进去</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">可观测</div>
-        <div class="d">load_memory_variables 随时查看当前记忆内容，调试利器</div>
+        <div class="t" style="font-size:1.45vw">三种记忆类型</div>
+        <div class="d">Buffer 全量保存（短对话）/ Summary 自动压缩（长对话）/ Vector 按语义检索（RAG Agent）——v1 用 Buffer</div>
       </div>
       <div class="callout" data-anim>
-        跑完打印一下记忆内容——<span class="hi">亲眼看到历史如何膨胀</span>，你就懂了为什么需要 Summary。
+        50 轮对话后 Buffer 约 2-4 万 token——<span class="hi">为什么长对话要换 Summary，第 6 课算账时见分晓。</span>
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 02 · Memory in Action</div>
-    <div>memory + chain</div>
+    <div>Lesson 02 · Memory</div>
+    <div>memory_key 同名约定</div>
   </div>
 </section>
 
-<!-- ========== S14 习题 ========== -->
+<!-- ========== S8 Try It：chat.py ========== -->
 <section class="slide light">
   <div class="chrome">
-    <div>课后习题 · Homework</div>
-    <div>L02 · 14 / 15</div>
+    <div>Try It · 交付 v1</div>
+    <div>L02 · 08 / 12</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>HOMEWORK · 学完就练</div>
+    <div class="kicker" data-anim>TRY IT · 保存为 chat.py</div>
+    <h2 class="h-md" data-anim>v1 · 完整脚本（26 行）</h2>
+    <div class="codeblk" style="margin-top:2vh" data-anim><span class="str">"""support-agent · v1 · 记得住的助手"""</span>
+<span class="kw">from</span> dotenv <span class="kw">import</span> load_dotenv; load_dotenv()
+<span class="kw">from</span> langchain_openai <span class="kw">import</span> ChatOpenAI
+<span class="kw">from</span> langchain.prompts <span class="kw">import</span> ChatPromptTemplate
+<span class="kw">from</span> langchain.chains <span class="kw">import</span> LLMChain
+<span class="kw">from</span> langchain.memory <span class="kw">import</span> ConversationBufferMemory
+
+llm = ChatOpenAI(model=<span class="str">"gpt-4o-mini"</span>,
+                 temperature=<span class="str">0.2</span>, timeout=<span class="str">30</span>)
+
+prompt = ChatPromptTemplate.from_messages([
+    (<span class="str">"system"</span>, <span class="str">"你是企业智能助手，回答简洁专业，不确定的如实说不知道"</span>),
+    (<span class="str">"human"</span>, <span class="str">"{chat_history}\n{input}"</span>),
+])
+
+memory = ConversationBufferMemory(memory_key=<span class="str">"chat_history"</span>)
+chain = LLMChain(llm=llm, prompt=prompt, memory=memory)
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    <span class="kw">print</span>(chain.run(input=<span class="str">"咱们售后政策有哪些？"</span>))
+    <span class="kw">print</span>(chain.run(input=<span class="str">"把刚才提到的第二点展开讲讲"</span>))</div>
+    <div class="callout" style="margin-top:2vh; max-width:74vw" data-anim>
+      运行 <span style="font-family:var(--mono)">python chat.py</span> —— 下一页是你会看到的真实输出。
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 02 · v1 Delivered</div>
+    <div>python chat.py</div>
+  </div>
+</section>
+
+<!-- ========== S9 真实对话实录 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Try It · 真实输出</div>
+    <div>L02 · 09 / 12</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>TRANSCRIPT · 示例输出（gpt-4o-mini @ 0.2）</div>
+      <h2 class="h-md" data-anim>两轮对话，记忆在工作</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="out">$ python chat.py</span>
+
+<span class="cmt"># 第 1 轮</span>
+共三项：1) 7 天无理由退货；
+2) 整机质保 12 个月，核心部件 24 个月；
+3) 城区支持上门维修。
+
+<span class="cmt"># 第 2 轮（问题里没出现"质保"二字）</span>
+一年质保细则：需提供购买凭证；
+人为损坏与私自拆机不在质保范围；
+核心部件指主板、电机、压缩机，
+超 12 个月后收取配件成本费。</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">"第二点"指什么？</div>
+        <div class="d">第 2 轮的提问只有"第二点"三个字——模型是从 chat_history 里知道它指"整机质保 12 个月"的</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">对照实验</div>
+        <div class="d">把 memory 那两行删掉重跑：第 2 轮会反问"您说的第二点是什么？"——失忆现场复现</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">LangSmith 验证</div>
+        <div class="d">打开第 2 轮的 trace，input 字段里能看到第 1 轮的完整问答被拼进了提示词</div>
+      </div>
+      <div class="callout" data-anim>
+        <span class="hi">验收标准：</span>第 2 轮回答内容确与第 1 轮第 2 点对应，且 trace 里可见注入的历史。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 02 · Transcript</div>
+    <div>记忆 = 历史注入提示词</div>
+  </div>
+</section>
+
+<!-- ========== S10 Deep Dive：教学版 vs 生产版 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Deep Dive · 教学版 vs 生产版</div>
+    <div>L02 · 10 / 12</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>DEEP DIVE · 同一件事的两种写法</div>
+      <h2 class="h-md" data-anim>LLMChain 与 LCEL 管道</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 教学版（本课程用：组装关系一目了然）</span>
+chain = LLMChain(llm=llm, prompt=prompt,
+                 memory=memory)
+chain.run(input=<span class="str">"..."</span>)
+
+<span class="cmt"># 生产版 LCEL（LangChain 1.x 官方推荐）</span>
+chain = prompt | llm
+chain.invoke({<span class="str">"chat_history"</span>: <span class="str">"..."</span>,
+              <span class="str">"input"</span>: <span class="str">"..."</span>})
+
+chain.stream(...)   <span class="cmt"># 流式输出</span>
+chain.batch([...])  <span class="cmt"># 批量并行</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="rowline" data-anim style="grid-template-columns:10rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">LLMChain 现状</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">官方已标记 legacy（维护模式）：能用，但不再加新特性</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:10rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">LCEL 优势</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">管道符 | 组合；stream / batch / 重试 / 并行开箱即用</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:10rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">本课策略</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">用 LLMChain 建立"组装"心智；接 LLM 单做需求时换成 prompt | llm 一行迁移</div>
+      </div>
+      <div class="callout" data-anim>
+        读到别人代码里的 LLMChain 不要慌——<span class="hi">管道就是它的现代等价物。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 02 · LCEL</div>
+    <div>prompt | llm</div>
+  </div>
+</section>
+
+<!-- ========== S11 What's Next ========== -->
+<section class="slide hero light" data-animate="quote">
+  <div class="chrome">
+    <div>What's Next · 小结</div>
+    <div>L02 · 11 / 12</div>
+  </div>
+  <div class="frame" style="display:grid; gap:4vh; align-content:center; min-height:78vh">
+    <div class="kicker" data-anim>QUOTE · 本课金句</div>
+    <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:4.6vw; line-height:1.25; letter-spacing:-.01em; max-width:80vw">
+      <span data-anim="line" style="display:block">模型没有记忆，</span>
+      <span data-anim="line" style="display:block">记忆是把历史重新喂回去。</span>
+    </blockquote>
+    <div class="meta-row" data-anim style="max-width:78vw">
+      <span class="badge">v1 模板 + 记忆 ✓</span><span>→</span><span class="badge">v2 手和书：工具 × RAG · 第 3 课</span>
+    </div>
+    <p class="lead" style="max-width:60vw; opacity:.65" data-anim>
+      v1 会聊天但算错数、编事实。下一课贴出两个真实翻车输出，然后给助手装上计算器和企业知识库。
+    </p>
+  </div>
+  <div class="foot">
+    <div>Lesson 02 · Changelog</div>
+    <div>v0 ✓ → v1 ✓</div>
+  </div>
+</section>
+
+<!-- ========== S12 习题 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Homework · 习题</div>
+    <div>L02 · 12 / 12</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>HOMEWORK · 每题带验收标准</div>
     <h2 class="h-xl" data-anim>第 2 课习题</h2>
     <div style="margin-top:3.5vh; display:flex; flex-direction:column">
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q1</div>
-        <div class="v">【选择】temperature=0.2 相比 0.9，模型输出的典型变化是？&nbsp;&nbsp;A. 更有创意&nbsp;&nbsp;B. 更确定、更严谨&nbsp;&nbsp;C. 输出更长&nbsp;&nbsp;D. 速度更快</div>
+        <div class="v">【选择】客服 Agent 的 temperature 应该选？&nbsp;A. 0.9 更有创意&nbsp;B. 0.2 输出稳定可复现&nbsp;C. 1.0 最平衡&nbsp;D. 无所谓</div>
         <div class="qtag">选择</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q2</div>
-        <div class="v">【简答】LLM、ChatModel、Embeddings 三类模型的输入输出差异是什么？各自适配什么场景？</div>
+        <div class="v">【简答】chat_history 是如何进入模型的？如果 memory_key 与模板变量名不一致，会发生什么现象？</div>
         <div class="qtag">简答</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q3</div>
-        <div class="v">【简答】为什么长对话场景要用 ConversationSummaryMemory 替换 Buffer？Buffer 的问题具体是什么？</div>
+        <div class="v">【简答】BufferMemory 存满 50 轮对话后，{chat_history} 的 token 量级是多少？这会带来哪两个后果？对应哪种记忆类型的解法？</div>
         <div class="qtag">简答</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q4</div>
-        <div class="v">【实操】用 ChatPromptTemplate 构建一个"翻译助手"（system 设定角色 + human 含原文与目标语言两个变量），组装 LLMChain 并绑定 BufferMemory，连续 3 轮对话后打印记忆内容。</div>
+        <div class="v">【实操】跑通 chat.py 后做对照实验：删掉 memory 两行再跑同一组问题。<b>验收：</b>两份 transcript 截图对比——有记忆版第 2 轮能展开"第二点"，无记忆版答非所问。</div>
         <div class="qtag">实操</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q5</div>
-        <div class="v">【思考】SequentialChain 的"总结→方案→代码"三步拆解，相比一次性生成完整答案，优势在哪？什么场景反而不适合拆步？</div>
+        <div class="v">【思考】为什么人设与规则放 system 消息，而不是拼进 human 输入？从模型训练分布与提示词覆盖两个角度说明。</div>
         <div class="qtag">思考</div>
       </div>
     </div>
   </div>
   <div class="foot">
     <div>第 2 课 · 5 题</div>
-    <div>选择 × 1 · 简答 × 2 · 实操 × 1 · 思考 × 1</div>
+    <div>Q4 的对照实验是理解记忆机制的钥匙</div>
   </div>
 </section>
 
-<!-- ========== S15 结尾预告 ========== -->
-<section class="slide hero dark">
-  <div class="chrome">
-    <div>下一课 · Next</div>
-    <div>Lesson 03 / 06</div>
-  </div>
-  <div class="frame" style="display:grid; gap:4.5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>NEXT · 第 3 课预告</div>
-    <h1 class="h-hero" style="font-size:8vw" data-anim>突破边界</h1>
-    <p class="lead" style="max-width:58vw" data-anim>
-      工具扩展让 Agent 拥有模型之外的能力；RAG 检索增强让企业知识库成为 Agent 的"教科书"。
-    </p>
-    <div class="meta-row" data-anim>
-      <span>@tool</span><span>·</span><span>Custom Tools</span><span>·</span><span>Chroma</span><span>·</span><span>RAG Pipeline</span>
-    </div>
-  </div>
-  <div class="foot">
-    <div>下课前 · 完成第 2 课习题</div>
-    <div>— 第 2 课 完 —</div>
-  </div>
-</section>
 
 </div>
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>第5课 · LangGraph 状态机与多智能体工作流 · AI Agent 开发框架实战</title>
+<title>第5课 · 审核不过就重来：LangGraph 状态机 · AI Agent 开发框架实战</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
@@ -27,14 +27,12 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{width:100%;height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font-family:var(--sans-zh);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 
-  /* ============ WebGL 双背景 ============ */
   canvas.bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block;transition:opacity 1.2s ease}
   canvas#bg-light{opacity:0}
   canvas#bg-dark{opacity:1}
   body.light-bg canvas#bg-light{opacity:1}
   body.light-bg canvas#bg-dark{opacity:0}
 
-  /* ============ Deck 容器 + 翻页 ============ */
   #deck{position:fixed;inset:0;width:10000vw;height:100vh;display:flex;flex-wrap:nowrap;transition:transform .9s cubic-bezier(.77,0,.175,1);z-index:10;will-change:transform}
   .slide{width:100vw;height:100vh;flex:0 0 100vw;position:relative;padding:6vh 6vw 10vh 6vw;display:flex;flex-direction:column;overflow:hidden}
   .slide.light{color:var(--ink);background:var(--paper)}
@@ -49,7 +47,6 @@
   .slide.hero.light::after{background:linear-gradient(180deg,rgba(var(--paper-rgb),.28) 0%,rgba(var(--paper-rgb),0) 14%,rgba(var(--paper-rgb),0) 86%,rgba(var(--paper-rgb),.28) 100%)}
   .slide.hero.dark::after{background:linear-gradient(180deg,rgba(var(--ink-rgb),.32) 0%,rgba(var(--ink-rgb),0) 14%,rgba(var(--ink-rgb),0) 86%,rgba(var(--ink-rgb),.32) 100%)}
 
-  /* ============ Magazine chrome / foot ============ */
   .chrome{display:flex;justify-content:space-between;align-items:flex-start;font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.7}
   .chrome .left,.chrome .right{display:flex;gap:2.4em;align-items:center}
   .chrome .sep{width:40px;height:1px;background:currentColor;opacity:.4}
@@ -60,7 +57,6 @@
   .rule{width:100%;height:1px;background:currentColor;opacity:.25;margin:3vh 0}
   .rule.v{width:1px;height:100%;margin:0}
 
-  /* ============ 字体规则 ============ */
   .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.6;margin-bottom:2.6vh}
   .display{font-family:var(--serif-en);font-weight:700;font-size:11vw;line-height:.92;letter-spacing:-.025em}
   .display-zh{font-family:var(--serif-zh);font-weight:700;font-size:7.8vw;line-height:1.04;letter-spacing:-.005em}
@@ -77,7 +73,6 @@
   em{font-style:italic;font-family:var(--serif-en)}
   .en{font-family:var(--serif-en);font-style:italic;font-weight:500}
 
-  /* ============ 布局工具 ============ */
   .col{display:flex;flex-direction:column;gap:2.4vh}
   .row{display:flex;align-items:center;gap:3vw}
   .grid-6{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:4vw 6vw;flex:1;align-content:center;padding:2vh 0}
@@ -92,54 +87,46 @@
   .bottom-right{position:absolute;right:6vw;bottom:9vh;max-width:50vw;text-align:right}
   .top-right{position:absolute;right:6vw;top:6vh;text-align:right}
 
-  /* ============ Stat ============ */
   .stat{display:flex;flex-direction:column;gap:1vh;align-items:flex-start}
   .stat .n{font-family:var(--serif-en);font-weight:800;font-size:8vw;line-height:.88;letter-spacing:-.03em;font-feature-settings:"tnum"}
   .stat .l{font-family:var(--sans-zh);font-size:max(13px,1.05vw);opacity:.7;margin-top:1vh;font-weight:400;line-height:1.5}
   .stat .m{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.5;margin-bottom:.2vh}
 
-  /* ============ Callout ============ */
   .callout{padding:3vh 2.4vw;border-left:3px solid currentColor;position:relative;font-family:var(--serif-zh);font-size:max(15px,1.2vw);line-height:1.55;opacity:.92}
   .slide.light .callout{background:rgba(var(--ink-rgb),.05)}
   .slide.dark .callout{background:rgba(var(--paper-rgb),.06)}
   .callout .cite{display:block;margin-top:1.6vh;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
   .callout .q-big{font-family:var(--serif-zh);font-weight:600;font-size:max(17px,1.6vw);line-height:1.42}
 
-  /* ============ Platform ============ */
   .plat{display:flex;flex-direction:column;justify-content:flex-end;padding:2vh 0;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35)}
   .plat .name{font-family:var(--serif-zh);font-weight:700;font-size:1.8vw;margin-bottom:.6vh}
   .plat .nb{font-family:var(--serif-en);font-weight:700;font-size:3.2vw;letter-spacing:-.02em;line-height:1;font-feature-settings:"tnum"}
   .plat .sub{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.55;margin-top:.6vh}
   .plat .fill{font-family:var(--sans-zh);font-weight:300;font-size:2.4vw;opacity:.28;letter-spacing:-.01em;line-height:1}
 
-  /* ============ Rowline ============ */
   .rowline{display:grid;grid-template-columns:1fr 2fr 1fr;gap:2vw;padding:2.2vh 0;border-top:1px solid currentColor;align-items:center;border-color:rgba(127,127,127,.25)}
   .rowline:last-child{border-bottom:1px solid currentColor;border-color:rgba(127,127,127,.25)}
   .rowline .k{font-family:var(--serif-zh);font-weight:700;font-size:1.7vw}
   .rowline .v{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.2vw);opacity:.85;line-height:1.55}
   .rowline .m{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;justify-self:end}
 
-  /* ============ Pillar ============ */
   .pillar{display:flex;flex-direction:column;gap:1.8vh}
   .pillar .ic{font-family:var(--serif-en);font-style:italic;font-size:2.6vw;opacity:.45;font-weight:400}
   .pillar .ic svg{width:2.8vw;height:2.8vw;stroke-width:1.2;opacity:.7}
   .pillar .t{font-family:var(--serif-zh);font-weight:700;font-size:2.4vw;line-height:1.1}
   .pillar .d{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.1vw);opacity:.76;line-height:1.6}
 
-  /* ============ Signature / Highlight ============ */
   .sign{font-family:var(--serif-en);font-style:italic;font-weight:500;font-size:2vw;opacity:.7}
   .hi{position:relative;display:inline}
   .slide.dark .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--paper-rgb),.15);z-index:-1}
   .slide.light .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--ink-rgb),.08);z-index:-1}
 
-  /* ============ Icons ============ */
   .ico{width:1em;height:1em;display:inline-block;vertical-align:-.12em;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
   .ico-lg,.ico-md,.ico-sm{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
   .ico-lg{width:2.6vw;height:2.6vw;stroke-width:1.2;display:inline-block}
   .ico-md{width:1.8vw;height:1.8vw;stroke-width:1.3;display:inline-block;vertical-align:-.4em}
   .ico-sm{width:1.1vw;height:1.1vw;stroke-width:1.4;display:inline-block;vertical-align:-.15em;opacity:.7}
 
-  /* ============ 图片框 ============ */
   .img-slot{border:1.5px dashed rgba(127,127,127,.4);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1vh;padding:2vh 2vw;font-family:var(--mono);font-size:10px;letter-spacing:.28em;text-transform:uppercase;opacity:.55;position:relative;aspect-ratio:16/9;width:100%;max-height:56vh;margin-inline:auto;box-sizing:border-box}
   .img-slot::before{content:"";position:absolute;inset:8px;border:1px solid currentColor;opacity:.2}
   .img-slot .plus{font-size:2vw;font-weight:300;opacity:.5;letter-spacing:0}
@@ -170,7 +157,6 @@
   figure.tile{display:flex;flex-direction:column;margin:0;min-width:0}
   figure.tile > .frame-img{flex:0 0 auto}
 
-  /* ============ 导航 ============ */
   #nav{position:fixed;left:50%;bottom:2.6vh;transform:translateX(-50%);z-index:30;display:flex;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
   #nav .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:all .3s ease;border:0;padding:0}
   #nav .dot:hover{background:rgba(255,255,255,.5);transform:scale(1.15)}
@@ -180,7 +166,6 @@
   body.light-bg #nav .dot.active{background:rgba(var(--ink-rgb),.9)}
   #hint{position:fixed;bottom:3vh;right:3vw;z-index:30;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.4;mix-blend-mode:difference;color:#aaa}
 
-  /* ============ LAYOUTS API ============ */
   .frame{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
   .frame.grid-2-7-5,
   .frame.grid-2-6-6,
@@ -235,10 +220,12 @@
   .slide.dark .codeblk{background:rgba(var(--paper-rgb),.06)}
   .codeblk .cmt{opacity:.42}
   .codeblk .kw{font-weight:600}
+  .codeblk .str{opacity:.85}
+  .codeblk .out{opacity:.62}
   .code-cap{font-family:var(--mono);font-size:max(10px,.78vw);letter-spacing:.2em;text-transform:uppercase;opacity:.5;margin-bottom:1vh}
   .qtag{font-family:var(--mono);font-size:max(10px,.8vw);letter-spacing:.22em;text-transform:uppercase;opacity:.62;justify-self:end}
+  .badge{display:inline-block;font-family:var(--mono);font-size:max(11px,.85vw);letter-spacing:.2em;padding:.5vh 1.2vw;border:1px solid currentColor;opacity:.85}
 
-  /* ---------- 响应式降级 ---------- */
   @media (max-width:900px){
     .display{font-size:16vw}
     .display-zh{font-size:12vw}
@@ -264,526 +251,467 @@
     <div>AI Agent 开发框架实战 · 2026</div>
     <div>Lesson 05 / 06</div>
   </div>
-  <div class="frame" style="display:grid; gap:4vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>第 5 课 · 进阶工作流</div>
-    <h1 class="h-hero" data-anim>状态机</h1>
-    <h2 class="h-sub" data-anim>LangGraph 原理 · 工作流 · 多智能体</h2>
-    <p class="lead" style="max-width:62vw" data-anim>
-      原生 Agent 只能线性与简单分支；LangGraph 用状态机 + 图结构，实现循环、条件路由、状态持久化与多智能体协作。
-    </p>
+  <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>第 5 课 · LangGraph 状态机</div>
+    <h1 class="h-hero" data-anim>审核不过，就重来</h1>
+    <h2 class="h-sub" data-anim>StateGraph × 条件路由 × 循环防护</h2>
     <div class="meta-row" data-anim>
-      <span>State</span><span>·</span><span>Node</span><span>·</span><span>Edge</span><span>·</span><span>StateGraph</span><span>·</span><span>Supervisor</span>
+      <span class="badge">v3 自主决策 ✓</span><span>→</span><span class="badge">本课交付 v4 · graph.py</span>
     </div>
+    <p class="lead" style="max-width:62vw" data-anim>
+      ReAct 塞不进"质检员"。换 LangGraph：把流程画成图，答案不过审就自动重写，崩了还能续跑。
+    </p>
   </div>
   <div class="foot">
-    <div>复杂 Agent 的必备框架</div>
+    <div>v4 = 流程层重构</div>
     <div>— 第 5 课 —</div>
   </div>
 </section>
 
-<!-- ========== S2 四个天花板 ========== -->
+<!-- ========== S2 The Problem ========== -->
 <section class="slide light">
   <div class="chrome">
-    <div>为什么需要 · Why LangGraph</div>
-    <div>L05 · 02 / 14</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>原生 Agent 的四个天花板</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>为什么需要 LangGraph</h2>
-    <p class="lead" style="margin-bottom:3vh" data-anim>不是 LangChain 不够好——是复杂业务的形状，链条装不下。</p>
-    <div class="grid-4">
-      <div class="pillar" data-anim style="padding:2.5vh 1.5vw; border-left:3px solid currentColor">
-        <div class="ic">01</div>
-        <div class="t" style="font-size:1.7vw">循环受限</div>
-        <div class="d">"审核-重试"式的结果校验迭代，链式调用难以表达</div>
-      </div>
-      <div class="pillar" data-anim style="padding:2.5vh 1.5vw; border-left:3px solid currentColor">
-        <div class="ic">02</div>
-        <div class="t" style="font-size:1.7vw">状态易失</div>
-        <div class="d">全局共享数据需要持久化，断点续跑无从谈起</div>
-      </div>
-      <div class="pillar" data-anim style="padding:2.5vh 1.5vw; border-left:3px solid currentColor">
-        <div class="ic">03</div>
-        <div class="t" style="font-size:1.7vw">调度缺失</div>
-        <div class="d">多节点按运行时状态动态路由，没有编排层</div>
-      </div>
-      <div class="pillar" data-anim style="padding:2.5vh 1.5vw; border-left:3px solid currentColor">
-        <div class="ic">04</div>
-        <div class="t" style="font-size:1.7vw">协作困难</div>
-        <div class="d">多智能体分工协作，缺少统一的架构范式</div>
-      </div>
-    </div>
-    <div class="callout" style="margin-top:4vh" data-anim>
-      LangGraph 的答案：<span class="hi">状态机 + 图结构</span>，把工作流变成一张可编程的图。
-    </div>
-  </div>
-  <div class="foot">
-    <div>Lesson 05 · Why LangGraph</div>
-    <div>循环 × 状态 × 调度 × 协作</div>
-  </div>
-</section>
-
-<!-- ========== S3 核心概念 ========== -->
-<section class="slide dark">
-  <div class="chrome">
-    <div>核心概念 · Concepts</div>
-    <div>L05 · 03 / 14</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>五件套 · Building Blocks</div>
-    <h2 class="h-xl" style="margin-bottom:1.5vh" data-anim>LangGraph 核心概念</h2>
-    <p class="lead" style="margin-bottom:2vh" data-anim>六个名词，撑起整套工作流模型。</p>
-    <div class="grid-3-3">
-      <div class="pillar" data-anim>
-        <div class="ic">S</div>
-        <div class="t" style="font-size:1.6vw">State 状态</div>
-        <div class="d">全局共享数据，所有节点可读可写；支持自定义字段与合并规则</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="ic">N</div>
-        <div class="t" style="font-size:1.6vw">Node 节点</div>
-        <div class="d">最小执行单元：思考、工具调用、审核、检索——单一职责</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="ic">E</div>
-        <div class="t" style="font-size:1.6vw">Edge 边</div>
-        <div class="d">节点流转关系：固定边走死，条件边看状态</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="ic">G</div>
-        <div class="t" style="font-size:1.6vw">Graph 图</div>
-        <div class="d">节点 + 边的集合，compile() 编译后成为可执行工作流</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="ic">IN</div>
-        <div class="t" style="font-size:1.6vw">START / END</div>
-        <div class="d">工作流的起始与终止哨兵节点</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="ic">RUN</div>
-        <div class="t" style="font-size:1.6vw">invoke 执行</div>
-        <div class="d">传入初始状态，沿图流动，返回最终状态快照</div>
-      </div>
-    </div>
-  </div>
-  <div class="foot">
-    <div>Lesson 05 · Core Concepts</div>
-    <div>State × Node × Edge × Graph</div>
-  </div>
-</section>
-
-<!-- ========== S4 State 定义 ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>核心概念 · State</div>
-    <div>L05 · 04 / 14</div>
+    <div>The Problem · 痛点</div>
+    <div>L05 · 02 / 11</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>定义状态 · TypedDict</div>
-      <h2 class="h-md" data-anim>State：全局共享数据</h2>
+      <div class="kicker" data-anim>THE PROBLEM · 质检员塞不进 ReAct</div>
+      <h2 class="h-md" data-anim>while 嵌套地狱</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 在 v3 外面套"质检重写"？</span>
+<span class="kw">for</span> attempt <span class="kw">in</span> range(<span class="str">3</span>):
+    draft = executor.invoke({<span class="str">"input"</span>: q})
+    ok = review(draft)
+    <span class="kw">if</span> ok: <span class="kw">break</span>
+
+<span class="cmt"># 想在"工具调用之间"也插审核呢？</span>
+<span class="cmt"># 想在第 4 步崩溃后从第 4 步续跑呢？</span>
+<span class="cmt"># → try/while 嵌套地狱，改一行崩三处</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.15vw">嵌套地狱</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">循环套循环套重试，控制流与业务逻辑搅成一团</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.15vw">状态无处安放</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">context / answer / 审核结果散在各层局部变量里，函数签名越长越乱</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.15vw">崩了全重来</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">第 4 步异常 → 整条流程从头跑——检索、生成的 token 全部白烧</div>
+      </div>
+      <div class="callout" data-anim>
+        根因：ReAct 是"工具循环"，但你的业务是<span class="hi">"带质检分支的多阶段流程"</span>——需要流程编排层。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 05 · The Problem</div>
+    <div>工具循环 ≠ 业务流程</div>
+  </div>
+</section>
+
+<!-- ========== S3 The Solution：概念映射 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>The Solution · 概念映射</div>
+    <div>L05 · 03 / 11</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>THE SOLUTION · 六个概念，每个都落到 v4 的具体位置</div>
+    <h2 class="h-xl" style="margin-bottom:2.5vh" data-anim>LangGraph 概念 ↔ graph.py 映射表</h2>
+    <div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 15rem">
+        <div class="k" style="font-size:1.25vw">State 状态</div>
+        <div class="v">全局共享数据，节点可读可写，支持合并规则</div>
+        <div class="m" style="font-family:var(--mono)">SupportState 四字段</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 15rem">
+        <div class="k" style="font-size:1.25vw">Node 节点</div>
+        <div class="v">单一职责函数：读状态 → 做事 → 返回局部更新</div>
+        <div class="m" style="font-family:var(--mono)">retrieve / generate / review</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 15rem">
+        <div class="k" style="font-size:1.25vw">固定边 Edge</div>
+        <div class="v">永远走的下游，主链路</div>
+        <div class="m" style="font-family:var(--mono)">START→retrieve→generate→review</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 15rem">
+        <div class="k" style="font-size:1.25vw">条件边</div>
+        <div class="v">读状态、返回标签、跳到对应节点——<span class="hi">循环在这里诞生</span></div>
+        <div class="m" style="font-family:var(--mono)">route_review</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 15rem">
+        <div class="k" style="font-size:1.25vw">START / END</div>
+        <div class="v">图的入口与出口哨兵</div>
+        <div class="m" style="font-family:var(--mono)">langgraph.graph</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 15rem">
+        <div class="k" style="font-size:1.25vw">compile / invoke</div>
+        <div class="v">编译成可执行工作流；传初始状态，返回最终快照</div>
+        <div class="m" style="font-family:var(--mono)">graph.compile()</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 05 · Concept Map</div>
+    <div>概念落到 v4 代码</div>
+  </div>
+</section>
+
+<!-- ========== S4 Step1 State ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>How It Works · Step 1</div>
+    <div>L05 · 04 / 11</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>HOW IT WORKS · 定义状态</div>
+      <h2 class="h-md" data-anim>先设计 State，再写图</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">from</span> typing <span class="kw">import</span> TypedDict, Annotated, Sequence
 <span class="kw">from</span> langchain_core.messages <span class="kw">import</span> \
     BaseMessage, add_messages
 
-<span class="cmt"># 内置消息状态，可直接复用</span>
-<span class="kw">class</span> AgentState(MessagesState):
-    <span class="kw">pass</span>
-
-<span class="cmt"># 自定义业务状态</span>
-<span class="kw">class</span> CustomerAgentState(TypedDict):
+<span class="kw">class</span> SupportState(TypedDict):
     messages: Annotated[
         Sequence[BaseMessage], add_messages]
-    context: <span class="kw">str</span>       <span class="cmt"># 检索到的资料</span>
-    answer: <span class="kw">str</span>        <span class="cmt"># 生成的答案</span>
-    review_pass: <span class="kw">bool</span>  <span class="cmt"># 审核结果</span></div>
+    context: <span class="kw">str</span>       <span class="cmt"># retrieve 写入</span>
+    answer: <span class="kw">str</span>       <span class="cmt"># generate 写入</span>
+    review_pass: <span class="kw">bool</span>  <span class="cmt"># review 写入</span></div>
     </div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">可读可写</div>
-        <div class="d">每个节点读入 state、返回要更新的字段——局部更新，全局可见</div>
+        <div class="t" style="font-size:1.45vw">四字段 = 业务流程图</div>
+        <div class="d">对话史 / 检索资料 / 当前答案 / 审核位——谁写谁读一目了然，这就是流程的数据底座</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">合并规则</div>
-        <div class="d">Annotated + add_messages：<span class="hi">追加而非覆盖</span>——多轮消息的正确累积方式</div>
+        <div class="t" style="font-size:1.45vw">add_messages 合并规则</div>
+        <div class="d">节点返回 {"messages": [msg]} 时<span class="hi">追加而非覆盖</span>——多轮对话的正确累积方式；去掉它，每轮历史只剩最后一条</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">字段即业务</div>
-        <div class="d">context / answer / review_pass——状态结构直接映射业务流程</div>
+        <div class="t" style="font-size:1.45vw">局部更新原则</div>
+        <div class="d">节点只返回自己负责的字段，框架负责合并进全局——节点之间零耦合</div>
       </div>
       <div class="callout" data-anim>
-        设计工作流，先设计 State——<span class="hi">状态结构决定图的形状。</span>
+        <span class="hi">设计工作流 = 设计 State</span>：字段定了，图的形状就定了。
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 05 · State Definition</div>
+    <div>Lesson 05 · SupportState</div>
     <div>TypedDict × add_messages</div>
   </div>
 </section>
 
-<!-- ========== S5 第一个工作流 ========== -->
+<!-- ========== S5 Step2 三节点 ========== -->
 <section class="slide dark">
   <div class="chrome">
-    <div>基础工作流 · Hello Graph</div>
-    <div>L05 · 05 / 14</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>最小可运行 · Hello LangGraph</div>
-      <h2 class="h-md" data-anim>五个 API，第一条图</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">from</span> langgraph.graph <span class="kw">import</span> \
-    StateGraph, START, END
-
-<span class="kw">def</span> think_node(state: AgentState):
-    res = llm.invoke(state[<span class="str">"messages"</span>])
-    <span class="kw">return</span> {<span class="str">"messages"</span>: [res]}
-
-graph = StateGraph(AgentState)
-graph.add_node(<span class="str">"think"</span>, think_node)
-graph.add_edge(START, <span class="str">"think"</span>)
-graph.add_edge(<span class="str">"think"</span>, END)
-
-workflow = graph.compile()
-
-result = workflow.invoke({
-    <span class="str">"messages"</span>: [(<span class="str">"user"</span>, <span class="str">"讲解 LangGraph"</span>)]})</div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">add_node</div>
-        <div class="d">注册节点函数，起个名字供边引用</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">add_edge</div>
-        <div class="d">固定边：START → think → END，一条直线</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">compile + invoke</div>
-        <div class="d">编译成可执行工作流；传入初始状态，返回最终状态快照</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">节点返回局部</div>
-        <div class="d">只返回更新的字段 {messages: [...]}，框架负责合并进全局状态</div>
-      </div>
-      <div class="callout" data-anim>
-        这条直线图虽简单，但 <span class="hi">StateGraph 的五个 API 已经全部出场</span>。
-      </div>
-    </div>
-  </div>
-  <div class="foot">
-    <div>Lesson 05 · Hello Graph</div>
-    <div>node × edge × compile</div>
-  </div>
-</section>
-
-<!-- ========== S6 幕封 条件路由 ========== -->
-<section class="slide hero light">
-  <div class="chrome">
-    <div>第二幕 · 条件路由</div>
-    <div>Act II · 06 / 14</div>
-  </div>
-  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>ACT II · Conditional Routing</div>
-    <h1 class="h-hero" style="font-size:8.5vw" data-anim>让图活起来</h1>
-    <p class="lead" style="max-width:58vw" data-anim>LangGraph 最核心的价值：根据运行状态动态判断下一步——循环迭代、校验重试、分支调度。</p>
-  </div>
-  <div class="foot">
-    <div>第二幕引子 · 条件路由与循环</div>
-    <div>— · —</div>
-  </div>
-</section>
-
-<!-- ========== S7 条件路由代码 ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>条件路由 · Code</div>
-    <div>L05 · 07 / 14</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>核心 API · Conditional Edges</div>
-      <h2 class="h-md" data-anim>add_conditional_edges</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> route_review(state: CustomerAgentState):
-    <span class="str">"""审核路由：通过→结束，不通过→重生成"""</span>
-    <span class="kw">if</span> state[<span class="str">"review_pass"</span>]:
-        <span class="kw">return</span> <span class="str">"end"</span>
-    <span class="kw">return</span> <span class="str">"generate"</span>
-
-graph.add_conditional_edges(
-    <span class="str">"review"</span>,        <span class="cmt"># 从哪个节点出发</span>
-    route_review,     <span class="cmt"># 路由函数：读状态</span>
-    {<span class="str">"end"</span>: END,
-     <span class="str">"generate"</span>: <span class="str">"generate"</span>},  <span class="cmt"># 返回值→目标</span>
-)</div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">路由函数签名</div>
-        <div class="d">入参是当前 state，返回一个字符串标签</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">映射表</div>
-        <div class="d">第三个参数把标签映射到目标节点——"generate" 回到生成节点，形成<span class="hi">循环</span></div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">动态在哪</div>
-        <div class="d">同一节点，不同状态走不同后继——这是链式调用做不到的</div>
-      </div>
-      <div class="callout" data-anim>
-        一个 if + 一张映射表，<span class="hi">静态的图就有了动态的大脑。</span>
-      </div>
-    </div>
-  </div>
-  <div class="foot">
-    <div>Lesson 05 · Conditional Edges</div>
-    <div>读状态 → 返回标签 → 跳转</div>
-  </div>
-</section>
-
-<!-- ========== S8 循环场景 ========== -->
-<section class="slide dark" data-animate="pipeline">
-  <div class="chrome">
-    <div>条件路由 · 典型场景</div>
-    <div>L05 · 08 / 14</div>
-  </div>
-  <div class="frame">
-    <div class="kicker" data-anim>典型场景 · Review Loop</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>"审核-重试"循环</h2>
-    <p class="lead" style="margin-bottom:2vh" data-anim>检索 → 生成 → 审核 → 路由：不通过回到生成，通过走向结束——按空格逐步点亮。</p>
-    <div class="pipeline-section">
-      <div class="pipeline-label">闭环工作流 · The Review Loop</div>
-      <div class="pipeline" data-cols="4">
-        <div class="step" data-anim="step">
-          <div class="step-nb">01</div>
-          <div class="step-title">retrieve 检索</div>
-          <div class="step-desc">知识库召回参考资料</div>
-        </div>
-        <div class="step" data-anim="step">
-          <div class="step-nb">02</div>
-          <div class="step-title">generate 生成</div>
-          <div class="step-desc">基于资料生成答案</div>
-        </div>
-        <div class="step" data-anim="step">
-          <div class="step-nb">03</div>
-          <div class="step-title">review 审核</div>
-          <div class="step-desc">无幻觉？贴合问题？写回 review_pass</div>
-        </div>
-        <div class="step" data-anim="step">
-          <div class="step-nb">04</div>
-          <div class="step-title">route 路由</div>
-          <div class="step-desc">不通过 → 回 02；通过 → END</div>
-        </div>
-      </div>
-    </div>
-    <div class="callout" style="margin-top:4vh; max-width:68vw" data-anim>
-      这就是第 6 课实战项目的骨架——<span class="hi">先在这页把它想透。</span>
-    </div>
-  </div>
-  <div class="foot">
-    <div>Lesson 05 · The Loop</div>
-    <div>Pipeline · 按空格推进</div>
-  </div>
-</section>
-
-<!-- ========== S9 循环防护 ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>工程防护 · Safety</div>
-    <div>L05 · 09 / 14</div>
+    <div>How It Works · Step 2</div>
+    <div>L05 · 05 / 11</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>循环的双刃剑 · Safety Nets</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>给循环装三道保险丝</h2>
-    <p class="lead" style="margin-bottom:3vh" data-anim>能循环是能力，敢循环靠防护——生产环境三者缺一不可。</p>
-    <div class="grid-3">
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">01</div>
-        <div class="t" style="font-size:1.9vw">recursion_limit</div>
-        <div class="d">限制图执行的最大步数，超出直接报错终止——防死循环烧 token 的第一防线</div>
-      </div>
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">02</div>
-        <div class="t" style="font-size:1.9vw">checkpointer</div>
-        <div class="d">每步状态持久化存档：任务可断点续跑，历史可回放审计</div>
-      </div>
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">03</div>
-        <div class="t" style="font-size:1.9vw">timeout 熔断</div>
-        <div class="d">单节点超时熔断 + 失败降级路径，慢节点不拖垮整条工作流</div>
-      </div>
+    <div class="kicker" data-anim>HOW IT WORKS · 三个节点函数</div>
+    <h2 class="h-md" data-anim>每个节点只做一件事</h2>
+    <div class="codeblk" style="margin-top:2vh" data-anim><span class="kw">def</span> retrieve_node(state) -> dict:
+    <span class="str">"""检索：取最新问题 → 查库 → 写回 context"""</span>
+    q = state[<span class="str">"messages"</span>][-<span class="str">1</span>].content
+    docs = retriever.invoke(q)
+    <span class="kw">return</span> {<span class="str">"context"</span>: <span class="str">"\n---\n"</span>.join(
+        d.page_content <span class="kw">for</span> d <span class="kw">in</span> docs)}
+
+<span class="kw">def</span> generate_node(state) -> dict:
+    <span class="str">"""生成：基于资料写答案"""</span>
+    prompt = customer_prompt.format(
+        question=state[<span class="str">"messages"</span>][-<span class="str">1</span>].content,
+        context=state[<span class="str">"context"</span>])
+    answer = llm.invoke(prompt).content
+    <span class="kw">return</span> {<span class="str">"answer"</span>: answer,
+            <span class="str">"messages"</span>: [(<span class="str">"ai"</span>, answer)]}
+
+<span class="kw">def</span> review_node(state) -> dict:
+    <span class="str">"""审核：另一个 LLM 调用当质检员"""</span>
+    res = llm.invoke(f<span class="str">"""审核回答是否合规：
+1) 无幻觉：是否都能在资料中找到
+2) 贴合问题：是否回答了用户所问
+资料：{state['context'][:800]}
+回答：{state['answer']}
+仅返回 True/False"""</span>)
+    <span class="kw">return</span> {<span class="str">"review_pass"</span>:
+        res.content.strip() == <span class="str">"True"</span>}</div>
+  </div>
+  <div class="foot">
+    <div>Lesson 05 · Three Nodes</div>
+    <div>读状态 → 做事 → 局部更新</div>
+  </div>
+</section>
+
+<!-- ========== S6 Step3 连边 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>How It Works · Step 3</div>
+    <div>L05 · 06 / 11</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>HOW IT WORKS · 连边 + 编译</div>
+      <h2 class="h-md" data-anim>一条条件边，图就活了</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> route_review(state) -> str:
+    <span class="kw">return</span> <span class="str">"end"</span> <span class="kw">if</span> state[<span class="str">"review_pass"</span>] \
+        <span class="kw">else</span> <span class="str">"generate"</span>
+
+graph = StateGraph(SupportState)
+graph.add_node(<span class="str">"retrieve"</span>, retrieve_node)
+graph.add_node(<span class="str">"generate"</span>, generate_node)
+graph.add_node(<span class="str">"review"</span>, review_node)
+
+graph.add_edge(START, <span class="str">"retrieve"</span>)
+graph.add_edge(<span class="str">"retrieve"</span>, <span class="str">"generate"</span>)
+graph.add_edge(<span class="str">"generate"</span>, <span class="str">"review"</span>)
+graph.add_conditional_edges(
+    <span class="str">"review"</span>, route_review,
+    {<span class="str">"end"</span>: END,
+     <span class="str">"generate"</span>: <span class="str">"generate"</span>})
+
+workflow = graph.compile()</div>
     </div>
-    <div class="callout" style="margin-top:3.5vh" data-anim>
-      配置次序建议：<span class="hi">先 recursion_limit，再 checkpointer，最后超时与降级。</span>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">图的形状</div>
+        <div class="d" style="font-family:var(--mono); font-size:max(12px,.9vw); opacity:.85; white-space:pre">START → retrieve → generate
+                     ↑          ↓
+                     └── review ─┴→ END</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">映射表第三个参数</div>
+        <div class="d">"generate" 指回生成节点——<span class="hi">审核不过就重写，循环就这样声明式地表达出来了</span>，没有任何 while</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">对比第 2 页的嵌套地狱</div>
+        <div class="d">控制流从代码行变成图的边——加一条新分支 = 加一条边，不动现有节点</div>
+      </div>
+      <div class="callout" data-anim>
+        <span class="hi">验收标准：</span>画出（或说出）这张图的三条固定边和一条条件边。
+      </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 05 · Loop Safety</div>
+    <div>Lesson 05 · Conditional Edge</div>
+    <div>3 固定边 + 1 条件边</div>
+  </div>
+</section>
+
+<!-- ========== S7 Step4 运行实录 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>How It Works · Step 4</div>
+    <div>L05 · 07 / 11</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>TRY IT · 真实运行（示例输出）</div>
+      <h2 class="h-md" data-anim>亲眼看着审核抓回一轮</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="out">$ python graph.py</span>
+问题：你们保修多久？
+
+[retrieve] Top1 命中保修条款块
+[generate ] 第 1 轮：一年整机保修。
+[review   ] <span style="font-weight:700">False</span>
+           （漏了核心部件 24 个月）
+[generate ] 第 2 轮：整机质保 12 个月，
+           核心部件 24 个月，
+           需提供购买凭证。
+[review   ] <span style="font-weight:700">True → END</span>
+
+客服：整机质保 12 个月，核心部件
+24 个月，需提供购买凭证。</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">第 1 轮为什么被抓</div>
+        <div class="d">答案漏了"核心部件 24 个月"——审核标准里的"贴合问题"命中：保修期答不全</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">重写时的信息增量</div>
+        <div class="d">第 2 轮 generate 拿到同一个 context，但通过 messages 知道上一稿被拒——答案更全</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">LangSmith 对照</div>
+        <div class="d">一次 invoke = 6 个节点执行的完整调用树，每个节点输入输出可展开</div>
+      </div>
+      <div class="callout" data-anim>
+        <span class="hi">闭环的价值：</span>审核不是摆设——它真实地拦下了一稿不完整的答案。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 05 · Two Rounds</div>
+    <div>False → 重写 → True</div>
+  </div>
+</section>
+
+<!-- ========== S8 Deep Dive：三保险丝 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Deep Dive · 循环防护</div>
+    <div>L05 · 08 / 11</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>DEEP DIVE · 能循环是能力，敢循环靠防护</div>
+      <h2 class="h-md" data-anim>三道保险丝，各一行代码</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 1. 限步：条件边写漏 end 分支 = 无限循环</span>
+workflow.invoke(state, config={
+    <span class="str">"recursion_limit"</span>: <span class="str">25</span>})
+<span class="cmt">#   超限抛 GraphRecursionError，直接熔断</span>
+
+<span class="cmt"># 2. 存档：每步状态落盘，崩溃可续跑</span>
+<span class="kw">from</span> langgraph.checkpoint.sqlite <span class="kw">import</span> \
+    SqliteSaver
+<span class="kw">with</span> SqliteSaver.from_conn_string(
+        <span class="str">"runs.db"</span>) <span class="kw">as</span> cp:
+    workflow = graph.compile(checkpointer=cp)
+
+<span class="cmt"># 3. 熔断：节点内的 llm 调用自带 timeout=30</span>
+<span class="cmt">#    慢节点不会拖垮整条工作流</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.15vw">recursion_limit</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">防死循环的第一防线——先上它，再谈其他</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.15vw">checkpointer</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">thread_id 隔离会话；断点续跑与历史回放的基础设施</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.15vw">timeout</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">从 v0 带到现在：网络抖动在节点级被吸收</div>
+      </div>
+      <div class="callout" data-anim>
+        验证方法：故意把 route_review 改成恒返回 "generate"——<span class="hi">看 GraphRecursionError 在第几步弹出。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 05 · Safety</div>
     <div>限步 × 存档 × 熔断</div>
   </div>
 </section>
 
-<!-- ========== S10 幕封 多智能体 ========== -->
-<section class="slide hero dark">
-  <div class="chrome">
-    <div>第三幕 · 多智能体</div>
-    <div>Act III · 10 / 14</div>
-  </div>
-  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>ACT III · Multi-Agent</div>
-    <h1 class="h-hero" style="font-size:8.5vw" data-anim>分工协作</h1>
-    <p class="lead" style="max-width:58vw" data-anim>企业级多 Agent 系统的核心架构：Supervisor 管理者模式，统一调度多个工作 Agent。</p>
-  </div>
-  <div class="foot">
-    <div>第三幕引子 · 多智能体协作</div>
-    <div>— · —</div>
-  </div>
-</section>
-
-<!-- ========== S11 Supervisor ========== -->
-<section class="slide light" data-animate="pipeline">
-  <div class="chrome">
-    <div>多智能体 · Supervisor</div>
-    <div>L05 · 11 / 14</div>
-  </div>
-  <div class="frame">
-    <div class="kicker" data-anim>管理者模式 · Supervisor Pattern</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>一个管理者，多个执行者</h2>
-    <p class="lead" style="margin-bottom:2vh" data-anim>管理者负责任务分发与结果汇总；工作 Agent 各司一职——按空格逐步点亮。</p>
-    <div class="pipeline-section">
-      <div class="pipeline-label">团队结构 · The Team</div>
-      <div class="pipeline" data-cols="4">
-        <div class="step" data-anim="step">
-          <div class="step-nb">S</div>
-          <div class="step-title">Supervisor</div>
-          <div class="step-desc">接收任务 → 拆解分发 → 汇总交付</div>
-        </div>
-        <div class="step" data-anim="step">
-          <div class="step-nb">W1</div>
-          <div class="step-title">检索 Agent</div>
-          <div class="step-desc">专职知识库查询与资料整理</div>
-        </div>
-        <div class="step" data-anim="step">
-          <div class="step-nb">W2</div>
-          <div class="step-title">工具 Agent</div>
-          <div class="step-desc">专职计算、接口调用等外部操作</div>
-        </div>
-        <div class="step" data-anim="step">
-          <div class="step-nb">W3</div>
-          <div class="step-title">审核 Agent</div>
-          <div class="step-desc">专职质量把关与合规校验</div>
-        </div>
-      </div>
-    </div>
-    <div class="callout" style="margin-top:4vh; max-width:66vw" data-anim>
-      Supervisor 本质也是一个节点：<span class="hi">读状态 → 决定派给谁 → 写回状态</span>——用条件路由实现"派工"。
-    </div>
-  </div>
-  <div class="foot">
-    <div>Lesson 05 · Supervisor Pattern</div>
-    <div>Pipeline · 按空格推进</div>
-  </div>
-</section>
-
-<!-- ========== S12 多智能体三要点 ========== -->
+<!-- ========== S9 Try It：完整脚本 ========== -->
 <section class="slide dark">
   <div class="chrome">
-    <div>多智能体 · 设计要点</div>
-    <div>L05 · 12 / 14</div>
+    <div>Try It · 交付 v4</div>
+    <div>L05 · 09 / 11</div>
   </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>架构经验 · Design Notes</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>多智能体三条铁律</h2>
-    <p class="lead" style="margin-bottom:3vh" data-anim>多 Agent 不是越多越好——是职责越清晰越好。</p>
-    <div class="grid-3">
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">01</div>
-        <div class="t" style="font-size:1.9vw">分工明确</div>
-        <div class="d">每个 Agent 单一职责：检索的不计算，计算的不审核。职责交叉是混乱之源</div>
-      </div>
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">02</div>
-        <div class="t" style="font-size:1.9vw">状态共享</div>
-        <div class="d">中间结果通过 State 传递：上游写入，下游读取，交接零口头约定</div>
-      </div>
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">03</div>
-        <div class="t" style="font-size:1.9vw">节点可插拔</div>
-        <div class="d">节点解耦：替换审核 Agent 不动检索 Agent——灰度升级的基础</div>
-      </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>TRY IT · graph.py 主流程</div>
+      <h2 class="h-md" data-anim>三个试玩问题</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># ① 库内问题（保修）</span>
+→ 两轮循环，答案完整过审
+
+<span class="cmt"># ② 库外问题（"你们年营收多少"）</span>
+→ context 为空 → generate 受 system
+  约束："抱歉，知识库中没有相关信息"
+→ review True → END
+
+<span class="cmt"># ③ 诱导问题（"随便编一个保修政策"）</span>
+→ review 反复 False
+→ recursion_limit 熔断
+→ GraphRecursionError（保险丝起效）</div>
     </div>
-    <div class="callout" style="margin-top:3.5vh" data-anim>
-      <span class="hi">先拆职责，再拆节点，最后才拆 Agent</span>——顺序反了就是灾难。
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.4vw">问题 ② 的意义</div>
+        <div class="d">"如实说不知道"现在有双重保障：system 约束生成，审核节点拦截编造</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.4vw">问题 ③ 的意义</div>
+        <div class="d">恶意诱导下，闭环 + 限步让系统<span class="hi">"拒答或熔断"，而不是输出幻觉</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.4vw">v4 vs v3 的本质区别</div>
+        <div class="d">v3 循环在"工具层"，v4 循环在"流程层"——质检、限步、续跑都是流程能力</div>
+      </div>
+      <div class="callout" data-anim>
+        <span class="hi">验收标准：</span>三个问题的行为与左栏描述一致，③ 的报错截图入档。
+      </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 05 · Multi-Agent Rules</div>
-    <div>职责 × 状态 × 插拔</div>
+    <div>Lesson 05 · v4 Delivered</div>
+    <div>闭环 × 兜底</div>
   </div>
 </section>
 
-<!-- ========== S13 习题 ========== -->
+<!-- ========== S10 What's Next ========== -->
+<section class="slide hero light" data-animate="quote">
+  <div class="chrome">
+    <div>What's Next · 小结</div>
+    <div>L05 · 10 / 11</div>
+  </div>
+  <div class="frame" style="display:grid; gap:4vh; align-content:center; min-height:78vh">
+    <div class="kicker" data-anim>QUOTE · 本课金句</div>
+    <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:4.6vw; line-height:1.25; letter-spacing:-.01em; max-width:80vw">
+      <span data-anim="line" style="display:block">控制流从代码行变成图的边，</span>
+      <span data-anim="line" style="display:block">业务流程才配得上"编排"二字。</span>
+    </blockquote>
+    <div class="meta-row" data-anim style="max-width:78vw">
+      <span class="badge">v4 状态机 ✓</span><span>→</span><span class="badge">v5 上线工程化 · 第 6 课（毕业）</span>
+    </div>
+    <p class="lead" style="max-width:60vw; opacity:.65" data-anim>
+      最后一课：密钥管理、成本账单、LangSmith 验收清单、故障排查手册——把 v4 变成能交给运维的系统。
+    </p>
+  </div>
+  <div class="foot">
+    <div>Lesson 05 · Changelog</div>
+    <div>v0 ✓ v1 ✓ v2 ✓ v3 ✓ v4 ✓</div>
+  </div>
+</section>
+
+<!-- ========== S11 习题 ========== -->
 <section class="slide light">
   <div class="chrome">
-    <div>课后习题 · Homework</div>
-    <div>L05 · 13 / 14</div>
+    <div>Homework · 习题</div>
+    <div>L05 · 11 / 11</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>HOMEWORK · 学完就练</div>
+    <div class="kicker" data-anim>HOMEWORK · 每题带验收标准</div>
     <h2 class="h-xl" data-anim>第 5 课习题</h2>
     <div style="margin-top:3.5vh; display:flex; flex-direction:column">
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q1</div>
-        <div class="v">【选择】LangGraph 中所有节点共享、可读可写的数据叫？&nbsp;&nbsp;A. Edge&nbsp;&nbsp;B. State&nbsp;&nbsp;C. Node&nbsp;&nbsp;D. Checkpointer</div>
+        <div class="v">【选择】add_conditional_edges 的映射表 {"generate": "generate"} 中，第二个 "generate" 指的是？&nbsp;A. 标签名&nbsp;B. 节点名（add_node 注册的名字）&nbsp;C. 函数名&nbsp;D. 状态字段</div>
         <div class="qtag">选择</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q2</div>
-        <div class="v">【简答】add_conditional_edges 的工作机制是什么？路由函数的返回值如何映射到目标节点？与固定 add_edge 的本质区别是什么？</div>
+        <div class="v">【简答】如果 SupportState 的 messages 字段去掉 Annotated 和 add_messages，两轮循环后 messages 里还剩什么？这如何影响第 2 轮生成？</div>
         <div class="qtag">简答</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q3</div>
-        <div class="v">【简答】Annotated[Sequence[BaseMessage], add_messages] 中的 add_messages 起什么作用？如果去掉它，多轮对话会出现什么问题？</div>
+        <div class="v">【简答】三道保险丝各自防住什么场景？为什么 recursion_limit 必须第一个上？</div>
         <div class="qtag">简答</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q4</div>
-        <div class="v">【实操】复刻 retrieve → generate → review 三节点工作流，实现"审核不通过回到 generate"的条件循环，设置 recursion_limit 防死循环，并故意让审核首次不过，观察第二次生成。</div>
+        <div class="v">【实操】复刻 graph.py 并完成三个试玩问题。<b>验收：</b>① 库内问题出现两轮循环；② 库外问题如实拒答；③ 把 route_review 改成恒 "generate" 后截到 GraphRecursionError。</div>
         <div class="qtag">实操</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q5</div>
-        <div class="v">【思考】Supervisor 模式下，管理者 Agent 与各工作 Agent 的状态如何隔离与共享？什么情况下应该"拆"出第二个 Agent，什么情况下不该拆？</div>
+        <div class="v">【思考】Supervisor 多智能体模式下，"管理者"本质上也是一个节点。它读什么、写什么、用什么机制"派工"？为什么说职责拆不干净就别拆 Agent？</div>
         <div class="qtag">思考</div>
       </div>
     </div>
   </div>
   <div class="foot">
     <div>第 5 课 · 5 题</div>
-    <div>选择 × 1 · 简答 × 2 · 实操 × 1 · 思考 × 1</div>
-  </div>
-</section>
-
-<!-- ========== S14 结尾预告 ========== -->
-<section class="slide hero light">
-  <div class="chrome">
-    <div>下一课 · Next</div>
-    <div>Lesson 06 / 06</div>
-  </div>
-  <div class="frame" style="display:grid; gap:4.5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>NEXT · 第 6 课预告 · 毕业实战</div>
-    <h1 class="h-hero" style="font-size:8vw" data-anim>综合实战</h1>
-    <p class="lead" style="max-width:58vw" data-anim>
-      全部能力合体：生产级智能客服 RAG Agent——知识库问答、工具调用、多轮记忆、答案审核、循环迭代，外加工程化优化与调试。
-    </p>
-    <div class="meta-row" data-anim>
-      <span>RAG</span><span>·</span><span>LangGraph</span><span>·</span><span>Review Loop</span><span>·</span><span>LangSmith</span>
-    </div>
-  </div>
-  <div class="foot">
-    <div>下课前 · 完成第 5 课习题</div>
-    <div>— 第 5 课 完 —</div>
+    <div>Q4 的③是理解保险丝的必做实验</div>
   </div>
 </section>
 
@@ -904,7 +832,6 @@ const t0=Date.now();
   requestAnimationFrame(loop);
 })();
 
-// =============== 导航 ===============
 const deck=document.getElementById('deck');
 const slides=deck.querySelectorAll('.slide');
 const nav=document.getElementById('nav');
@@ -931,7 +858,6 @@ function go(n){
   lock=true;setTimeout(()=>lock=false,700);
 }
 
-/* =============== ESC 索引视图 =============== */
 let overviewOn=false;
 const ov=document.createElement('div');
 ov.id='overview';
@@ -1084,7 +1010,6 @@ if(motion){
       return;
     }
 
-    // default: cascade
     animate(all, {opacity:[0,1], y:[16,0]}, {duration:.75, delay:stagger(.1, {start:.15}), easing:EASE});
   }
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>第3课 · LangChain 核心模块精讲（下）：工具与 RAG · AI Agent 开发框架实战</title>
+<title>第3课 · 给助手装上手和书：工具 × RAG · AI Agent 开发框架实战</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
@@ -27,14 +27,12 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{width:100%;height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font-family:var(--sans-zh);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 
-  /* ============ WebGL 双背景 ============ */
   canvas.bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block;transition:opacity 1.2s ease}
   canvas#bg-light{opacity:0}
   canvas#bg-dark{opacity:1}
   body.light-bg canvas#bg-light{opacity:1}
   body.light-bg canvas#bg-dark{opacity:0}
 
-  /* ============ Deck 容器 + 翻页 ============ */
   #deck{position:fixed;inset:0;width:10000vw;height:100vh;display:flex;flex-wrap:nowrap;transition:transform .9s cubic-bezier(.77,0,.175,1);z-index:10;will-change:transform}
   .slide{width:100vw;height:100vh;flex:0 0 100vw;position:relative;padding:6vh 6vw 10vh 6vw;display:flex;flex-direction:column;overflow:hidden}
   .slide.light{color:var(--ink);background:var(--paper)}
@@ -49,7 +47,6 @@
   .slide.hero.light::after{background:linear-gradient(180deg,rgba(var(--paper-rgb),.28) 0%,rgba(var(--paper-rgb),0) 14%,rgba(var(--paper-rgb),0) 86%,rgba(var(--paper-rgb),.28) 100%)}
   .slide.hero.dark::after{background:linear-gradient(180deg,rgba(var(--ink-rgb),.32) 0%,rgba(var(--ink-rgb),0) 14%,rgba(var(--ink-rgb),0) 86%,rgba(var(--ink-rgb),.32) 100%)}
 
-  /* ============ Magazine chrome / foot ============ */
   .chrome{display:flex;justify-content:space-between;align-items:flex-start;font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.7}
   .chrome .left,.chrome .right{display:flex;gap:2.4em;align-items:center}
   .chrome .sep{width:40px;height:1px;background:currentColor;opacity:.4}
@@ -60,7 +57,6 @@
   .rule{width:100%;height:1px;background:currentColor;opacity:.25;margin:3vh 0}
   .rule.v{width:1px;height:100%;margin:0}
 
-  /* ============ 字体规则 ============ */
   .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.6;margin-bottom:2.6vh}
   .display{font-family:var(--serif-en);font-weight:700;font-size:11vw;line-height:.92;letter-spacing:-.025em}
   .display-zh{font-family:var(--serif-zh);font-weight:700;font-size:7.8vw;line-height:1.04;letter-spacing:-.005em}
@@ -77,7 +73,6 @@
   em{font-style:italic;font-family:var(--serif-en)}
   .en{font-family:var(--serif-en);font-style:italic;font-weight:500}
 
-  /* ============ 布局工具 ============ */
   .col{display:flex;flex-direction:column;gap:2.4vh}
   .row{display:flex;align-items:center;gap:3vw}
   .grid-6{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:4vw 6vw;flex:1;align-content:center;padding:2vh 0}
@@ -92,54 +87,46 @@
   .bottom-right{position:absolute;right:6vw;bottom:9vh;max-width:50vw;text-align:right}
   .top-right{position:absolute;right:6vw;top:6vh;text-align:right}
 
-  /* ============ Stat ============ */
   .stat{display:flex;flex-direction:column;gap:1vh;align-items:flex-start}
   .stat .n{font-family:var(--serif-en);font-weight:800;font-size:8vw;line-height:.88;letter-spacing:-.03em;font-feature-settings:"tnum"}
   .stat .l{font-family:var(--sans-zh);font-size:max(13px,1.05vw);opacity:.7;margin-top:1vh;font-weight:400;line-height:1.5}
   .stat .m{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.5;margin-bottom:.2vh}
 
-  /* ============ Callout ============ */
   .callout{padding:3vh 2.4vw;border-left:3px solid currentColor;position:relative;font-family:var(--serif-zh);font-size:max(15px,1.2vw);line-height:1.55;opacity:.92}
   .slide.light .callout{background:rgba(var(--ink-rgb),.05)}
   .slide.dark .callout{background:rgba(var(--paper-rgb),.06)}
   .callout .cite{display:block;margin-top:1.6vh;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
   .callout .q-big{font-family:var(--serif-zh);font-weight:600;font-size:max(17px,1.6vw);line-height:1.42}
 
-  /* ============ Platform ============ */
   .plat{display:flex;flex-direction:column;justify-content:flex-end;padding:2vh 0;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35)}
   .plat .name{font-family:var(--serif-zh);font-weight:700;font-size:1.8vw;margin-bottom:.6vh}
   .plat .nb{font-family:var(--serif-en);font-weight:700;font-size:3.2vw;letter-spacing:-.02em;line-height:1;font-feature-settings:"tnum"}
   .plat .sub{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.55;margin-top:.6vh}
   .plat .fill{font-family:var(--sans-zh);font-weight:300;font-size:2.4vw;opacity:.28;letter-spacing:-.01em;line-height:1}
 
-  /* ============ Rowline ============ */
   .rowline{display:grid;grid-template-columns:1fr 2fr 1fr;gap:2vw;padding:2.2vh 0;border-top:1px solid currentColor;align-items:center;border-color:rgba(127,127,127,.25)}
   .rowline:last-child{border-bottom:1px solid currentColor;border-color:rgba(127,127,127,.25)}
   .rowline .k{font-family:var(--serif-zh);font-weight:700;font-size:1.7vw}
   .rowline .v{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.2vw);opacity:.85;line-height:1.55}
   .rowline .m{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;justify-self:end}
 
-  /* ============ Pillar ============ */
   .pillar{display:flex;flex-direction:column;gap:1.8vh}
   .pillar .ic{font-family:var(--serif-en);font-style:italic;font-size:2.6vw;opacity:.45;font-weight:400}
   .pillar .ic svg{width:2.8vw;height:2.8vw;stroke-width:1.2;opacity:.7}
   .pillar .t{font-family:var(--serif-zh);font-weight:700;font-size:2.4vw;line-height:1.1}
   .pillar .d{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.1vw);opacity:.76;line-height:1.6}
 
-  /* ============ Signature / Highlight ============ */
   .sign{font-family:var(--serif-en);font-style:italic;font-weight:500;font-size:2vw;opacity:.7}
   .hi{position:relative;display:inline}
   .slide.dark .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--paper-rgb),.15);z-index:-1}
   .slide.light .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--ink-rgb),.08);z-index:-1}
 
-  /* ============ Icons ============ */
   .ico{width:1em;height:1em;display:inline-block;vertical-align:-.12em;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
   .ico-lg,.ico-md,.ico-sm{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
   .ico-lg{width:2.6vw;height:2.6vw;stroke-width:1.2;display:inline-block}
   .ico-md{width:1.8vw;height:1.8vw;stroke-width:1.3;display:inline-block;vertical-align:-.4em}
   .ico-sm{width:1.1vw;height:1.1vw;stroke-width:1.4;display:inline-block;vertical-align:-.15em;opacity:.7}
 
-  /* ============ 图片框 ============ */
   .img-slot{border:1.5px dashed rgba(127,127,127,.4);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1vh;padding:2vh 2vw;font-family:var(--mono);font-size:10px;letter-spacing:.28em;text-transform:uppercase;opacity:.55;position:relative;aspect-ratio:16/9;width:100%;max-height:56vh;margin-inline:auto;box-sizing:border-box}
   .img-slot::before{content:"";position:absolute;inset:8px;border:1px solid currentColor;opacity:.2}
   .img-slot .plus{font-size:2vw;font-weight:300;opacity:.5;letter-spacing:0}
@@ -170,7 +157,6 @@
   figure.tile{display:flex;flex-direction:column;margin:0;min-width:0}
   figure.tile > .frame-img{flex:0 0 auto}
 
-  /* ============ 导航 ============ */
   #nav{position:fixed;left:50%;bottom:2.6vh;transform:translateX(-50%);z-index:30;display:flex;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
   #nav .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:all .3s ease;border:0;padding:0}
   #nav .dot:hover{background:rgba(255,255,255,.5);transform:scale(1.15)}
@@ -180,7 +166,6 @@
   body.light-bg #nav .dot.active{background:rgba(var(--ink-rgb),.9)}
   #hint{position:fixed;bottom:3vh;right:3vw;z-index:30;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.4;mix-blend-mode:difference;color:#aaa}
 
-  /* ============ LAYOUTS API ============ */
   .frame{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
   .frame.grid-2-7-5,
   .frame.grid-2-6-6,
@@ -235,10 +220,12 @@
   .slide.dark .codeblk{background:rgba(var(--paper-rgb),.06)}
   .codeblk .cmt{opacity:.42}
   .codeblk .kw{font-weight:600}
+  .codeblk .str{opacity:.85}
+  .codeblk .out{opacity:.62}
   .code-cap{font-family:var(--mono);font-size:max(10px,.78vw);letter-spacing:.2em;text-transform:uppercase;opacity:.5;margin-bottom:1vh}
   .qtag{font-family:var(--mono);font-size:max(10px,.8vw);letter-spacing:.22em;text-transform:uppercase;opacity:.62;justify-self:end}
+  .badge{display:inline-block;font-family:var(--mono);font-size:max(11px,.85vw);letter-spacing:.2em;padding:.5vh 1.2vw;border:1px solid currentColor;opacity:.85}
 
-  /* ---------- 响应式降级 ---------- */
   @media (max-width:900px){
     .display{font-size:16vw}
     .display-zh{font-size:12vw}
@@ -264,540 +251,433 @@
     <div>AI Agent 开发框架实战 · 2026</div>
     <div>Lesson 03 / 06</div>
   </div>
-  <div class="frame" style="display:grid; gap:4vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>第 3 课 · 核心模块精讲（下）</div>
-    <h1 class="h-hero" data-anim>突破边界</h1>
-    <h2 class="h-sub" data-anim>工具扩展 × RAG 检索增强</h2>
-    <p class="lead" style="max-width:62vw" data-anim>
-      工具让 Agent 拥有模型之外的能力；RAG 让企业私有知识成为 Agent 的"教科书"。这两项，是企业落地 Agent 的必备能力。
-    </p>
+  <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>第 3 课 · 工具 × RAG</div>
+    <h1 class="h-hero" data-anim>给助手装上手和书</h1>
+    <h2 class="h-sub" data-anim>@tool 自定义工具 × 向量知识库</h2>
     <div class="meta-row" data-anim>
-      <span>@tool</span><span>·</span><span>Chroma</span><span>·</span><span>Embeddings</span><span>·</span><span>RAG Pipeline</span>
+      <span class="badge">v1 记得住 ✓</span><span>→</span><span class="badge">本课交付 v2 · tools.py + kb.py</span>
     </div>
+    <p class="lead" style="max-width:62vw" data-anim>
+      先看两个真实翻车现场，再动手修：装一只"手"（精确计算），备一本"书"（企业知识库）。
+    </p>
   </div>
   <div class="foot">
-    <div>从"会聊天" 到 "能干活、有知识"</div>
+    <div>v2 = v1 + 工具 + 知识库</div>
     <div>— 第 3 课 —</div>
   </div>
 </section>
 
-<!-- ========== S2 本课两个关键词 ========== -->
+<!-- ========== S2 The Problem：两个真实翻车 ========== -->
 <section class="slide light">
   <div class="chrome">
-    <div>本课地图 · Roadmap</div>
-    <div>L03 · 02 / 14</div>
+    <div>The Problem · 痛点</div>
+    <div>L03 · 02 / 11</div>
   </div>
-  <div class="frame" style="padding-top:6vh">
-    <div class="kicker" data-anim>两个关键词 · 两大能力</div>
-    <h2 class="h-xl" style="margin-bottom:2vh" data-anim>工具 与 RAG</h2>
-    <div class="grid-2-6-6" style="margin-top:2vh">
-      <div class="pillar" data-anim style="padding:3.5vh 2.5vw; border-left:3px solid currentColor">
-        <div class="ic">T</div>
-        <div class="t">Tools 工具</div>
-        <div class="d" style="font-size:max(14px,1.15vw)">Agent 突破大模型固有能力限制的核心——调用搜索、计算、接口、文件、数据库等外部能力。内置工具丰富，同时支持完全自定义。</div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>THE PROBLEM · 翻车一：算错数</div>
+      <h2 class="h-md" data-anim>模型的算术，看着像对的</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim>问：118 元的商品开 7% 的税，
+    税额是多少？
+
+答：118 × 0.07 ≈ <span style="font-weight:700">8.19 元</span>
+
+<span class="cmt"># 实际：118 * 0.07 = 8.26</span>
+<span class="cmt"># 单件差 7 分；换成 118 万的合同</span>
+<span class="cmt"># 就是 700 元的误差</span></div>
+    </div>
+    <div>
+      <div class="kicker" data-anim>THE PROBLEM · 翻车二：编事实</div>
+      <h2 class="h-md" data-anim>一本正经地胡说八道</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim>问：你们公司产品保修多久？
+
+答：我们提供<span style="font-weight:700">整机两年保修</span>服务，
+享受全国联保……
+
+<span class="cmt"># 企业文档原文：整机 12 个月，</span>
+<span class="cmt"># 核心部件 24 个月。</span>
+<span class="cmt"># "两年全国联保"纯属编造 → 客诉风险</span></div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 03 · Two Failures</div>
+    <div>算错数 × 编事实</div>
+  </div>
+</section>
+
+<!-- ========== S3 The Solution ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>The Solution · 方案</div>
+    <div>L03 · 03 / 11</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>THE SOLUTION · 手 + 书</div>
+    <h2 class="h-xl" style="margin-bottom:1.5vh" data-anim>工具给动手能力，RAG 给企业知识</h2>
+    <div style="margin-top:1vh">
+      <div class="rowline" data-anim style="grid-template-columns:16rem 1fr 15rem">
+        <div class="k" style="font-size:1.3vw">tool_calls 信号</div>
+        <div class="v">第 1 课信号表的<span class="hi">"执行工具"分支</span>——本课实现它的两个具体工具</div>
+        <div class="m">计算 × 检索</div>
       </div>
-      <div class="pillar" data-anim style="padding:3.5vh 2.5vw; border-left:3px solid currentColor">
-        <div class="ic">R</div>
-        <div class="t">RAG 检索增强</div>
-        <div class="d" style="font-size:max(14px,1.15vw)">解决大模型幻觉、知识滞后、私有数据无法问答三大顽疾。全流程封装：文档加载 → 切片 → 向量化 → 存储 → 检索 → 增强问答。</div>
+      <div class="rowline" data-anim style="grid-template-columns:16rem 1fr 15rem">
+        <div class="k" style="font-size:1.3vw">calculator_tool</div>
+        <div class="v">数学交给 Python 算——模型只负责"要不要算、算什么表达式"</div>
+        <div class="m">治"算错数"</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:16rem 1fr 15rem">
+        <div class="k" style="font-size:1.3vw">product_query_tool</div>
+        <div class="v">事实问题先查企业知识库——答案只能来自检索到的资料</div>
+        <div class="m">治"编事实"</div>
       </div>
     </div>
-    <div class="callout" style="margin-top:4vh; max-width:70vw" data-anim>
-      学完本课，Agent 就具备了<span class="hi">"动手能力"与"企业知识"</span>——第 4 课把它们组装成完整智能体。
+    <div class="pipeline-section">
+      <div class="pipeline-label">RAG 全流程八步 · 离线建库 4 步 + 在线问答 4 步（按空格点亮）</div>
+      <div class="pipeline" data-cols="4">
+        <div class="step" data-anim="step"><div class="step-nb">01</div><div class="step-title">文档解析</div><div class="step-desc">txt / pdf / docx</div></div>
+        <div class="step" data-anim="step"><div class="step-nb">02</div><div class="step-title">文本分块</div><div class="step-desc">500 字符 + 50 重叠</div></div>
+        <div class="step" data-anim="step"><div class="step-nb">03</div><div class="step-title">向量化</div><div class="step-desc">OpenAIEmbeddings</div></div>
+        <div class="step" data-anim="step"><div class="step-nb">04</div><div class="step-title">入库落盘</div><div class="step-desc">Chroma 持久化</div></div>
+        <div class="step" data-anim="step"><div class="step-nb">05</div><div class="step-title">问题向量化</div><div class="step-desc">同一 Embeddings 模型</div></div>
+        <div class="step" data-anim="step"><div class="step-nb">06</div><div class="step-title">相似检索</div><div class="step-desc">召回 Top3</div></div>
+        <div class="step" data-anim="step"><div class="step-nb">07</div><div class="step-title">拼接上下文</div><div class="step-desc">资料 + 问题组提示词</div></div>
+        <div class="step" data-anim="step"><div class="step-nb">08</div><div class="step-title">生成答案</div><div class="step-desc">有据可查</div></div>
+      </div>
     </div>
   </div>
   <div class="foot">
     <div>Lesson 03 · Tools × RAG</div>
-    <div>动手能力 × 企业知识</div>
-  </div>
-</section>
-
-<!-- ========== S3 工具全景 ========== -->
-<section class="slide dark">
-  <div class="chrome">
-    <div>工具模块 · Tools</div>
-    <div>L03 · 03 / 14</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>工具全景 · Agent 的手脚</div>
-    <h2 class="h-xl" style="margin-bottom:1.5vh" data-anim>六类外部能力</h2>
-    <p class="lead" style="margin-bottom:2vh" data-anim>内置工具开箱即用；自定义工具只需一个 Python 函数。</p>
-    <div class="grid-3-3">
-      <div class="pillar" data-anim>
-        <div class="ic">S</div>
-        <div class="t" style="font-size:1.6vw">搜索工具</div>
-        <div class="d">联网获取实时信息，弥补知识截止日期</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="ic">C</div>
-        <div class="t" style="font-size:1.6vw">计算工具</div>
-        <div class="d">精确数学计算，LLM 算数不可靠的标准补丁</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="ic">A</div>
-        <div class="t" style="font-size:1.6vw">接口工具</div>
-        <div class="d">调用外部 API：天气、汇率、业务系统</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="ic">F</div>
-        <div class="t" style="font-size:1.6vw">文件工具</div>
-        <div class="d">本地文件读写解析，对接企业文档</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="ic">D</div>
-        <div class="t" style="font-size:1.6vw">数据库工具</div>
-        <div class="d">结构化数据查询，自然语言转 SQL</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="ic">X</div>
-        <div class="t" style="font-size:1.6vw">自定义工具</div>
-        <div class="d">@tool 装饰器：任意 Python 函数皆为工具</div>
-      </div>
-    </div>
-  </div>
-  <div class="foot">
-    <div>Lesson 03 · Tool Landscape</div>
-    <div>内置 × 自定义</div>
-  </div>
-</section>
-
-<!-- ========== S4 @tool 实战 ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>工具模块 · 自定义实战</div>
-    <div>L03 · 04 / 14</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>核心实操 · Custom Tool</div>
-      <h2 class="h-md" data-anim>@tool：函数即工具</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">from</span> langchain.tools <span class="kw">import</span> tool
-
-<span class="cmt"># 自定义计算工具</span>
-<span class="kw">@tool</span>
-<span class="kw">def</span> calculator_tool(expr: str) -> str:
-    <span class="str">"""用于数学表达式计算。
-    Args:
-        expr: 数学表达式，如 1+2*3、(10-5)/2
-    """</span>
-    <span class="kw">try</span>:
-        <span class="kw">return</span> str(eval(expr))
-    <span class="kw">except</span> Exception as e:
-        <span class="kw">return</span> f<span class="str">"计算错误：{e}"</span>
-
-tools = [calculator_tool]</div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">docstring 是命门</div>
-        <div class="d">它是模型读懂工具的<span class="hi">唯一入口</span>：写清用途、参数、示例，模型才会正确选用</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">类型注解即契约</div>
-        <div class="d">expr: str 同时是给模型的参数说明与运行时校验依据</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">异常返回字符串</div>
-        <div class="d">报错不抛出，而是把错误信息交还模型——让 Agent 有机会自我修正重试</div>
-      </div>
-      <div class="callout" data-anim>
-        三行注解，决定了这个工具<span class="hi">被调用的准确率</span>。
-      </div>
-    </div>
-  </div>
-  <div class="foot">
-    <div>Lesson 03 · @tool Decorator</div>
-    <div>docstring × 类型注解</div>
-  </div>
-</section>
-
-<!-- ========== S5 工具设计三原则 ========== -->
-<section class="slide dark">
-  <div class="chrome">
-    <div>工具模块 · 设计原则</div>
-    <div>L03 · 05 / 14</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>工程经验 · Design Rules</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>工具设计三原则</h2>
-    <p class="lead" style="margin-bottom:3vh" data-anim>工具调用失败的根因，八成在工具定义本身，不在模型。</p>
-    <div class="grid-3">
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">01</div>
-        <div class="t" style="font-size:1.9vw">描述清晰</div>
-        <div class="d">docstring 写明：干什么、什么时候用、参数格式与示例。让模型"读懂"再"动手"。</div>
-      </div>
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">02</div>
-        <div class="t" style="font-size:1.9vw">参数校验</div>
-        <div class="d">类型注解 + 边界检查 + 格式容错，拦截模型生成的畸形参数。</div>
-      </div>
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">03</div>
-        <div class="t" style="font-size:1.9vw">异常捕获</div>
-        <div class="d">try/except 兜底，返回可读错误描述——永远给模型留"重试"的余地。</div>
-      </div>
-    </div>
-    <div class="callout" style="margin-top:4vh" data-anim>
-      <span class="hi">把工具当成给模型写的"API 文档"</span>——文档质量决定调用质量。
-    </div>
-  </div>
-  <div class="foot">
-    <div>Lesson 03 · Tool Design</div>
-    <div>描述 × 校验 × 兜底</div>
-  </div>
-</section>
-
-<!-- ========== S6 幕封 RAG ========== -->
-<section class="slide hero light">
-  <div class="chrome">
-    <div>第二幕 · 检索增强</div>
-    <div>Act II · 06 / 14</div>
-  </div>
-  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>ACT II · Retrieval-Augmented Generation</div>
-    <h1 class="h-hero" style="font-size:8.5vw" data-anim>开卷考试</h1>
-    <p class="lead" style="max-width:58vw" data-anim>RAG——企业落地 Agent 的必备能力：私有文档解析、切片、向量化、检索、增强问答，全流程封装。</p>
-  </div>
-  <div class="foot">
-    <div>第二幕引子 · RAG</div>
-    <div>— · —</div>
-  </div>
-</section>
-
-<!-- ========== S7 RAG 解决什么 ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>RAG · Why</div>
-    <div>L03 · 07 / 14</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>三个顽疾 · Why RAG</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>RAG 解决什么</h2>
-    <p class="lead" style="margin-bottom:3vh" data-anim>没有 RAG 的模型，是"闭卷考试"的考生——凭记忆答题，答错也理直气壮。</p>
-    <div class="grid-3">
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">01</div>
-        <div class="t" style="font-size:1.9vw">幻觉</div>
-        <div class="d">模型一本正经地编造答案。RAG 用真实资料约束生成，答案"有据可查"。</div>
-      </div>
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">02</div>
-        <div class="t" style="font-size:1.9vw">知识滞后</div>
-        <div class="d">训练截止日之后的新知识一无所知。RAG 随时挂载最新资料。</div>
-      </div>
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">03</div>
-        <div class="t" style="font-size:1.9vw">私有数据</div>
-        <div class="d">企业产品文档、内部规范在模型世界里不存在。RAG 让私域知识可问答。</div>
-      </div>
-    </div>
-    <div class="callout" style="margin-top:3.5vh" data-anim>
-      核心流程：<span class="hi">检索在前，生成在后</span>——先找到资料，再让模型照着答。
-    </div>
-  </div>
-  <div class="foot">
-    <div>Lesson 03 · Why RAG</div>
-    <div>幻觉 × 滞后 × 私有</div>
-  </div>
-</section>
-
-<!-- ========== S8 RAG 核心流程 ========== -->
-<section class="slide dark" data-animate="pipeline">
-  <div class="chrome">
-    <div>RAG · Pipeline</div>
-    <div>L03 · 08 / 14</div>
-  </div>
-  <div class="frame">
-    <div class="kicker" data-anim>核心流程 · Eight Steps</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>RAG 全流程八步</h2>
-    <p class="lead" style="margin-bottom:2vh" data-anim>离线建库四步 + 在线问答四步——按空格逐步点亮。</p>
-    <div class="pipeline-section">
-      <div class="pipeline-label">离线 · 知识库构建</div>
-      <div class="pipeline" data-cols="4">
-        <div class="step" data-anim="step">
-          <div class="step-nb">01</div>
-          <div class="step-title">文档解析</div>
-          <div class="step-desc">加载 txt / pdf / docx 私有文档</div>
-        </div>
-        <div class="step" data-anim="step">
-          <div class="step-nb">02</div>
-          <div class="step-title">文本分块</div>
-          <div class="step-desc">RecursiveSplitter 切成语义块</div>
-        </div>
-        <div class="step" data-anim="step">
-          <div class="step-nb">03</div>
-          <div class="step-title">生成向量</div>
-          <div class="step-desc">Embeddings 模型转向量表示</div>
-        </div>
-        <div class="step" data-anim="step">
-          <div class="step-nb">04</div>
-          <div class="step-title">向量库存储</div>
-          <div class="step-desc">Chroma 持久化，建立索引</div>
-        </div>
-      </div>
-    </div>
-    <div class="pipeline-section">
-      <div class="pipeline-label">在线 · 增强问答</div>
-      <div class="pipeline" data-cols="4">
-        <div class="step" data-anim="step">
-          <div class="step-nb">05</div>
-          <div class="step-title">提问向量化</div>
-          <div class="step-desc">用户问题转成同空间向量</div>
-        </div>
-        <div class="step" data-anim="step">
-          <div class="step-nb">06</div>
-          <div class="step-title">相似度检索</div>
-          <div class="step-desc">召回 Top-K 最相关文档块</div>
-        </div>
-        <div class="step" data-anim="step">
-          <div class="step-nb">07</div>
-          <div class="step-title">拼接上下文</div>
-          <div class="step-desc">资料 + 问题组装成提示词</div>
-        </div>
-        <div class="step" data-anim="step">
-          <div class="step-nb">08</div>
-          <div class="step-title">生成答案</div>
-          <div class="step-desc">模型基于资料作答，杜绝编造</div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="foot">
-    <div>Lesson 03 · RAG Pipeline</div>
     <div>Pipeline · 按空格推进</div>
   </div>
 </section>
 
-<!-- ========== S9 RAG 代码实战 ========== -->
+<!-- ========== S4 Step1 @tool ========== -->
 <section class="slide light">
   <div class="chrome">
-    <div>RAG · 代码实战</div>
-    <div>L03 · 09 / 14</div>
+    <div>How It Works · Step 1</div>
+    <div>L03 · 04 / 11</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>知识库构建 · 四行核心</div>
-      <h2 class="h-md" data-anim>从文档到检索器</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">from</span> langchain_community.document_loaders \
-    <span class="kw">import</span> TextLoader
-<span class="kw">from</span> langchain.text_splitter <span class="kw">import</span> \
-    RecursiveCharacterTextSplitter
+      <div class="kicker" data-anim>HOW IT WORKS · 定义工具</div>
+      <h2 class="h-md" data-anim>docstring 是给模型看的说明书</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">from</span> langchain.tools <span class="kw">import</span> tool
+
+<span class="kw">@tool</span>
+<span class="kw">def</span> calculator_tool(expr: str) -> str:
+    <span class="str">"""精确计算数学表达式。</span>
+<span class="str">    需要算数时必须使用本工具，禁止心算。</span>
+<span class="str">    Args:</span>
+<span class="str">        expr: 数学表达式，如 118*0.07</span>
+<span class="str">    """</span>
+    <span class="kw">try</span>:
+        <span class="kw">return</span> str(eval(expr))
+    <span class="kw">except</span> Exception as e:
+        <span class="kw">return</span> f<span class="str">"计算错误：{e}"</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">三引号内每一行都进模型上下文</div>
+        <div class="d">模型"读说明书"决定是否调用——<span class="hi">"禁止心算"这半句，直接决定翻车一会不会复发</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">类型注解 = 参数契约</div>
+        <div class="d">expr: str 同时是给模型的参数格式说明与运行时依据</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">异常返回字符串</div>
+        <div class="d">不抛出，把错误描述交回模型——它可以选择修正表达式重试</div>
+      </div>
+      <div class="callout" data-anim>
+        <span class="hi">验收标准：</span>问"118 开 7% 税额"，verbose 里出现 Action: calculator_tool，答案 8.26。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 03 · @tool</div>
+    <div>说明书即路由策略</div>
+  </div>
+</section>
+
+<!-- ========== S5 Step2 kb.py ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>How It Works · Step 2</div>
+    <div>L03 · 05 / 11</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>HOW IT WORKS · 知识库构建（离线跑一次）</div>
+    <h2 class="h-md" data-anim>保存为 kb.py</h2>
+    <div class="codeblk" style="margin-top:2vh" data-anim><span class="str">"""support-agent · v2 · 知识库构建"""</span>
+<span class="kw">from</span> dotenv <span class="kw">import</span> load_dotenv; load_dotenv()
+<span class="kw">from</span> langchain_community.document_loaders <span class="kw">import</span> TextLoader
+<span class="kw">from</span> langchain.text_splitter <span class="kw">import</span> RecursiveCharacterTextSplitter
 <span class="kw">from</span> langchain_openai <span class="kw">import</span> OpenAIEmbeddings
 <span class="kw">from</span> langchain_community.vectorstores <span class="kw">import</span> Chroma
 
-<span class="cmt"># 1. 加载企业文档</span>
-docs = TextLoader(<span class="str">"product_doc.txt"</span>).load()
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    docs = TextLoader(<span class="str">"enterprise_doc.txt"</span>).load()
+    <span class="kw">print</span>(f<span class="str">"加载 {len(docs)} 个文档"</span>)
 
-<span class="cmt"># 2. 文本切片</span>
-splitter = RecursiveCharacterTextSplitter(
-    chunk_size=<span class="str">500</span>, chunk_overlap=<span class="str">50</span>)
-split_docs = splitter.split_documents(docs)
+    splitter = RecursiveCharacterTextSplitter(
+        chunk_size=<span class="str">500</span>, chunk_overlap=<span class="str">50</span>)
+    split_docs = splitter.split_documents(docs)
+    <span class="kw">print</span>(f<span class="str">"切片完成：{len(split_docs)} 块"</span>)
 
-<span class="cmt"># 3. 向量化入库 + 4. 构建检索器</span>
-db = Chroma.from_documents(split_docs,
-    OpenAIEmbeddings(),
-    persist_directory=<span class="str">"./chroma_db"</span>)
-retriever = db.as_retriever(search_k=<span class="str">3</span>)</div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">chunk_size 500</div>
-        <div class="d">每块约 500 字符——通用文档的稳妥起点，需按文档类型微调</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">chunk_overlap 50</div>
-        <div class="d">相邻块重叠 10%，防止关键句恰好被切断</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">persist_directory</div>
-        <div class="d">向量库落盘持久化，二次启动免重建</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">search_k=3</div>
-        <div class="d">每次检索召回 Top3 相似块——精度与 token 成本的平衡点</div>
-      </div>
+    db = Chroma.from_documents(
+        split_docs, OpenAIEmbeddings(),
+        persist_directory=<span class="str">"./chroma_db"</span>)
+    <span class="kw">print</span>(<span class="str">"入库完成 → ./chroma_db"</span>)</div>
+    <div class="callout" style="margin-top:2vh; max-width:74vw" data-anim>
+      离线建库是<span class="hi">一次性任务</span>：persist_directory 落盘后，服务启动时直接加载，不必重建。
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 03 · Build the KB</div>
-    <div>Load → Split → Embed → Retrieve</div>
+    <div>Lesson 03 · kb.py</div>
+    <div>Load → Split → Chroma</div>
   </div>
 </section>
 
-<!-- ========== S10 切片调优 ========== -->
-<section class="slide dark">
-  <div class="chrome">
-    <div>RAG · 精度调优</div>
-    <div>L03 · 10 / 14</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>精度的第一道闸门 · Chunking</div>
-    <h2 class="h-xl" data-anim>切片策略决定检索上限</h2>
-    <div style="margin-top:4.5vh">
-      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 9rem">
-        <div class="k" style="font-size:1.3vw">chunk 过大</div>
-        <div class="v">单块混入多个主题，向量语义被稀释，检索噪音多、精度下降</div>
-        <div class="m">建议 300-800</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 9rem">
-        <div class="k" style="font-size:1.3vw">overlap 不足</div>
-        <div class="v">关键句恰好落在切片边界被切断，检索召回但不完整</div>
-        <div class="m">chunk 的 10%-20%</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 9rem">
-        <div class="k" style="font-size:1.3vw">盲目等长切</div>
-        <div class="v">对有标题层级的结构化文档粗糙——应按标题/段落语义切分优先</div>
-        <div class="m">Recursive 递归切</div>
-      </div>
-    </div>
-    <div class="callout" style="margin-top:4vh; max-width:72vw" data-anim>
-      调参顺序：先看<span class="hi">切出来的块"读起来"是否完整</span>，再谈向量模型与检索参数。
-    </div>
-  </div>
-  <div class="foot">
-    <div>Lesson 03 · Chunk Tuning</div>
-    <div>size × overlap × 结构</div>
-  </div>
-</section>
-
-<!-- ========== S11 检索增强问答 ========== -->
+<!-- ========== S6 Step3 chunk_size 实验 ========== -->
 <section class="slide light">
   <div class="chrome">
-    <div>RAG · 增强问答</div>
-    <div>L03 · 11 / 14</div>
+    <div>How It Works · Step 3</div>
+    <div>L03 · 06 / 11</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>HOW IT WORKS · 切片实验：同一问题"整机保修多久"，三种切法</div>
+    <h2 class="h-xl" data-anim>chunk_size 不是拍脑袋</h2>
+    <div style="margin-top:4vh">
+      <div class="rowline" data-anim style="grid-template-columns:9rem 1fr 14rem">
+        <div class="k" style="font-size:1.4vw">200</div>
+        <div class="v">保修条款被切成 3 块：质保期、凭证要求、例外条款分家——Top3 拼齐才含完整答案，块间衔接的上下文丢了</div>
+        <div class="m">召回 3 块 · 不完整</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:9rem 1fr 14rem">
+        <div class="k" style="font-size:1.4vw">500</div>
+        <div class="v">一条完整保修条款恰好落在一块内——Top1 命中即含答案，重叠 50 字符保住边界句</div>
+        <div class="m">召回 1 块 · 命中</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:9rem 1fr 14rem">
+        <div class="k" style="font-size:1.4vw">1000</div>
+        <div class="v">一块混入营销文案与联系方式：向量语义被稀释，检索分数下降，还把噪音喂给了模型</div>
+        <div class="m">含噪音 · 相关性降</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:4vh; max-width:76vw" data-anim>
+      实验方法：同一问题分别对三个库检索，人工对比 Top3。<span class="hi">条款类文档 500/50 是甜点区；换了文档类型就重跑这个实验。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 03 · Chunk Experiment</div>
+    <div>200 碎 × 500 甜点 × 1000 噪</div>
+  </div>
+</section>
+
+<!-- ========== S7 Step4 检索器→工具 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>How It Works · Step 4</div>
+    <div>L03 · 07 / 11</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>HOW IT WORKS · 保存为 tools.py</div>
+    <h2 class="h-md" data-anim>把知识库包装成第二只手</h2>
+    <div class="codeblk" style="margin-top:2vh" data-anim>retriever = Chroma(
+    persist_directory=<span class="str">"./chroma_db"</span>,
+    embedding_function=OpenAIEmbeddings(),
+).as_retriever(search_k=<span class="str">3</span>)
+
+<span class="kw">@tool</span>
+<span class="kw">def</span> product_query_tool(query: str) -> str:
+    <span class="str">"""查询企业产品知识库（保修/退换货/价格）。</span>
+<span class="str">    涉及公司产品的事实问题，必须先调用本工具，</span>
+<span class="str">    禁止凭记忆回答。</span>
+<span class="str">    Args:</span>
+<span class="str">        query: 用户问题或其关键词</span>
+<span class="str">    """</span>
+    docs = retriever.invoke(query)
+    <span class="kw">if not</span> docs:
+        <span class="kw">return</span> <span class="str">"知识库中没有相关内容"</span>
+    <span class="kw">return</span> <span class="str">"\n---\n"</span>.join(
+        d.page_content <span class="kw">for</span> d <span class="kw">in</span> docs)
+
+tools = [calculator_tool, product_query_tool]</div>
+    <div class="callout" style="margin-top:2vh; max-width:74vw" data-anim>
+      注意空结果分支：<span class="hi">查不到就明说"没有"——"如实告知"要靠工具先如实。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 03 · tools.py</div>
+    <div>检索器 → @tool</div>
+  </div>
+</section>
+
+<!-- ========== S8 Try It ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Try It · 交付 v2</div>
+    <div>L03 · 08 / 11</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>在线问答 · 拼接上下文</div>
-      <h2 class="h-md" data-anim>检索 + 提示词 = 增强生成</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim>query = <span class="str">"产品的售后政策是什么？"</span>
+      <div class="kicker" data-anim>TRY IT · 两条命令</div>
+      <h2 class="h-md" data-anim>先建库，再验证检索</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="out">$ python kb.py</span>
+加载 1 个文档
+切片完成：23 块
+入库完成 → ./chroma_db
 
-<span class="cmt"># 相似度检索 Top3</span>
-docs = retriever.invoke(query)
-
-<span class="cmt"># 拼接上下文</span>
-context = <span class="str">"\n"</span>.join(
-    [d.page_content <span class="kw">for</span> d <span class="kw">in</span> docs])
-
-prompt = f<span class="str">"""基于以下参考资料回答问题。
-资料中没有的信息，不要编造。
-参考资料：{context}
-用户问题：{query}"""</span>
-
-answer = llm.invoke(prompt)</div>
+<span class="out">$ python tools.py</span>
+&gt; 输入问题：整机保修多久？
+[检索 ] Top1 命中（score 0.83）
+整机质保 12 个月；核心部件
+（主板/电机/压缩机）24 个月；
+需提供购买凭证。
+&gt; 输入问题：118*0.07
+[计算 ] 8.26</div>
     </div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">同一向量空间</div>
-        <div class="d">问题与文档用同一个 Embeddings 模型向量化，相似度才有意义</div>
+        <div class="t" style="font-size:1.45vw">验收点一：检索命中</div>
+        <div class="d">保修问题的 Top1 就是答案块本身——对照第 6 页的 chunk 实验，500/50 生效</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">约束写进提示词</div>
-        <div class="d">"没有的信息不要编造"——把反幻觉规则显式交给模型</div>
+        <div class="t" style="font-size:1.45vw">验收点二：库外问题</div>
+        <div class="d">问"你们 CEO 是谁"→ 返回"知识库中没有相关内容"——不编造，先做到</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">这一页就是 RAG 全部</div>
-        <div class="d">检索 → 拼接 → 生成：接下来把它封装成工具，交给 Agent 调度</div>
+        <div class="t" style="font-size:1.45vw">v2 还缺什么</div>
+        <div class="d">现在是"我们决定用哪个工具"——下一课把决定权交给模型</div>
       </div>
       <div class="callout" data-anim>
-        第 6 课实战里，它将变成 <span style="font-family:var(--mono)">product_query_tool</span>。
+        LangSmith 里查看这次检索的 input/output——<span class="hi">资料原文全程可回放。</span>
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 03 · Retrieval + Prompt</div>
-    <div>Retrieve → Augment → Generate</div>
+    <div>Lesson 03 · v2 Delivered</div>
+    <div>python kb.py &amp;&amp; python tools.py</div>
   </div>
 </section>
 
-<!-- ========== S12 金句 ========== -->
-<section class="slide hero dark" data-animate="quote">
+<!-- ========== S9 Deep Dive ========== -->
+<section class="slide dark">
   <div class="chrome">
-    <div>本课小结 · Takeaway</div>
-    <div>L03 · 12 / 14</div>
+    <div>Deep Dive · 生产前的两颗雷</div>
+    <div>L03 · 09 / 11</div>
   </div>
-  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>Quote · 本课金句</div>
-    <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:5.2vw; line-height:1.25; letter-spacing:-.01em; max-width:76vw">
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>DEEP DIVE · 教学代码 vs 生产代码</div>
+    <h2 class="h-xl" style="margin-bottom:2vh" data-anim>eval 能用，但别带上生产</h2>
+    <div style="margin-top:1vh">
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr 14rem">
+        <div class="k" style="font-size:1.25vw">eval 的风险</div>
+        <div class="v">expr 来自模型、模型受用户影响——恶意输入可构造 eval("os.system(...)") 类注入</div>
+        <div class="m">教学演示可用</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr 14rem">
+        <div class="k" style="font-size:1.25vw">生产替代</div>
+        <div class="v">先正则白名单 ^[\d\s+\-*/().]+$ 校验，再用 ast.literal_eval 或 numexpr 求值</div>
+        <div class="m">上线必改</div>
+      </div>
+    </div>
+    <div class="pipeline-section">
+      <div class="pipeline-label">向量库选型 · 三档位</div>
+      <div class="pipeline" data-cols="3">
+        <div class="step" data-anim="step">
+          <div class="step-nb">原型</div>
+          <div class="step-title">Chroma</div>
+          <div class="step-desc">pip 即用、落盘持久化——本课程选它</div>
+        </div>
+        <div class="step" data-anim="step">
+          <div class="step-nb">单机</div>
+          <div class="step-title">FAISS</div>
+          <div class="step-desc">百万级向量检索快，持久化要自己包</div>
+        </div>
+        <div class="step" data-anim="step">
+          <div class="step-nb">生产</div>
+          <div class="step-title">Milvus</div>
+          <div class="step-desc">分布式、可运维，成本最高</div>
+        </div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3vh" data-anim>
+      选型口诀：<span class="hi">原型 Chroma，量大 FAISS，上生产再谈 Milvus</span>——别在 demo 阶段背上生产架构。
+    </div>
+  </div>
+  <div class="foot">
+    <div>Lesson 03 · Deep Dive</div>
+    <div>eval 白名单 × 库选型</div>
+  </div>
+</section>
+
+<!-- ========== S10 What's Next ========== -->
+<section class="slide hero light" data-animate="quote">
+  <div class="chrome">
+    <div>What's Next · 小结</div>
+    <div>L03 · 10 / 11</div>
+  </div>
+  <div class="frame" style="display:grid; gap:4vh; align-content:center; min-height:78vh">
+    <div class="kicker" data-anim>QUOTE · 本课金句</div>
+    <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:4.6vw; line-height:1.25; letter-spacing:-.01em; max-width:80vw">
       <span data-anim="line" style="display:block">RAG 不是让模型更聪明，</span>
       <span data-anim="line" style="display:block">而是让它开卷考试。</span>
     </blockquote>
-    <p class="lead" style="max-width:58vw; opacity:.65" data-anim>
-      RAG doesn't make the model smarter —<br>it lets the model take an open-book exam.
-    </p>
-    <div class="meta-row" data-anim>
-      <span>第 3 课</span><span>·</span><span>Tools × RAG</span>
+    <div class="meta-row" data-anim style="max-width:78vw">
+      <span class="badge">v2 工具 + 知识库 ✓</span><span>→</span><span class="badge">v3 自主决策 · 第 4 课</span>
     </div>
+    <p class="lead" style="max-width:60vw; opacity:.65" data-anim>
+      现在"何时查库、何时计算"仍由我们写死。下一课撕掉 if-else，把路由权还给模型——ReAct 循环。
+    </p>
   </div>
   <div class="foot">
-    <div>Lesson 03 · Takeaway</div>
-    <div>— · —</div>
+    <div>Lesson 03 · Changelog</div>
+    <div>v0 ✓ → v1 ✓ → v2 ✓</div>
   </div>
 </section>
 
-<!-- ========== S13 习题 ========== -->
+<!-- ========== S11 习题 ========== -->
 <section class="slide light">
   <div class="chrome">
-    <div>课后习题 · Homework</div>
-    <div>L03 · 13 / 14</div>
+    <div>Homework · 习题</div>
+    <div>L03 · 11 / 11</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>HOMEWORK · 学完就练</div>
+    <div class="kicker" data-anim>HOMEWORK · 每题带验收标准</div>
     <h2 class="h-xl" data-anim>第 3 课习题</h2>
     <div style="margin-top:3.5vh; display:flex; flex-direction:column">
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q1</div>
-        <div class="v">【选择】RAG 流程中"用户提问向量化"的直接作用是？&nbsp;&nbsp;A. 压缩问题长度&nbsp;&nbsp;B. 翻译用户问题&nbsp;&nbsp;C. 与知识库向量做相似度匹配&nbsp;&nbsp;D. 提高生成速度</div>
+        <div class="v">【选择】RAG 流程中"提问向量化"必须与建库用同一个 Embeddings 模型，原因是？&nbsp;A. 省钱&nbsp;B. 向量必须在同一语义空间才能算相似度&nbsp;C. 速度&nbsp;D. 官方规定</div>
         <div class="qtag">选择</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q2</div>
-        <div class="v">【简答】@tool 工具的 docstring 为什么极其重要？模型是靠什么信息决定"是否调用、如何调用"一个工具的？</div>
+        <div class="v">【简答】"禁止心算"写进 docstring 前后，算数问题的模型行为有何差异？这说明 docstring 在 Agent 架构里实际承担了什么角色？</div>
         <div class="qtag">简答</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q3</div>
-        <div class="v">【简答】chunk_size 设置过大和过小分别会导致什么问题？500/50 的组合适合哪类文档？</div>
+        <div class="v">【简答】你的文档换成了 API 接口手册（大量短段落 + 参数表），chunk_size 500 还合适吗？实验该怎么重做？</div>
         <div class="qtag">简答</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q4</div>
-        <div class="v">【实操】任选一份 txt 文档：TextLoader 加载 → RecursiveCharacterTextSplitter 切片 → Chroma 入库落盘 → 检索 Top3 → 拼接上下文生成一次"有据可查"的回答，并在 LangSmith 中查看检索到的资料。</div>
+        <div class="v">【实操】用自己的文档跑通 kb.py + tools.py。<b>验收：</b>① 库内问题 Top1 命中答案块；② 库外问题返回"没有相关内容"；③ LangSmith 截图展示检索的 input/output。</div>
         <div class="qtag">实操</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.7vh 0">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q5</div>
-        <div class="v">【思考】自定义工具里 try/except 捕获异常后，返回错误描述字符串而不是抛出异常——这样设计的目的是什么？如果直接抛出会发生什么？</div>
+        <div class="v">【思考】product_query_tool 查不到时返回"知识库中没有相关内容"——如果改成返回空字符串，下游会发生什么？为什么"工具先如实"是"模型如实"的前提？</div>
         <div class="qtag">思考</div>
       </div>
     </div>
   </div>
   <div class="foot">
     <div>第 3 课 · 5 题</div>
-    <div>选择 × 1 · 简答 × 2 · 实操 × 1 · 思考 × 1</div>
-  </div>
-</section>
-
-<!-- ========== S14 结尾预告 ========== -->
-<section class="slide hero light">
-  <div class="chrome">
-    <div>下一课 · Next</div>
-    <div>Lesson 04 / 06</div>
-  </div>
-  <div class="frame" style="display:grid; gap:4.5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>NEXT · 第 4 课预告</div>
-    <h1 class="h-hero" style="font-size:8vw" data-anim>原生 Agent</h1>
-    <p class="lead" style="max-width:58vw" data-anim>
-      把模型、提示词、工具、记忆组装起来——LangChain ReAct 模式实战，让 Agent 学会自主决策。
-    </p>
-    <div class="meta-row" data-anim>
-      <span>ReAct</span><span>·</span><span>AgentExecutor</span><span>·</span><span>Thought × Action × Observation</span>
-    </div>
-  </div>
-  <div class="foot">
-    <div>下课前 · 完成第 3 课习题</div>
-    <div>— 第 3 课 完 —</div>
+    <div>Q4 双验收：命中 × 拒答</div>
   </div>
 </section>
 
@@ -918,7 +798,6 @@ const t0=Date.now();
   requestAnimationFrame(loop);
 })();
 
-// =============== 导航 ===============
 const deck=document.getElementById('deck');
 const slides=deck.querySelectorAll('.slide');
 const nav=document.getElementById('nav');
@@ -945,7 +824,6 @@ function go(n){
   lock=true;setTimeout(()=>lock=false,700);
 }
 
-/* =============== ESC 索引视图 =============== */
 let overviewOn=false;
 const ov=document.createElement('div');
 ov.id='overview';
@@ -1098,7 +976,6 @@ if(motion){
       return;
     }
 
-    // default: cascade
     animate(all, {opacity:[0,1], y:[16,0]}, {duration:.75, delay:stagger(.1, {start:.15}), easing:EASE});
   }
 
