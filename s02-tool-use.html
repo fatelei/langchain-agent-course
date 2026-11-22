@@ -332,8 +332,8 @@ sed -i <span class="str">'s/old/new/'</span> test.py</div>
         <div class="d">读文件、改代码、找文件，本来是三个完全不同的动作，现在全要绕道 shell。</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">模型心里想的是"读文件"</div>
-        <div class="d">但它的工具清单里只有 bash，<span class="hi">只能把意图翻译成命令行</span>——翻译就要费脑子。</div>
+        <div class="t" style="font-size:1.5vw">这个任务本质上是"读文件"</div>
+        <div class="d">但工具清单里只有 bash——于是模型生成的，只能是一条 cat 命令。要办的事很直白，走的路很绕。</div>
       </div>
       <div class="callout" data-anim>
         如果你的 Agent 只会一样东西，那它做什么都得先"翻译"一遍。
@@ -354,12 +354,12 @@ sed -i <span class="str">'s/old/new/'</span> test.py</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>这层翻译的真实成本</div>
-      <h2 class="h-md" data-anim>看一次真实的对话</h2>
+      <div class="kicker" data-anim>顺便修正一个说法</div>
+      <h2 class="h-md" data-anim>模型并不是"心里想读文件"</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="out">你：</span>帮我看下 config.py 里写了什么
 
-<span class="cmt"># 模型心想：我要读文件……但我只有 bash</span>
-<span class="cmt"># 于是开始编命令：</span>
+<span class="cmt"># 工具清单里只有 bash——对"读文件"这个请求，</span>
+<span class="cmt"># 生成一条 cat 命令就是它最可能的输出：</span>
 <span class="out">模型：</span>tool_use — bash
        command: <span class="str">"cat config.py"</span>
 
@@ -369,19 +369,19 @@ sed -i <span class="str">'s/old/new/'</span> test.py</div>
     </div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">翻译费 token</div>
-        <div class="d">每次都要"意图 → 命令"现编一遍；命令语法、引号转义都是出错点。</div>
+        <div class="t" style="font-size:1.5vw">严格说，模型没有"心里想"</div>
+        <div class="d">它没有"先形成意图、再翻译输出"的两层结构。工具清单是上下文的一部分：清单里只有 bash，生成一条 cat 命令就是最可能的输出——仅此而已。</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">翻译费脑子</div>
-        <div class="d">模型本可以直接说"我要读文件"，<span class="hi">却被迫思考 shell 语法</span>——注意力花在了不该花的地方。</div>
+        <div class="t" style="font-size:1.5vw">但代价是真的</div>
+        <div class="d">用 read_file(path="config.py") 一步就说清了；走 bash 要现编命令——引号转义、cat 还是 head，处处是出错点，token 也花得更多。</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">解法 Direction</div>
-        <div class="d">给它一本"工具菜单"：想读就说 read_file，想写就说 write_file。<span class="hi">翻译这一层，直接砍掉。</span></div>
+        <div class="t" style="font-size:1.5vw">菜单决定生成</div>
+        <div class="d">菜单里加了 read_file 之后，"读文件"才成为模型能直接输出的动作——<span class="hi">工具定义真正起作用的位置就在这里</span>。</div>
       </div>
       <div class="callout" data-anim>
-        今天做的事一句话：把 bash 独大的世界，改成五个各司其职的工具。
+        我们平时说"模型想读文件"，是省事的比喻——<span class="hi">它只是在约束下生成最可能的输出，约束就是那份菜单。</span>
       </div>
     </div>
   </div>
@@ -512,7 +512,7 @@ block = {
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.5vw">input 是模型自己填的</div>
-        <div class="d">它读完菜单里 read_file 的说明，自己决定传 path=config.py、limit=50。<span class="hi">菜单写得越清楚，它填得越准</span>。</div>
+        <div class="d">菜单里 read_file 的说明进了上下文，生成的 input 就是 path=config.py、limit=50——<span class="hi">菜单写得越清楚，生成得越准</span>。</div>
       </div>
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.5vw">** 拆包就是对号入座</div>
@@ -785,7 +785,7 @@ output = handler(**block.input)</div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.5vw">为什么要一次点三个</div>
-        <div class="d">省回合。三个请求挤一轮回合，比"读一个→等→再读一个"快三倍——<span class="hi">模型自己也知道要省车费</span>。</div>
+        <div class="d">省回合。三个请求挤一轮回合，比"读一个→等→再读一个"快三倍——<span class="hi">这是训练出来的习惯：独立的读取，一次说完</span>。</div>
       </div>
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.5vw">教学版的顺序执行</div>
