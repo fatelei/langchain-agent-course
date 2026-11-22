@@ -249,7 +249,7 @@
 <section class="slide hero dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 2 讲</div>
-    <div>02 / 24</div>
+    <div>01 / 25</div>
   </div>
   <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:80vh">
     <div class="kicker" data-anim>第 2 讲 · 50 分钟</div>
@@ -269,7 +269,7 @@
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 2 讲</div>
-    <div>02 / 24</div>
+    <div>02 / 25</div>
   </div>
   <div class="frame" style="padding-top:5vh">
     <div class="kicker" data-anim>先看看我们走到哪了</div>
@@ -311,7 +311,7 @@ s04 Hooks</div>
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 2 讲</div>
-    <div>02 / 24</div>
+    <div>03 / 25</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
@@ -350,7 +350,7 @@ sed -i <span class="str">'s/old/new/'</span> test.py</div>
 <section class="slide dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 2 讲</div>
-    <div>02 / 24</div>
+    <div>04 / 25</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
@@ -395,7 +395,7 @@ sed -i <span class="str">'s/old/new/'</span> test.py</div>
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 2 讲</div>
-    <div>02 / 24</div>
+    <div>05 / 25</div>
   </div>
   <div class="frame" style="padding-top:5vh">
     <div class="kicker" data-anim>解法朴素得让你想笑</div>
@@ -426,7 +426,7 @@ sed -i <span class="str">'s/old/new/'</span> test.py</div>
 <section class="slide hero dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 2 讲</div>
-    <div>06 / 24</div>
+    <div>06 / 25</div>
   </div>
   <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
     <div class="kicker" data-anim>思路讲完了</div>
@@ -443,7 +443,7 @@ sed -i <span class="str">'s/old/new/'</span> test.py</div>
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 2 讲</div>
-    <div>07 / 24</div>
+    <div>07 / 25</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
@@ -482,11 +482,62 @@ sed -i <span class="str">'s/old/new/'</span> test.py</div>
   </div>
 </section>
 
+
+<!-- ========== S8 block 解剖 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 2 讲</div>
+    <div>08 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>接上模型那一头</div>
+      <h2 class="h-md" data-anim>先认识一下 block</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 模型的回复 response.content 是个列表，</span>
+<span class="cmt"># 里面每一段叫一个 block，混着两种东西：</span>
+
+block = {
+    <span class="str">"type"</span>: <span class="str">"tool_use"</span>,   <span class="cmt"># 想调工具</span>
+    <span class="str">"name"</span>: <span class="str">"read_file"</span>,  <span class="cmt"># 点的哪道菜</span>
+    <span class="str">"id"</span>:   <span class="str">"toolu_9x2K"</span>, <span class="cmt"># 这次调用的编号</span>
+    <span class="str">"input"</span>: {              <span class="cmt"># ← 它带来的参数</span>
+        <span class="str">"path"</span>: <span class="str">"config.py"</span>,
+        <span class="str">"limit"</span>: <span class="str">50</span>
+    },
+}
+
+<span class="cmt"># 另一种 block 是 {"type": "text"}——</span>
+<span class="cmt"># 那是模型想说的话，不是想调的工具</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">input 是模型自己填的</div>
+        <div class="d">它读完菜单里 read_file 的说明，自己决定传 path=config.py、limit=50。<span class="hi">菜单写得越清楚，它填得越准</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">** 拆包就是对号入座</div>
+        <div class="d">handler(**block.input) 把字典拆成关键字参数：<span class="hi">键名正好是函数的形参名</span>——这就是"对接零成本"的全部秘密。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">id 是回执编号</div>
+        <div class="d">结果回填时要带 tool_use_id，模型才知道这个结果对应它哪次请求——<span class="hi">多工具调用时全靠它对号</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        回想第 1 讲循环里那句 if block.type != "tool_use": continue——<span class="hi">筛的就是这两种 block。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>type × name × id × input</div>
+    <div>第 2 讲</div>
+  </div>
+</section>
+
 <!-- ========== S8 后厨一 ========== -->
 <section class="slide dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 2 讲</div>
-    <div>08 / 24</div>
+    <div>09 / 25</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
@@ -505,8 +556,12 @@ sed -i <span class="str">'s/old/new/'</span> test.py</div>
     </div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">"Wrote 128 bytes" 的 128 哪来的</div>
+        <div class="d">不是写死的——len(content) 现场数出来的，<span class="hi">这次刚好写了 128 字节</span>。换个内容就是别的数。它是回执，模型靠它判断上一步成没成。</div>
+      </div>
+      <div class="pillar" data-anim>
         <div class="t" style="font-size:1.5vw">模型的参数直进函数</div>
-        <div class="d">block.input 里的 path、limit，正好就是函数的形参——<span class="hi">菜单写清楚了，对接就是零成本的</span>。</div>
+        <div class="d">block.input 的 path、limit 正好是函数形参——上一页刚看过，这里就发生了。</div>
       </div>
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.5vw">safe_path 是谁</div>
@@ -531,7 +586,7 @@ sed -i <span class="str">'s/old/new/'</span> test.py</div>
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 2 讲</div>
-    <div>09 / 24</div>
+    <div>10 / 25</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
@@ -575,7 +630,7 @@ sed -i <span class="str">'s/old/new/'</span> test.py</div>
 <section class="slide dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 2 讲</div>
-    <div>10 / 24</div>
+    <div>11 / 25</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
@@ -621,7 +676,7 @@ output = handler(**block.input)</div>
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 2 讲</div>
-    <div>11 / 24</div>
+    <div>12 / 25</div>
   </div>
   <div class="frame" style="padding-top:5vh">
     <div class="kicker" data-anim>贴着看</div>
@@ -652,7 +707,7 @@ output = handler(**block.input)</div>
 <section class="slide dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 2 讲</div>
-    <div>12 / 24</div>
+    <div>13 / 25</div>
   </div>
   <div class="frame" style="padding-top:5vh">
     <div class="kicker" data-anim>冷静下来盘一盘</div>
@@ -693,7 +748,7 @@ output = handler(**block.input)</div>
 <section class="slide hero light">
   <div class="chrome">
     <div>Agent 开发课 · 第 2 讲</div>
-    <div>13 / 24</div>
+    <div>14 / 25</div>
   </div>
   <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
     <div class="kicker" data-anim>还有一个新现象</div>
@@ -710,7 +765,7 @@ output = handler(**block.input)</div>
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 2 讲</div>
-    <div>14 / 24</div>
+    <div>15 / 25</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
@@ -751,7 +806,7 @@ output = handler(**block.input)</div>
 <section class="slide dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 2 讲</div>
-    <div>15 / 24</div>
+    <div>16 / 25</div>
   </div>
   <div class="frame" style="padding-top:5vh">
     <div class="kicker" data-anim>真实 Claude Code 的做法</div>
@@ -779,7 +834,7 @@ output = handler(**block.input)</div>
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 2 讲</div>
-    <div>16 / 24</div>
+    <div>17 / 25</div>
   </div>
   <div class="frame" style="padding-top:5vh">
     <div class="kicker" data-anim>怎么判断"安不安全"？</div>
@@ -831,7 +886,7 @@ output = handler(**block.input)</div>
 <section class="slide hero dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 2 讲</div>
-    <div>17 / 24</div>
+    <div>18 / 25</div>
   </div>
   <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
     <div class="kicker" data-anim>代码看完了</div>
@@ -848,7 +903,7 @@ output = handler(**block.input)</div>
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 2 讲</div>
-    <div>18 / 24</div>
+    <div>19 / 25</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
@@ -892,7 +947,7 @@ python s02_tool_use/code.py
 <section class="slide dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 2 讲</div>
-    <div>19 / 24</div>
+    <div>20 / 25</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
@@ -939,7 +994,7 @@ TOOL_HANDLERS[<span class="str">"list_dir"</span>] = run_list_dir
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 2 讲</div>
-    <div>20 / 24</div>
+    <div>21 / 25</div>
   </div>
   <div class="frame" style="padding-top:5vh">
     <div class="kicker" data-anim>Deep Dive · 一次工具调用要过几道关？</div>
@@ -986,7 +1041,7 @@ TOOL_HANDLERS[<span class="str">"list_dir"</span>] = run_list_dir
 <section class="slide dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 2 讲</div>
-    <div>21 / 24</div>
+    <div>22 / 25</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
@@ -1028,7 +1083,7 @@ TOOL_HANDLERS[<span class="str">"list_dir"</span>] = run_list_dir
 <section class="slide hero light" data-animate="quote">
   <div class="chrome">
     <div>Agent 开发课 · 第 2 讲</div>
-    <div>22 / 24</div>
+    <div>23 / 25</div>
   </div>
   <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:78vh">
     <div class="kicker" data-anim>今天的课，一句话带走</div>
@@ -1053,7 +1108,7 @@ TOOL_HANDLERS[<span class="str">"list_dir"</span>] = run_list_dir
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 2 讲</div>
-    <div>23 / 24</div>
+    <div>24 / 25</div>
   </div>
   <div class="frame" style="padding-top:5vh">
     <div class="kicker" data-anim>最后留五个作业，大约 40 分钟</div>
@@ -1099,7 +1154,7 @@ TOOL_HANDLERS[<span class="str">"list_dir"</span>] = run_list_dir
 <section class="slide hero dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 2 讲</div>
-    <div>24 / 24</div>
+    <div>25 / 25</div>
   </div>
   <div class="frame" style="display:grid; gap:4.5vh; align-content:center; min-height:80vh">
     <div class="kicker" data-anim>下一讲 · s03</div>
