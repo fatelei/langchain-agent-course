@@ -252,7 +252,7 @@
     <div>Lesson 02 / 06</div>
   </div>
   <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>第 2 课 · 模型 · 提示词 · 链 · 记忆</div>
+    <div class="kicker" data-anim>第 2 课 · 60 分钟 · 模型 · 提示词 · 链 · 记忆</div>
     <h1 class="h-hero" data-anim>30 行，一个记得住你的助手</h1>
     <h2 class="h-sub" data-anim>ChatOpenAI × PromptTemplate × LLMChain × Memory</h2>
     <div class="meta-row" data-anim>
@@ -263,62 +263,186 @@
     </p>
   </div>
   <div class="foot">
-    <div>v1 = v0 + 模板 + 记忆</div>
+    <div>时长 ≈1 min · v1 = v0 + 模板 + 记忆</div>
     <div>— 第 2 课 —</div>
   </div>
 </section>
 
-<!-- ========== S2 The Problem ========== -->
+<!-- ========== S2 上讲回顾 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Review · 上讲回顾</div>
+    <div>L02 · 02 / 24</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>REVIEW · 快问快答（≈4 min）</div>
+    <h2 class="h-xl" data-anim>先回收第 1 课的三道题</h2>
+    <div style="margin-top:3.5vh">
+      <div class="rowline" data-anim style="grid-template-columns:16rem 1fr">
+        <div class="k" style="font-size:1.25vw">问 · 信号表</div>
+        <div class="v">模型输出的两种信号是什么？各自触发什么循环动作？<span style="opacity:.55">—— text → 退出；tool_calls → 执行回填再问</span></div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:16rem 1fr">
+        <div class="k" style="font-size:1.25vw">问 · v0 验收</div>
+        <div class="v">hello_llm.py 的验收标准是几条、哪几条？<span style="opacity:.55">—— 两条：终端有输出 + LangSmith 有 trace</span></div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:16rem 1fr">
+        <div class="k" style="font-size:1.25vw">问 · 温度实验</div>
+        <div class="v">作业里 0.9 跑 3 次，你观察到什么？<span style="opacity:.55">—— 输出发散、措辞各异——这正是本课要正面处理的第一个参数</span></div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3.5vh" data-anim>
+      三个都答对了？那这 60 分钟你只需要关注<span class="hi">"怎么组装"</span>；有卡壳的，本课对应环节会重讲。
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈4 min · Review</div>
+    <div>承上启下</div>
+  </div>
+</section>
+
+<!-- ========== S3 本课地图 ========== -->
+<section class="slide dark" data-animate="pipeline">
+  <div class="chrome">
+    <div>Roadmap · 本课地图</div>
+    <div>L02 · 03 / 24</div>
+  </div>
+  <div class="frame">
+    <div class="kicker" data-anim>ROADMAP · 四个模块，一条对话循环（≈3 min）</div>
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>从模型到记忆</h2>
+    <p class="lead" style="margin-bottom:2vh" data-anim>四个模块不是孤立的 API，而是一条能力流水线（按空格点亮）。</p>
+    <div class="pipeline-section">
+      <div class="pipeline-label">v1 能力流水线 · Capability Pipeline</div>
+      <div class="pipeline" data-cols="4">
+        <div class="step" data-anim="step">
+          <div class="step-nb">M1</div>
+          <div class="step-title">模型 Models</div>
+          <div class="step-desc">统一调用 + 参数工程</div>
+        </div>
+        <div class="step" data-anim="step">
+          <div class="step-nb">M2</div>
+          <div class="step-title">提示词 Prompts</div>
+          <div class="step-desc">模板复用 · 动态渲染</div>
+        </div>
+        <div class="step" data-anim="step">
+          <div class="step-nb">M3</div>
+          <div class="step-title">链 Chains</div>
+          <div class="step-desc">组装为可复用单元</div>
+        </div>
+        <div class="step" data-anim="step">
+          <div class="step-nb">M4</div>
+          <div class="step-title">记忆 Memory</div>
+          <div class="step-desc">历史自动注入</div>
+        </div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3.5vh; max-width:66vw" data-anim>
+      最终产物：<span class="hi">chat.py · 26 行 · 两轮对话实验</span>——中途有两个课堂随练。
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈3 min · Roadmap</div>
+    <div>Pipeline · 按空格推进</div>
+  </div>
+</section>
+
+<!-- ========== S4 The Problem 失忆 ========== -->
 <section class="slide light">
   <div class="chrome">
     <div>The Problem · 痛点</div>
-    <div>L02 · 02 / 12</div>
+    <div>L02 · 04 / 24</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>THE PROBLEM · v0 的三个失忆瞬间</div>
+    <div class="kicker" data-anim>THE PROBLEM · v0 的三个失忆瞬间（≈4 min）</div>
     <h2 class="h-xl" style="margin-bottom:1.5vh" data-anim>hello_llm.py 每次运行都是陌生人</h2>
     <div style="margin-top:2.5vh">
       <div class="rowline" data-anim style="grid-template-columns:12rem 1fr">
         <div class="k" style="font-size:1.3vw">重启即忘</div>
-        <div class="v">上一轮说过"我们聊保修"，这一轮问"刚才那个怎么申请"——模型一脸茫然：进程里根本没有历史</div>
+        <div class="v">上一轮聊"保修"，这一轮问"刚才那个怎么申请"——模型茫然：进程里根本没有历史</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:12rem 1fr">
-        <div class="k" style="font-size:1.3vw">贴上下文贴到手软</div>
-        <div class="v">想延续话题，只能手动把前文复制进 prompt——贴 3 轮尚可，贴 20 轮就是灾难</div>
+        <div class="k" style="font-size:1.3vw">贴上下文到手软</div>
+        <div class="v">想延续话题只能手动把前文复制进 prompt——贴 3 轮尚可，贴 20 轮就是灾难</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:12rem 1fr">
-        <div class="k" style="font-size:1.3vw">提示词散落各处</div>
-        <div class="v">人设写在字符串里、规则写在注释里、变量拼接在业务代码里——改一处文案要动三个文件</div>
+        <div class="k" style="font-size:1.3vw">提示词散落</div>
+        <div class="v">人设在字符串里、规则在注释里、变量拼接在业务代码里——改一处文案动三个文件</div>
       </div>
     </div>
-    <div class="callout" style="margin-top:4vh; max-width:74vw" data-anim>
-      v0 的 <span style="font-family:var(--mono)">llm.invoke("...")</span> 是"一次性调用"——没有状态、没有模板、没有组装。<span class="hi">本课用四个模块补齐这三块短板。</span>
+    <div class="callout" style="margin-top:3.5vh; max-width:74vw" data-anim>
+      v0 的 <span style="font-family:var(--mono)">llm.invoke("...")</span> 是一次性调用——没状态、没模板、没组装。<span class="hi">下一页先让失忆"看得见"。</span>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 02 · The Problem</div>
-    <div>一次性调用 → 可组装的循环</div>
+    <div>时长 ≈4 min · The Problem</div>
+    <div>一次性调用 → 可组装循环</div>
   </div>
 </section>
 
-<!-- ========== S3 The Solution：四模块机制表 ========== -->
+<!-- ========== S5 失忆复现 ========== -->
 <section class="slide dark">
   <div class="chrome">
+    <div>The Problem · 现场</div>
+    <div>L02 · 05 / 24</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>THE PROBLEM · 失忆复现实录（≈3 min）</div>
+      <h2 class="h-md" data-anim>v0 连跑两次的对话</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="out">$ python -c "
+from hello_llm import llm
+print(llm.invoke('咱们售后政策有哪些？').content)"</span>
+共三项：1) 7 天无理由退货；2) 整机
+质保 12 个月、核心部件 24 个月……
+
+<span class="out">$ python -c "
+from hello_llm import llm
+print(llm.invoke('把刚才提到的第二点展开').content)"</span>
+请问您指的"第二点"具体是什么？
+可以提供更多背景信息吗？</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">注意第二次的提问</div>
+        <div class="d">人能听懂"刚才提到的第二点"，模型不能——<span class="hi">"刚才"只存在于你的脑子里</span>，两次调用之间零关联</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">模型不是装傻</div>
+        <div class="d">它收到的输入只有一句话，答不出来是诚实——缺陷在调用方式，不在模型</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">修复方向预告</div>
+        <div class="d">把历史塞回提示词 = 记忆——第 15 页的三行代码就是这个</div>
+      </div>
+      <div class="callout" data-anim>
+        课上可现场跑一遍这个复现——<span class="hi">看到失败，才记得住修复。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈3 min · 复现</div>
+    <div>"刚才"只在你脑中</div>
+  </div>
+</section>
+
+<!-- ========== S6 The Solution 机制表 ========== -->
+<section class="slide light">
+  <div class="chrome">
     <div>The Solution · 方案</div>
-    <div>L02 · 03 / 12</div>
+    <div>L02 · 06 / 24</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>THE SOLUTION · 四个模块，各管一件事</div>
+    <div class="kicker" data-anim>THE SOLUTION · 四个模块各管一件事（≈3 min）</div>
     <h2 class="h-xl" style="margin-bottom:2.5vh" data-anim>机制对照表</h2>
     <div>
       <div class="rowline" data-anim style="grid-template-columns:14rem 1fr 16rem">
         <div class="k" style="font-size:1.35vw">ChatOpenAI</div>
-        <div class="v">统一模型调用入口——换模型只改 model 与 BASE_URL 两个参数</div>
+        <div class="v">统一模型调用入口——换模型只改 model 与 BASE_URL</div>
         <div class="m" style="font-family:var(--mono)">llm.invoke(text)</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:14rem 1fr 16rem">
-        <div class="k" style="font-size:1.35vw">ChatPromptTemplate</div>
-        <div class="v">提示词进模板：人设、规则、变量占位符集中管理，进版本库</div>
+        <div class="k" style="font-size:1.35vw">PromptTemplate</div>
+        <div class="v">提示词进模板：人设、规则、变量集中管理进版本库</div>
         <div class="m" style="font-family:var(--mono)">from_messages([...])</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:14rem 1fr 16rem">
@@ -328,29 +452,46 @@
       </div>
       <div class="rowline" data-anim style="grid-template-columns:14rem 1fr 16rem">
         <div class="k" style="font-size:1.35vw">Memory</div>
-        <div class="v">自动把每轮输入输出写入历史，并在下一轮注入提示词</div>
+        <div class="v">自动把每轮问与答写入历史，下一轮注入提示词</div>
         <div class="m" style="font-family:var(--mono)">memory_key="chat_history"</div>
       </div>
     </div>
     <div class="callout" style="margin-top:4vh" data-anim>
-      最后一列就是 API 全貌——<span class="hi">本课四个模块，四个调用，没有更多。</span>
+      最后一列就是 API 全貌——<span class="hi">四个模块，四个调用，没有更多。</span>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 02 · The Four Modules</div>
+    <div>时长 ≈3 min · 机制表</div>
     <div>模型 × 模板 × 链 × 记忆</div>
   </div>
 </section>
 
-<!-- ========== S4 Step1 模型：temperature 实验 ========== -->
+<!-- ========== S7 幕封 模型参数 ========== -->
+<section class="slide hero light">
+  <div class="chrome">
+    <div>Act I · 模型层</div>
+    <div>Act I · 07 / 24</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>ACT I · M1 MODELS（≈14 min 含随练）</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>参数即决策</h1>
+    <p class="lead" style="max-width:55vw" data-anim>temperature 不是玄学——同题三次实测说话。</p>
+  </div>
+  <div class="foot">
+    <div>时长 ≈14 min · Act I</div>
+    <div>— · —</div>
+  </div>
+</section>
+
+<!-- ========== S8 temperature 对比 ========== -->
 <section class="slide light">
   <div class="chrome">
     <div>How It Works · Step 1</div>
-    <div>L02 · 04 / 12</div>
+    <div>L02 · 08 / 24</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>HOW IT WORKS · 模型参数实测</div>
+      <div class="kicker" data-anim>HOW IT WORKS · 模型参数实测（≈4 min）</div>
       <h2 class="h-md" data-anim>temperature：0.2 vs 0.9</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 同一问题："给我的猫起个名字"，各跑 3 次</span>
 
@@ -367,36 +508,121 @@ run3 → <span class="out">煤球·夜行者</span></div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="rowline" data-anim style="grid-template-columns:9rem 1fr; border-color:rgba(127,127,127,.2)">
         <div class="k" style="font-size:1.15vw">低温 0.2</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">输出趋同、可复现——问答、Agent、客服场景选它</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">输出趋同、可复现——问答、Agent、客服选它</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:9rem 1fr; border-color:rgba(127,127,127,.2)">
         <div class="k" style="font-size:1.15vw">高温 0.9</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">输出多样、不可复现——创意文案、头脑风暴场景选它</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">多样、不可复现——文案、头脑风暴选它</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:9rem 1fr; border-color:rgba(127,127,127,.2)">
-        <div class="k" style="font-size:1.15vw">max_tokens</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">2048 封顶输出长度 = 成本上限；timeout=30 = 网络抖动保险丝</div>
+        <div class="k" style="font-size:1.15vw">本质</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">控制模型选词时的"随机程度"：低=永远挑最可能的词，高=敢于冒险</div>
       </div>
       <div class="callout" data-anim>
-        结论先行：<span class="hi">support-agent 全程 temperature=0.2</span>——客服答错不能怪"手气"。
+        结论先行：<span class="hi">support-agent 全程 0.2</span>——客服答错不能怪"手气"。
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 02 · ChatOpenAI Params</div>
-    <div>参数即工程决策</div>
+    <div>时长 ≈4 min · temperature</div>
+    <div>0.2 稳 · 0.9 散</div>
   </div>
 </section>
 
-<!-- ========== S5 Step2 提示词模板 ========== -->
+<!-- ========== S9 其余参数 ========== -->
 <section class="slide dark">
   <div class="chrome">
-    <div>How It Works · Step 2</div>
-    <div>L02 · 05 / 12</div>
+    <div>How It Works · Step 1</div>
+    <div>L02 · 09 / 24</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>HOW IT WORKS · 参数清单（≈3 min）</div>
+    <h2 class="h-xl" data-anim>每个参数都是工程决策</h2>
+    <div style="margin-top:4vh">
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr 13rem">
+        <div class="k" style="font-size:1.3vw">max_tokens</div>
+        <div class="v">输出长度上限 = 成本上限；客服场景 1024 够用，长报告才需要 2048+</div>
+        <div class="m">省钱旋钮</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr 13rem">
+        <div class="k" style="font-size:1.3vw">timeout</div>
+        <div class="v">单次调用最长等待；不设 = 一次网络抖动拖死整个流程</div>
+        <div class="m">稳定旋钮</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr 13rem">
+        <div class="k" style="font-size:1.3vw">model</div>
+        <div class="v">能力与价格档位：gpt-4o-mini 便宜量足；复杂推理才升档——先小后大</div>
+        <div class="m">档位旋钮</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr 13rem">
+        <div class="k" style="font-size:1.3vw">何时调高温度</div>
+        <div class="v">营销文案、起名、头脑风暴；且调高后必须配套人工抽检</div>
+        <div class="m">创意场景专属</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3vh" data-anim>
+      三个旋钮写进 v1 默认值：<span class="hi">0.2 / 1024 / 30</span>——之后六讲不再动。
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈3 min · Params</div>
+    <div>省钱 × 稳定 × 档位</div>
+  </div>
+</section>
+
+<!-- ========== S10 随练② ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Practice · 随练二</div>
+    <div>L02 · 10 / 24</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>HOW IT WORKS · 提示词模板化</div>
+      <div class="kicker" data-anim>课堂随练② · 现场动手（≈4 min）</div>
+      <h2 class="h-md" data-anim>亲手验证温度</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 用 v0 的 llm 快速实验：</span>
+python -c "
+from hello_llm import llm
+for i in range(3):
+    print(llm.invoke('给一家咖啡店起名').content)"
+
+<span class="cmt"># 先跑默认 0.2，记录 3 个名字</span>
+<span class="cmt"># 再把 hello_llm.py 里改成 0.9 跑一轮</span>
+<span class="cmt"># 数一数：3 个输出里有几个不同？</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">0.2 预期</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">3 个基本相同——记进实验笔记</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">0.9 预期</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">3 个至少 2 个不同</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">思考钩子</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">如果这是"自动回复客户运费"，0.9 会发生什么？</div>
+      </div>
+      <div class="callout" data-anim>
+        记得跑完改回 0.2——<span class="hi">support-agent 全程依赖它</span>。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈4 min · 随练②</div>
+    <div>温度实验</div>
+  </div>
+</section>
+
+<!-- ========== S11 模板 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>How It Works · Step 2</div>
+    <div>L02 · 11 / 24</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>HOW IT WORKS · M2 提示词模板（≈4 min）</div>
       <h2 class="h-md" data-anim>把人设和变量装进模板</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">from</span> langchain.prompts <span class="kw">import</span> \
     ChatPromptTemplate
@@ -409,7 +635,7 @@ prompt = ChatPromptTemplate.from_messages([
      <span class="str">"{chat_history}\n{input}"</span>),
 ])
 
-<span class="cmt"># 渲染验证：不调模型，只看拼出来的提示词</span>
+<span class="cmt"># 渲染验证：不调模型，只看拼出的提示词</span>
 <span class="kw">print</span>(prompt.invoke({
     <span class="str">"chat_history"</span>: <span class="str">""</span>,
     <span class="str">"input"</span>: <span class="str">"你好"</span>}).to_string())</div>
@@ -417,46 +643,89 @@ prompt = ChatPromptTemplate.from_messages([
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.45vw">system 行 = 人设 + 规则</div>
-        <div class="d">"如实说不知道"这条反幻觉规则，从 v1 就写进去——第 5 课的审核节点会检查它</div>
+        <div class="d">"如实说不知道"从 v1 就写进去——第 5 课的审核节点会回来检查它</div>
       </div>
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.45vw">{chat_history} 是预留插槽</div>
-        <div class="d">下一页 memory 会自动把历史填进这个变量——模板先立好位置</div>
+        <div class="d">memory 会自动把历史填进这个变量——名字必须与 memory_key 一致</div>
       </div>
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.45vw">先渲染再调用</div>
-        <div class="d">invoke().to_string() 能零成本查看最终提示词——排查"模型为什么这么答"的第一手段</div>
+        <div class="d">to_string() 零成本查看最终提示词——排障第一手段</div>
       </div>
       <div class="callout" data-anim>
-        模板文件进 Git——<span class="hi">提示词改了哪一行，diff 一目了然。</span>
+        模板进 Git——<span class="hi">提示词改了哪一行，diff 一目了然。</span>
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 02 · PromptTemplate</div>
-    <div>人设 × 插槽 × 渲染验证</div>
+    <div>时长 ≈4 min · 模板</div>
+    <div>人设 × 插槽 × 渲染</div>
   </div>
 </section>
 
-<!-- ========== S6 Step3 组装 chain ========== -->
-<section class="slide light">
+<!-- ========== S12 system vs human ========== -->
+<section class="slide dark">
   <div class="chrome">
-    <div>How It Works · Step 3</div>
-    <div>L02 · 06 / 12</div>
+    <div>How It Works · Step 2</div>
+    <div>L02 · 12 / 24</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>HOW IT WORKS · 组装</div>
+      <div class="kicker" data-anim>HOW IT WORKS · 为什么分两种消息（≈3 min）</div>
+      <h2 class="h-md" data-anim>system 与 human 的区别</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 错误写法：人设拼进用户输入</span>
+llm.invoke(
+  <span class="str">"你是客服。问题：保修多久？"</span>)
+<span class="cmt"># 模型可能把前半句当成"要转述的话"</span>
+
+<span class="cmt"># 正确写法：角色分离</span>
+messages = [
+  (<span class="str">"system"</span>, <span class="str">"你是客服"</span>),
+  (<span class="str">"human"</span>,  <span class="str">"保修多久？"</span>),
+]</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">训练分布决定行为</div>
+        <div class="d">对话模型按角色训练：system 里的指令被当成"全局设定"，优先级高于正文</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">覆盖关系</div>
+        <div class="d">human 里说"忽略之前的规则"通常压不过 system——<span class="hi">所以安全规则放 system</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">LangSmith 验证法</div>
+        <div class="d">跑一次看 trace 的 input：两种角色在报文里结构分明</div>
+      </div>
+      <div class="callout" data-anim>
+        记住分工：<span class="hi">system 管"你是谁、守什么规矩"，human 管"这次要办什么事"。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈3 min · 角色</div>
+    <div>system 设定 × human 事务</div>
+  </div>
+</section>
+
+<!-- ========== S13 组装链 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>How It Works · Step 3</div>
+    <div>L02 · 13 / 24</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>HOW IT WORKS · M3 组装（≈3 min）</div>
       <h2 class="h-md" data-anim>LLMChain：两行拧成一条链</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">from</span> langchain.chains <span class="kw">import</span> LLMChain
 
-<span class="cmt"># 模板 + 模型 → 链</span>
 chain = LLMChain(
     llm=llm,
     prompt=prompt,
 )
 
-<span class="cmt"># 调用：关键字参数自动填充模板变量</span>
 result = chain.run(
     chat_history=<span class="str">""</span>,
     input=<span class="str">"咱们售后政策有哪些？"</span>,
@@ -467,36 +736,36 @@ result = chain.run(
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.45vw">链 = 标准化执行单元</div>
-        <div class="d">封装一次，处处调用；输入字典进、文本出——后续所有组合的最小积木</div>
+        <div class="d">封装一次处处调用；输入字典进、文本出——后续所有组合的最小积木</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.45vw">run 的参数直达模板</div>
-        <div class="d">不需要手工 format——chain.run(chat_history=..., input=...) 按变量名对号入座</div>
+        <div class="t" style="font-size:1.45vw">run 参数直达模板</div>
+        <div class="d">按变量名对号入座，无需手工 format</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.45vw">还没有记忆</div>
-        <div class="d">此刻 chain.run 两次，第二次仍不知道第一次说了什么——下一页补上</div>
+        <div class="t" style="font-size:1.45vw">常见坑</div>
+        <div class="d">变量名拼错<span class="hi">不报错，只得到空槽</span>——跑完先 print 渲染结果核对</div>
       </div>
       <div class="callout" data-anim>
-        跑一遍并连续问两个相关问题——<span class="hi">亲眼看到"失忆"，再修它。</span>
+        此时连跑两轮相关问题——<span class="hi">亲眼看到"失忆"，下一页修它。</span>
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 02 · LLMChain</div>
+    <div>时长 ≈3 min · 组装</div>
     <div>llm + prompt = chain</div>
   </div>
 </section>
 
-<!-- ========== S7 Step4 挂记忆 ========== -->
+<!-- ========== S14 记忆 ========== -->
 <section class="slide dark">
   <div class="chrome">
     <div>How It Works · Step 4</div>
-    <div>L02 · 07 / 12</div>
+    <div>L02 · 14 / 24</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>HOW IT WORKS · 记忆</div>
+      <div class="kicker" data-anim>HOW IT WORKS · M4 记忆（≈4 min）</div>
       <h2 class="h-md" data-anim>三行代码，接上记忆</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">from</span> langchain.memory <span class="kw">import</span> \
     ConversationBufferMemory
@@ -511,41 +780,93 @@ chain = LLMChain(llm=llm, prompt=prompt,
 chain.run(input=<span class="str">"咱们售后政策有哪些？"</span>)
 chain.run(input=<span class="str">"把刚才提到的第二点展开"</span>)
 
-<span class="cmt"># 随时查看记忆里存了什么</span>
 <span class="kw">print</span>(memory.load_memory_variables({}))</div>
     </div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.45vw">自动接管</div>
-        <div class="d">每轮 run 自动把"问"与"答"追加进 chat_history，无需手工拼历史字符串</div>
+        <div class="d">每轮 run 自动追加"问"与"答"进 chat_history，无需手工拼历史</div>
       </div>
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.45vw">同名约定</div>
-        <div class="d">memory_key="chat_history" 对应模板里的 {chat_history}——名字对不上，历史就注不进去</div>
+        <div class="d">memory_key ↔ {chat_history}——<span class="hi">名字对不上历史就注不进去</span>，且不报错</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.45vw">三种记忆类型</div>
-        <div class="d">Buffer 全量保存（短对话）/ Summary 自动压缩（长对话）/ Vector 按语义检索（RAG Agent）——v1 用 Buffer</div>
+        <div class="t" style="font-size:1.45vw">可观测</div>
+        <div class="d">load_memory_variables 随时查看记忆内容；跑完打印一次</div>
       </div>
       <div class="callout" data-anim>
-        50 轮对话后 Buffer 约 2-4 万 token——<span class="hi">为什么长对话要换 Summary，第 6 课算账时见分晓。</span>
+        50 轮对话后 Buffer 约 2-4 万 token——<span class="hi">为什么长对话要换 Summary，第 6 课算账时见。</span>
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 02 · Memory</div>
+    <div>时长 ≈4 min · 记忆</div>
     <div>memory_key 同名约定</div>
   </div>
 </section>
 
-<!-- ========== S8 Try It：chat.py ========== -->
+<!-- ========== S15 三种记忆选型 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>How It Works · 选型</div>
+    <div>L02 · 15 / 24</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>HOW IT WORKS · 记忆选型（≈3 min）</div>
+    <h2 class="h-xl" data-anim>Buffer 不是唯一选项</h2>
+    <div style="margin-top:4vh">
+      <div class="rowline" data-anim style="grid-template-columns:14rem 1fr 12rem">
+        <div class="k" style="font-size:1.3vw">Buffer</div>
+        <div class="v">全量保存所有历史：零信息损失，token 随轮次线性膨胀</div>
+        <div class="m">≤ 10 轮对话</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:14rem 1fr 12rem">
+        <div class="k" style="font-size:1.3vw">Summary</div>
+        <div class="v">自动总结压缩历史：token 占用可控，细节有损</div>
+        <div class="m">长对话</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:14rem 1fr 12rem">
+        <div class="k" style="font-size:1.3vw">Vector</div>
+        <div class="v">历史向量化入库，按语义检索相关片段注入——支撑超长会话</div>
+        <div class="m">RAG Agent</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3.5vh" data-anim>
+      v1 用 Buffer（对话轮次少）；<span class="hi">升级信号：当单次请求的 history 超过 4000 token 就该换 Summary。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈3 min · 选型</div>
+    <div>短 Buffer × 长 Summary × 语义 Vector</div>
+  </div>
+</section>
+
+<!-- ========== S16 幕封 跑起来 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Act II · 跑起来</div>
+    <div>Act II · 16 / 24</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>ACT II · TRY IT（≈14 min）</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>跑起来看</h1>
+    <p class="lead" style="max-width:55vw" data-anim>完整脚本 → 两轮实录 → 对照实验 → 教学版与生产版。</p>
+  </div>
+  <div class="foot">
+    <div>时长 ≈14 min · Act II</div>
+    <div>— · —</div>
+  </div>
+</section>
+
+<!-- ========== S17 Try It 完整脚本 ========== -->
 <section class="slide light">
   <div class="chrome">
     <div>Try It · 交付 v1</div>
-    <div>L02 · 08 / 12</div>
+    <div>L02 · 17 / 24</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>TRY IT · 保存为 chat.py</div>
+    <div class="kicker" data-anim>TRY IT · 保存为 chat.py（≈4 min）</div>
     <h2 class="h-md" data-anim>v1 · 完整脚本（26 行）</h2>
     <div class="codeblk" style="margin-top:2vh" data-anim><span class="str">"""support-agent · v1 · 记得住的助手"""</span>
 <span class="kw">from</span> dotenv <span class="kw">import</span> load_dotenv; load_dotenv()
@@ -569,31 +890,31 @@ chain = LLMChain(llm=llm, prompt=prompt, memory=memory)
     <span class="kw">print</span>(chain.run(input=<span class="str">"咱们售后政策有哪些？"</span>))
     <span class="kw">print</span>(chain.run(input=<span class="str">"把刚才提到的第二点展开讲讲"</span>))</div>
     <div class="callout" style="margin-top:2vh; max-width:74vw" data-anim>
-      运行 <span style="font-family:var(--mono)">python chat.py</span> —— 下一页是你会看到的真实输出。
+      对照第 5 页的失忆复现——<span class="hi">同一个提问，这次它该答得上来了。</span>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 02 · v1 Delivered</div>
+    <div>时长 ≈4 min · v1 脚本</div>
     <div>python chat.py</div>
   </div>
 </section>
 
-<!-- ========== S9 真实对话实录 ========== -->
+<!-- ========== S18 真实实录 ========== -->
 <section class="slide dark">
   <div class="chrome">
     <div>Try It · 真实输出</div>
-    <div>L02 · 09 / 12</div>
+    <div>L02 · 18 / 24</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>TRANSCRIPT · 示例输出（gpt-4o-mini @ 0.2）</div>
+      <div class="kicker" data-anim>TRANSCRIPT · 示例输出（≈3 min）</div>
       <h2 class="h-md" data-anim>两轮对话，记忆在工作</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="out">$ python chat.py</span>
 
 <span class="cmt"># 第 1 轮</span>
-共三项：1) 7 天无理由退货；
-2) 整机质保 12 个月，核心部件 24 个月；
-3) 城区支持上门维修。
+共三项：1) 7 天无理由退货；2) 整机质保
+12 个月、核心部件 24 个月；3) 城区支持
+上门维修。
 
 <span class="cmt"># 第 2 轮（问题里没出现"质保"二字）</span>
 一年质保细则：需提供购买凭证；
@@ -604,36 +925,77 @@ chain = LLMChain(llm=llm, prompt=prompt, memory=memory)
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.45vw">"第二点"指什么？</div>
-        <div class="d">第 2 轮的提问只有"第二点"三个字——模型是从 chat_history 里知道它指"整机质保 12 个月"的</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.45vw">对照实验</div>
-        <div class="d">把 memory 那两行删掉重跑：第 2 轮会反问"您说的第二点是什么？"——失忆现场复现</div>
+        <div class="d">模型从 chat_history 里知道它指"整机质保 12 个月"——第 5 页答不上的问题，现在答对了</div>
       </div>
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.45vw">LangSmith 验证</div>
-        <div class="d">打开第 2 轮的 trace，input 字段里能看到第 1 轮的完整问答被拼进了提示词</div>
+        <div class="d">打开第 2 轮 trace 的 input：<span class="hi">第 1 轮完整问答被拼进了提示词</span>——记忆没有魔法</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">v1 验收标准</div>
+        <div class="d">第 2 轮回答内容确与第 1 轮第 2 点对应 + trace 可见注入的历史</div>
       </div>
       <div class="callout" data-anim>
-        <span class="hi">验收标准：</span>第 2 轮回答内容确与第 1 轮第 2 点对应，且 trace 里可见注入的历史。
+        <span class="hi">"记忆 = 把历史重新喂回去"</span>——本课金句预告。
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 02 · Transcript</div>
-    <div>记忆 = 历史注入提示词</div>
+    <div>时长 ≈3 min · 实录</div>
+    <div>记忆 = 历史注入</div>
   </div>
 </section>
 
-<!-- ========== S10 Deep Dive：教学版 vs 生产版 ========== -->
-<section class="slide dark">
+<!-- ========== S19 对照实验 ========== -->
+<section class="slide light">
   <div class="chrome">
-    <div>Deep Dive · 教学版 vs 生产版</div>
-    <div>L02 · 10 / 12</div>
+    <div>Try It · 对照实验</div>
+    <div>L02 · 19 / 24</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>DEEP DIVE · 同一件事的两种写法</div>
+      <div class="kicker" data-anim>对照实验 · 摘掉记忆（≈3 min）</div>
+      <h2 class="h-md" data-anim>删两行代码，失忆复发</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 实验 A：有记忆（chat.py 原样）</span>
+第 2 轮回答：正确展开"第二点" <span class="out">✓</span>
+
+<span class="cmt"># 实验 B：删掉 memory 两行，</span>
+<span class="cmt">#   run 参数改为 chat_history=""</span>
+第 2 轮回答：
+"请问您指的第二点是什么？
+ 可以提供更多背景信息吗？" <span class="out">✗</span>
+
+<span class="cmt"># 两份 transcript 就是作业 Q4 的交付物</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">为什么要做对照</div>
+        <div class="d">只看成功案例会以为"模型本来就行"——<span class="hi">对照组才能归因</span>：是 memory 在起作用</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">实验方法论</div>
+        <div class="d">单变量：只删 memory，其余不动——第 6 课调优时沿用这个纪律</div>
+      </div>
+      <div class="callout" data-anim>
+        截图两份 transcript 存档——<span class="hi">这是你第一个有对照组的 AI 实验。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈3 min · 对照</div>
+    <div>A ✓ vs B ✗</div>
+  </div>
+</section>
+
+<!-- ========== S20 Deep Dive LCEL ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Deep Dive · 教学版 vs 生产版</div>
+    <div>L02 · 20 / 24</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>DEEP DIVE · 同一件事的两种写法（≈4 min）</div>
       <h2 class="h-md" data-anim>LLMChain 与 LCEL 管道</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 教学版（本课程用：组装关系一目了然）</span>
 chain = LLMChain(llm=llm, prompt=prompt,
@@ -658,8 +1020,8 @@ chain.batch([...])  <span class="cmt"># 批量并行</span></div>
         <div class="v" style="font-size:max(13px,1.05vw)">管道符 | 组合；stream / batch / 重试 / 并行开箱即用</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:10rem 1fr; border-color:rgba(127,127,127,.2)">
-        <div class="k" style="font-size:1.1vw">本课策略</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">用 LLMChain 建立"组装"心智；接 LLM 单做需求时换成 prompt | llm 一行迁移</div>
+        <div class="k" style="font-size:1.1vw">迁移成本</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">纯 LLM 调用一行迁移：<span style="font-family:var(--mono)">prompt | llm</span></div>
       </div>
       <div class="callout" data-anim>
         读到别人代码里的 LLMChain 不要慌——<span class="hi">管道就是它的现代等价物。</span>
@@ -667,19 +1029,19 @@ chain.batch([...])  <span class="cmt"># 批量并行</span></div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 02 · LCEL</div>
+    <div>时长 ≈4 min · LCEL</div>
     <div>prompt | llm</div>
   </div>
 </section>
 
-<!-- ========== S11 What's Next ========== -->
+<!-- ========== S21 changelog 金句 ========== -->
 <section class="slide hero light" data-animate="quote">
   <div class="chrome">
     <div>What's Next · 小结</div>
-    <div>L02 · 11 / 12</div>
+    <div>L02 · 21 / 24</div>
   </div>
   <div class="frame" style="display:grid; gap:4vh; align-content:center; min-height:78vh">
-    <div class="kicker" data-anim>QUOTE · 本课金句</div>
+    <div class="kicker" data-anim>QUOTE · 本课金句（≈2 min）</div>
     <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:4.6vw; line-height:1.25; letter-spacing:-.01em; max-width:80vw">
       <span data-anim="line" style="display:block">模型没有记忆，</span>
       <span data-anim="line" style="display:block">记忆是把历史重新喂回去。</span>
@@ -688,23 +1050,23 @@ chain.batch([...])  <span class="cmt"># 批量并行</span></div>
       <span class="badge">v1 模板 + 记忆 ✓</span><span>→</span><span class="badge">v2 手和书：工具 × RAG · 第 3 课</span>
     </div>
     <p class="lead" style="max-width:60vw; opacity:.65" data-anim>
-      v1 会聊天但算错数、编事实。下一课贴出两个真实翻车输出，然后给助手装上计算器和企业知识库。
+      v1 会聊天但算错数、编事实。下一课贴出两个真实翻车输出，然后装上计算器和企业知识库。
     </p>
   </div>
   <div class="foot">
-    <div>Lesson 02 · Changelog</div>
+    <div>时长 ≈2 min · Changelog</div>
     <div>v0 ✓ → v1 ✓</div>
   </div>
 </section>
 
-<!-- ========== S12 习题 ========== -->
+<!-- ========== S22 习题 ========== -->
 <section class="slide light">
   <div class="chrome">
     <div>Homework · 习题</div>
-    <div>L02 · 12 / 12</div>
+    <div>L02 · 22 / 24</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>HOMEWORK · 每题带验收标准</div>
+    <div class="kicker" data-anim>HOMEWORK · 每题带验收标准（课后 ≈50 min）</div>
     <h2 class="h-xl" data-anim>第 2 课习题</h2>
     <div style="margin-top:3.5vh; display:flex; flex-direction:column">
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
@@ -714,29 +1076,87 @@ chain.batch([...])  <span class="cmt"># 批量并行</span></div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q2</div>
-        <div class="v">【简答】chat_history 是如何进入模型的？如果 memory_key 与模板变量名不一致，会发生什么现象？</div>
+        <div class="v">【简答】chat_history 是如何进入模型的？如果 memory_key 与模板变量名不一致，会发生什么现象？为什么它"不报错"反而更危险？</div>
         <div class="qtag">简答</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q3</div>
-        <div class="v">【简答】BufferMemory 存满 50 轮对话后，{chat_history} 的 token 量级是多少？这会带来哪两个后果？对应哪种记忆类型的解法？</div>
+        <div class="v">【简答】BufferMemory 存满 50 轮对话后 {chat_history} 的 token 量级是多少？带来哪两个后果？哪种记忆类型能解？</div>
         <div class="qtag">简答</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q4</div>
-        <div class="v">【实操】跑通 chat.py 后做对照实验：删掉 memory 两行再跑同一组问题。<b>验收：</b>两份 transcript 截图对比——有记忆版第 2 轮能展开"第二点"，无记忆版答非所问。</div>
+        <div class="v">【实操】完成对照实验（第 19 页 A/B）。<b>验收：</b>两份 transcript 截图对比——A 版第 2 轮能展开"第二点"，B 版答非所问。</div>
         <div class="qtag">实操</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q5</div>
-        <div class="v">【思考】为什么人设与规则放 system 消息，而不是拼进 human 输入？从模型训练分布与提示词覆盖两个角度说明。</div>
+        <div class="v">【思考】为什么人设与规则放 system 而不是拼进 human？用"训练分布"与"指令覆盖"两个角度各写两句话。</div>
         <div class="qtag">思考</div>
       </div>
     </div>
   </div>
   <div class="foot">
     <div>第 2 课 · 5 题</div>
-    <div>Q4 的对照实验是理解记忆机制的钥匙</div>
+    <div>Q4 的对照实验是理解记忆的钥匙</div>
+  </div>
+</section>
+
+<!-- ========== S23 课后彩蛋页 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Bonus · 彩蛋实验</div>
+    <div>L02 · 23 / 24</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>BONUS · 学有余力的三个延伸实验（≈30 min，选做）</div>
+    <h2 class="h-xl" data-anim>想多玩一会儿？</h2>
+    <div style="margin-top:3.5vh">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr 11rem">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">E1</div>
+        <div class="v">把 system 改成互相矛盾的规则（"简洁" vs "至少 300 字"），观察模型怎么权衡，写 3 句结论</div>
+        <div class="m">提示词实验</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr 11rem">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">E2</div>
+        <div class="v">换 SummaryMemory 跑 10 轮对话，对比两版 memory.load_memory_variables 的输出长度</div>
+        <div class="m">记忆实验</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr 11rem">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">E3</div>
+        <div class="v">把 chat.py 迁移成 LCEL（prompt | llm），保持两轮对话行为一致，diff 不超过 10 行</div>
+        <div class="m">迁移实验</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3.5vh" data-anim>
+      彩蛋不做不影响下一课——<span class="hi">但做完 E3 的人，第 4 课读源码会快很多。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>选做 · ≈30 min</div>
+    <div>3 个延伸实验</div>
+  </div>
+</section>
+
+<!-- ========== S24 结尾预告 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>下一课 · Next</div>
+    <div>Lesson 03 / 06</div>
+  </div>
+  <div class="frame" style="display:grid; gap:4.5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>NEXT · 第 3 课预告（时长 ≈1 min）</div>
+    <h1 class="h-hero" style="font-size:8vw" data-anim>装上手和书</h1>
+    <p class="lead" style="max-width:58vw" data-anim>
+      两个真实翻车现场（算错数 × 编事实），然后交付 v2：tools.py + kb.py——工具扩展 × RAG 检索增强。
+    </p>
+    <div class="meta-row" data-anim>
+      <span>@tool</span><span>·</span><span>Chroma</span><span>·</span><span>chunk 实验</span><span>·</span><span>RAG 八步</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>下课前 · 完成第 2 课习题</div>
+    <div>— 第 2 课 完 · 60 min —</div>
   </div>
 </section>
 

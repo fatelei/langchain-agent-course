@@ -252,65 +252,183 @@
     <div>Lesson 01 / 06</div>
   </div>
   <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>第 1 课 · THE PROBLEM → THE SOLUTION</div>
-    <h1 class="h-hero" data-anim>从一个 15 行脚本开始</h1>
+    <div class="kicker" data-anim>第 1 课 · 60 分钟 · 从一个 15 行脚本开始</div>
+    <h1 class="h-hero" data-anim>智能体时代</h1>
     <h2 class="h-sub" data-anim>AI Agent 核心认知 · LangChain 架构 · 环境搭建</h2>
     <div class="meta-row" data-anim>
       <span class="badge">主线项目 support-agent</span><span class="badge">本课交付 v0 · hello_llm.py</span>
     </div>
     <p class="lead" style="max-width:62vw" data-anim>
-      本课程不背概念。六讲从头构建一个企业客服 Agent，每讲交付一个能跑的版本——这一讲，先让链路通起来。
+      本课程不背概念：六讲从头构建一个企业客服 Agent，每讲交付一个能跑的版本。这一讲，先让链路通起来。
     </p>
   </div>
   <div class="foot">
-    <div>v0 → v1 → v2 → v3 → v4 → v5</div>
+    <div>时长 ≈1 min · v0 → v1 → v2 → v3 → v4 → v5</div>
     <div>— 第 1 课 —</div>
   </div>
 </section>
 
-<!-- ========== S2 The Problem ========== -->
+<!-- ========== S2 开场问卷 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Warm-up · 开场三问</div>
+    <div>L01 · 02 / 23</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>WARM-UP · 先举手，再听课（≈3 min）</div>
+    <h2 class="h-xl" data-anim>三个问题，测测你的起点</h2>
+    <div style="margin-top:3.5vh">
+      <div class="rowline" data-anim style="grid-template-columns:16rem 1fr">
+        <div class="k" style="font-size:1.25vw">Q1 · 举手</div>
+        <div class="v">修 bug 时在终端和聊天窗口之间来回切换过吗？最近一次调试切了多少轮？（心算一下浪费了几分钟）</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:16rem 1fr">
+        <div class="k" style="font-size:1.25vw">Q2 · 猜测</div>
+        <div class="v">模型返回的 JSON 里，有一个字段能告诉你"它想调用工具"——你猜叫什么？（本课第 7 页揭晓）</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:16rem 1fr">
+        <div class="k" style="font-size:1.25vw">Q3 · 自查</div>
+        <div class="v">你的 API Key 现在放在哪？（本页答案：.env + .gitignore，第 15 页手把手配）</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3.5vh" data-anim>
+      这三个问题的答案，就是第 1 课的全部主线——<span class="hi">60 分钟后回头看，每个都有了可运行的解法。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈3 min · Warm-up</div>
+    <div>举手统计 → 带着问题听</div>
+  </div>
+</section>
+
+<!-- ========== S3 主线总览 ========== -->
+<section class="slide dark" data-animate="pipeline">
+  <div class="chrome">
+    <div>Roadmap · 主线项目</div>
+    <div>L01 · 03 / 23</div>
+  </div>
+  <div class="frame">
+    <div class="kicker" data-anim>ROADMAP · 六讲，一个项目，六个版本</div>
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>support-agent 构建路线</h2>
+    <p class="lead" style="margin-bottom:2vh" data-anim>不是六个孤立 demo——每个版本在前一版基础上叠加一层能力（按空格点亮）。</p>
+    <div class="pipeline-section">
+      <div class="pipeline-label">版本线 · v0 → v5（对应文件）</div>
+      <div class="pipeline" data-cols="3">
+        <div class="step" data-anim="step"><div class="step-nb">v0 · L1</div><div class="step-title">环境就绪</div><div class="step-desc">hello_llm.py · 15 行验证脚本</div></div>
+        <div class="step" data-anim="step"><div class="step-nb">v1 · L2</div><div class="step-title">记得住你</div><div class="step-desc">chat.py · 模板 + 记忆</div></div>
+        <div class="step" data-anim="step"><div class="step-nb">v2 · L3</div><div class="step-title">手和书</div><div class="step-desc">tools.py + kb.py · 工具与知识库</div></div>
+        <div class="step" data-anim="step"><div class="step-nb">v3 · L4</div><div class="step-title">自主决策</div><div class="step-desc">agent.py · ReAct 循环</div></div>
+        <div class="step" data-anim="step"><div class="step-nb">v4 · L5</div><div class="step-title">审核闭环</div><div class="step-desc">graph.py · LangGraph 状态机</div></div>
+        <div class="step" data-anim="step"><div class="step-nb">v5 · L6</div><div class="step-title">能上线</div><div class="step-desc">support_agent.py · 工程化</div></div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3.5vh; max-width:72vw" data-anim>
+      规则：<span class="hi">上一讲的验收没通过，不要进下一讲</span>——每讲首页都有验收标准。
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈3 min · Roadmap</div>
+    <div>Pipeline · 按空格推进</div>
+  </div>
+</section>
+
+<!-- ========== S4 The Problem 数据 ========== -->
 <section class="slide light">
   <div class="chrome">
     <div>The Problem · 痛点</div>
-    <div>L01 · 02 / 10</div>
+    <div>L01 · 04 / 23</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>THE PROBLEM · 人肉循环的代价</div>
+    <div class="kicker" data-anim>THE PROBLEM · 人肉循环的代价（≈4 min）</div>
     <h2 class="h-xl" style="margin-bottom:1.5vh" data-anim>你在给模型当下班后的执行器</h2>
-    <p class="lead" style="margin-bottom:3vh" data-anim>修一个报错的真实流程：复制报错 → 粘贴给模型 → 读回复 → 手动执行 → 再复制输出……直到通过。</p>
-    <div class="rowline" data-anim style="grid-template-columns:14rem 1fr 9rem">
-      <div class="k" style="font-size:1.3vw">上下文切换</div>
-      <div class="v">一次调试会话，终端 ↔ 聊天窗口平均切换约 20 次</div>
-      <div class="m">20 次 / 会话</div>
+    <div style="margin-top:2.5vh">
+      <div class="rowline" data-anim style="grid-template-columns:14rem 1fr 9rem">
+        <div class="k" style="font-size:1.3vw">上下文切换</div>
+        <div class="v">一次调试会话，终端 ↔ 聊天窗口平均切换约 20 次</div>
+        <div class="m">20 次 / 会话</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:14rem 1fr 9rem">
+        <div class="k" style="font-size:1.3vw">单次损耗</div>
+        <div class="v">定位、复制、粘贴、等待、回读，平均 8 秒</div>
+        <div class="m">≈ 8 s / 次</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:14rem 1fr 9rem">
+        <div class="k" style="font-size:1.3vw">一天累计</div>
+        <div class="v">每天 15 个调试会话：20 × 8s × 15</div>
+        <div class="m">≈ 40 min / 天</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:14rem 1fr 9rem">
+        <div class="k" style="font-size:1.3vw">一年累计</div>
+        <div class="v">250 个工作日 × 40 分钟 ≈ 167 小时 ≈ 21 个整天</div>
+        <div class="m">≈ 21 天 / 年</div>
+      </div>
     </div>
-    <div class="rowline" data-anim style="grid-template-columns:14rem 1fr 9rem">
-      <div class="k" style="font-size:1.3vw">单次损耗</div>
-      <div class="v">每次切换平均 8 秒：定位、复制、粘贴、等待、回读</div>
-      <div class="m">≈ 8 s / 次</div>
-    </div>
-    <div class="rowline" data-anim style="grid-template-columns:14rem 1fr 9rem">
-      <div class="k" style="font-size:1.3vw">一天累计</div>
-      <div class="v">按每天 15 个调试会话计：20 × 8s × 15 ≈ 40 分钟纯损耗</div>
-      <div class="m">≈ 40 min / 天</div>
-    </div>
-    <div class="callout" style="margin-top:4vh; max-width:72vw" data-anim>
+    <div class="callout" style="margin-top:3.5vh; max-width:74vw" data-anim>
       痛点不是模型不够聪明，而是<span class="hi">"感知 → 提问 → 执行 → 回填"这个循环由人肉驱动</span>。本课程要做的，就是把循环交给程序。
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 01 · The Problem</div>
+    <div>时长 ≈4 min · The Problem</div>
     <div>循环在人身上 → 循环在代码里</div>
   </div>
 </section>
 
-<!-- ========== S3 The Solution：闭环与信号表 ========== -->
+<!-- ========== S5 The Problem 真实对话模拟 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>The Problem · 现场</div>
+    <div>L01 · 05 / 23</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>THE PROBLEM · 一次真实调试的完整还原</div>
+      <h2 class="h-md" data-anim>数数你切了几次窗口</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim>[你]（复制报错 → 粘贴）这个 TypeError 怎么修？
+[AI] 把第 12 行改成 int(x) 试试
+
+[你]（切回终端：改、跑）
+[你]（又报 ValueError，再复制、再粘贴）
+[AI] 转之前先 strip() 一下
+
+[你]（切回终端：改、跑）
+[你]（好了，但结果不对，再复制输出……）
+[AI] 你读的是另一个文件吧，检查路径
+
+[你]（第 <span style="font-weight:700">9 次</span>切换，第 4 个报错，
+     27 分钟过去了，改了 3 行代码）</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">注意分工</div>
+        <div class="d">AI 全程只出主意；<span class="hi">所有手脚都是你的</span>——复制、执行、回填、判断对错</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">损耗在哪</div>
+        <div class="d">不是思考时间，是"复制-切换-回读"的机械搬运——这部分完全可以程序化</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">Agent 的定义就藏在这里</div>
+        <div class="d">把"你的手脚"换成程序：模型出主意 → 程序执行 → 结果回填 → 模型再想</div>
+      </div>
+      <div class="callout" data-anim>
+        这段对话，就是接下来 60 分钟要<span class="hi">自动化掉的东西</span>。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈3 min · 现场还原</div>
+    <div>9 次切换 · 3 行代码</div>
+  </div>
+</section>
+
+<!-- ========== S6 The Solution 闭环 ========== -->
 <section class="slide dark" data-animate="pipeline">
   <div class="chrome">
     <div>The Solution · 方案</div>
-    <div>L01 · 03 / 10</div>
+    <div>L01 · 06 / 23</div>
   </div>
   <div class="frame">
-    <div class="kicker" data-anim>THE SOLUTION · Agent 标准闭环</div>
+    <div class="kicker" data-anim>THE SOLUTION · Agent 标准闭环（≈3 min）</div>
     <h2 class="h-xl" style="margin-bottom:1vh" data-anim>把循环交给程序</h2>
     <div class="pipeline-section">
       <div class="pipeline-label">Agent 运行闭环 · The Loop（按空格逐步点亮）</div>
@@ -342,39 +460,86 @@
         </div>
       </div>
     </div>
-    <div class="pipeline-section">
-      <div class="pipeline-label">全课程最重要的一张表 · 模型输出的两种信号</div>
-      <div class="pipeline" data-cols="2" style="gap:2vw">
-        <div class="step" data-anim="step">
-          <div class="step-nb" style="font-family:var(--mono)">text</div>
-          <div class="step-title">纯文本输出</div>
-          <div class="step-desc">含义：模型认为任务已完成<br>循环动作：作为最终答案，<span style="font-weight:700">退出循环</span></div>
-        </div>
-        <div class="step" data-anim="step">
-          <div class="step-nb" style="font-family:var(--mono)">tool_calls</div>
-          <div class="step-title">工具调用意图</div>
-          <div class="step-desc">含义：需要外部能力<br>循环动作：<span style="font-weight:700">执行工具 → 结果回填 → 再问模型</span></div>
-        </div>
+    <div style="margin-top:3vh">
+      <div class="rowline" data-anim style="grid-template-columns:16rem 1fr">
+        <div class="k" style="font-size:1.2vw">上页对话里</div>
+        <div class="v" style="font-size:max(13px,1.1vw)">感知=你读报错 · 行动=你改代码跑终端 · 校验=你肉眼看输出——五步全在你身上</div>
       </div>
-    </div>
-    <div class="callout" style="margin-top:3vh; max-width:70vw" data-anim>
-      记住这张信号表：<span class="hi">第 4 课的 ReAct、第 5 课的条件边，都是它的展开。</span>
+      <div class="rowline" data-anim style="grid-template-columns:16rem 1fr">
+        <div class="k" style="font-size:1.2vw">Agent 里</div>
+        <div class="v" style="font-size:max(13px,1.1vw)">五步全部由"模型 + 程序"完成，人只在最后验收——这就是与传统问答的本质区别</div>
+      </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 01 · The Loop × Signal Table</div>
+    <div>时长 ≈3 min · The Loop</div>
     <div>Pipeline · 按空格推进</div>
   </div>
 </section>
 
-<!-- ========== S4 框架选型 ========== -->
+<!-- ========== S7 信号表 ========== -->
 <section class="slide light">
   <div class="chrome">
-    <div>Framework · 选型</div>
-    <div>L01 · 04 / 10</div>
+    <div>The Solution · 信号表</div>
+    <div>L01 · 07 / 23</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>框架选型 · 三个候选的实测画像</div>
+    <div class="kicker" data-anim>全课程最重要的一张表 · 模型输出的两种信号（≈3 min）</div>
+    <h2 class="h-xl" style="margin-bottom:2.5vh" data-anim>模型怎么告诉我们"它想干嘛"</h2>
+    <div>
+      <div class="rowline" data-anim style="grid-template-columns:14rem 1fr 16rem">
+        <div class="k" style="font-size:1.4vw">text 文本</div>
+        <div class="v">模型认为任务<span class="hi">已完成</span>——内容就是最终答案</div>
+        <div class="m">→ 退出循环</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:14rem 1fr 16rem">
+        <div class="k" style="font-size:1.4vw">tool_calls</div>
+        <div class="v">模型需要外部能力——附在 JSON 字段 <span style="font-family:var(--mono)">tool_calls</span> 里：工具名 + 参数</div>
+        <div class="m">→ 执行 · 回填 · 再问</div>
+      </div>
+    </div>
+    <div style="margin-top:3vh">
+      <div class="rowline" data-anim style="grid-template-columns:14rem 1fr 16rem">
+        <div class="k" style="font-size:1.2vw">回答开场 Q2</div>
+        <div class="v">那个字段叫 <span style="font-family:var(--mono)">tool_calls</span>——第 4 课 ReAct 循环的引擎，第 5 课条件边的心智模型</div>
+        <div class="m">记进笔记</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3vh" data-anim>
+      一张表管全课程：<span class="hi">L4 的 ReAct 是它的循环展开，L5 的条件路由是它的声明式写法。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈3 min · Signal Table</div>
+    <div>text → 停 · tool_calls → 继续</div>
+  </div>
+</section>
+
+<!-- ========== S8 幕封 框架认识 ========== -->
+<section class="slide hero light">
+  <div class="chrome">
+    <div>Act I · 认识框架</div>
+    <div>Act I · 08 / 23</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>ACT I · FRAMEWORK（≈8 min）</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>选对框架</h1>
+    <p class="lead" style="max-width:55vw" data-anim>三个候选的真实画像，与六层架构如何落成六个文件。</p>
+  </div>
+  <div class="foot">
+    <div>时长 ≈8 min · Act I</div>
+    <div>— · —</div>
+  </div>
+</section>
+
+<!-- ========== S9 框架对比 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Framework · 选型</div>
+    <div>L01 · 09 / 23</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>框架选型 · 三个候选的实测画像（≈3 min）</div>
     <h2 class="h-xl" data-anim>为什么是 LangChain 生态</h2>
     <div style="margin-top:4.5vh">
       <div class="rowline" data-anim style="grid-template-columns:10rem 1fr 11rem">
@@ -394,24 +559,55 @@
       </div>
     </div>
     <div class="callout" style="margin-top:4vh" data-anim>
-      分工一句话：<span class="hi">LangChain 负责"能力"，LangGraph 负责"流程"</span>——本课程前 4 讲练能力，后 2 讲练流程。
+      分工一句话：<span class="hi">LangChain 负责"能力"，LangGraph 负责"流程"</span>——前 4 讲练能力，后 2 讲练流程。
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 01 · Framework Choice</div>
+    <div>时长 ≈3 min · 选型</div>
     <div>能力层 × 流程层</div>
   </div>
 </section>
 
-<!-- ========== S5 六层架构 → 主线文件映射 ========== -->
+<!-- ========== S10 关系页 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Framework · 关系</div>
+    <div>L01 · 10 / 23</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>关系 · 不是替代（≈2 min）</div>
+    <h2 class="h-xl" style="margin-bottom:1.5vh" data-anim>LangGraph 不是替代者</h2>
+    <div class="grid-2-6-6">
+      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
+        <div class="ic">LC</div>
+        <div class="t" style="font-size:1.9vw">LangChain · 能力层</div>
+        <div class="d">模型调用、提示词模板、链式组合、工具、记忆、RAG——support-agent 前四讲全部建在它上面</div>
+      </div>
+      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
+        <div class="ic">LG</div>
+        <div class="t" style="font-size:1.9vw">LangGraph · 编排层</div>
+        <div class="d">循环、分支、状态持久化、多节点调度——第 5 课的审核闭环、第 6 课的上线架构靠它</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3.5vh" data-anim>
+      类比一下：<span class="hi">LangChain 是发动机和轮子，LangGraph 是整车的传动与控制系统。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈2 min · 关系</div>
+    <div>能力 × 流程</div>
+  </div>
+</section>
+
+<!-- ========== S11 六层映射 ========== -->
 <section class="slide dark">
   <div class="chrome">
     <div>Architecture · 架构</div>
-    <div>L01 · 05 / 10</div>
+    <div>L01 · 11 / 23</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>六层架构 · 每一层都对应主线项目的一个文件</div>
-    <h2 class="h-xl" style="margin-bottom:2.5vh" data-anim>LangChain 六层 ↔ support-agent 文件映射</h2>
+    <div class="kicker" data-anim>六层架构 · 每层对应主线项目的一个文件（≈3 min）</div>
+    <h2 class="h-xl" style="margin-bottom:2.5vh" data-anim>LangChain 六层 ↔ 文件映射</h2>
     <div>
       <div class="rowline" data-anim style="grid-template-columns:13rem 1fr 12rem">
         <div class="k" style="font-size:1.25vw">L1 模型层</div>
@@ -435,34 +631,97 @@
       </div>
       <div class="rowline" data-anim style="grid-template-columns:13rem 1fr 12rem">
         <div class="k" style="font-size:1.25vw">L5 增强层</div>
-        <div class="v">记忆持久化 + 工具扩展（搜索 / 计算 / 接口）</div>
+        <div class="v">记忆持久化 + 工具扩展</div>
         <div class="m">tools.py · L3</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:13rem 1fr 12rem">
         <div class="k" style="font-size:1.25vw">L6 智能体层</div>
         <div class="v">自主决策、工具选择、任务迭代</div>
-        <div class="m">agent.py / graph.py · L4-L5</div>
+        <div class="m">agent/graph · L4-5</div>
       </div>
     </div>
     <div class="callout" style="margin-top:3.5vh; max-width:74vw" data-anim>
-      到第 6 课，这张表的每一行都会在 support-agent 仓库里<span class="hi">有对应的真实文件</span>。
+      到第 6 课，这张表的每一行都<span class="hi">有对应的真实文件</span>——架构不是 PPT 上的图，是仓库里的目录。
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 01 · Six Layers → Real Files</div>
+    <div>时长 ≈3 min · 架构</div>
     <div>架构落到文件</div>
   </div>
 </section>
 
-<!-- ========== S6 How It Works Step1 依赖 ========== -->
+<!-- ========== S12 幕封 环境 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Act II · 动手环境</div>
+    <div>Act II · 12 / 23</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>ACT II · SETUP（≈18 min 含随练）</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>从零开始</h1>
+    <p class="lead" style="max-width:55vw" data-anim>检查环境 → 装依赖 → 配密钥 → 开追踪 → 跑通 v0。</p>
+  </div>
+  <div class="foot">
+    <div>时长 ≈18 min · Act II</div>
+    <div>— · —</div>
+  </div>
+</section>
+
+<!-- ========== S13 Step0 环境 ========== -->
 <section class="slide light">
   <div class="chrome">
-    <div>How It Works · Step 1</div>
-    <div>L01 · 06 / 10</div>
+    <div>How It Works · Step 0</div>
+    <div>L01 · 13 / 23</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>HOW IT WORKS · 安装依赖</div>
+      <div class="kicker" data-anim>HOW IT WORKS · 环境检查（≈3 min）</div>
+      <h2 class="h-md" data-anim>先确认 Python 与虚拟环境</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim>python3 --version
+<span class="cmt"># 需要 ≥ 3.10</span>
+
+<span class="cmt"># 项目目录里创建并激活虚拟环境</span>
+mkdir support-agent && cd support-agent
+python3 -m venv .venv
+source .venv/bin/activate
+
+<span class="cmt"># 国内加速（可选）</span>
+pip config set global.index-url \
+  https://pypi.tuna.tsinghua.edu.cn/simple</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">坑 · 版本过低</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">macOS 自带 python3 可能是 3.9 → 用 brew 或 pyenv 装 3.10+</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">坑 · 装到全局</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">忘了激活 .venv → 依赖装进系统目录 → 换台机器全崩；认准提示符前的 (.venv)</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">坑 · pip 超时</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">换清华源；公司内网配代理而不是硬扛</div>
+      </div>
+      <div class="callout" data-anim>
+        为什么必须 venv：<span class="hi">langchain 版本迭代快</span>，不同项目可能锁不同版本——隔离是底线。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈3 min · Step 0</div>
+    <div>venv 是底线</div>
+  </div>
+</section>
+
+<!-- ========== S14 Step1 依赖 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>How It Works · Step 1</div>
+    <div>L01 · 14 / 23</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>HOW IT WORKS · 安装依赖（≈4 min）</div>
       <h2 class="h-md" data-anim>四组依赖，各司其职</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 核心框架</span>
 pip install langchain==1.3.0 \
@@ -484,76 +743,173 @@ pip install langsmith</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:9rem 1fr; border-color:rgba(127,127,127,.2)">
         <div class="k" style="font-size:1.15vw">chromadb</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">轻量向量库，落盘持久化，本课程用它建库</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">轻量向量库，落盘持久化</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:9rem 1fr; border-color:rgba(127,127,127,.2)">
         <div class="k" style="font-size:1.15vw">pypdf</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">解析企业 PDF 文档（txt 同理更简单）</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">解析企业 PDF 文档</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:9rem 1fr; border-color:rgba(127,127,127,.2)">
         <div class="k" style="font-size:1.15vw">langsmith</div>
         <div class="v" style="font-size:max(13px,1.05vw)">Agent 的行车记录仪，下一页配置</div>
       </div>
       <div class="callout" data-anim>
-        Python 3.10+，建议 <span style="font-family:var(--mono)">python -m venv .venv</span> 隔离环境。
+        现在多装的 chromadb / pypdf 要到第 3 课才用——<span class="hi">一次装齐，后面不再动环境。</span>
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 01 · Dependencies</div>
+    <div>时长 ≈4 min · Step 1</div>
     <div>pip install × 4</div>
   </div>
 </section>
 
-<!-- ========== S7 How It Works Step2 配置 + LangSmith ========== -->
+<!-- ========== S15 Step2 配置 ========== -->
 <section class="slide dark">
   <div class="chrome">
     <div>How It Works · Step 2</div>
-    <div>L01 · 07 / 10</div>
+    <div>L01 · 15 / 23</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>HOW IT WORKS · 全局配置</div>
+      <div class="kicker" data-anim>HOW IT WORKS · 全局配置（≈4 min）</div>
       <h2 class="h-md" data-anim>模型 + 追踪，一次配齐</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># .env（加入 .gitignore，勿提交）</span>
 OPENAI_API_KEY=sk-你的密钥
 OPENAI_BASE_URL=模型接口地址
 LANGSMITH_TRACING=true
 LANGSMITH_API_KEY=lsv2_你的密钥
-LANGSMITH_PROJECT=support-agent</div>
-      <div class="codeblk" style="margin-top:2vh" data-anim><span class="cmt"># 加载方式（所有脚本开头统一）</span>
+LANGSMITH_PROJECT=support-agent
+
+<span class="cmt"># 同目录建 .env.example（可提交的模板）</span>
+<span class="cmt"># 内容同上，但值全部写成 占位符</span>
+
+<span class="cmt"># 脚本统一开头</span>
 <span class="kw">from</span> dotenv <span class="kw">import</span> load_dotenv
-load_dotenv()  <span class="cmt"># 读入环境变量</span></div>
+load_dotenv()</div>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.45vw">OPENAI_BASE_URL 一换</div>
-        <div class="d">代码零改动接入通义千问 / DeepSeek 等国产模型</div>
+    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">安全三查</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">不进 git（.gitignore）；不进截图（晒屏先脱敏）；不进聊天（贴报错删请求头）</div>
       </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.45vw">LangSmith trace 里你会看到</div>
-        <div class="d" style="font-family:var(--mono); font-size:max(11px,.85vw); opacity:.85">name: "ChatOpenAI"<br>input: 全量提示词<br>output: 模型原始回复<br>total_tokens / latency</div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">BASE_URL 一换</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">代码零改动接入通义千问 / DeepSeek 等国产模型</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">PROJECT 名</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">LangSmith 面板里按项目归档所有 trace，就叫 support-agent</div>
       </div>
       <div class="callout" data-anim>
-        每一次模型调用都留下这五个字段——<span class="hi">后面所有排障都靠它们。</span>
+        泄露过的密钥即使删除提交也<span class="hi">留存在 Git 历史里</span>——泄露 = 立即去平台吊销。
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 01 · .env × LangSmith</div>
-    <div>密钥不进仓库</div>
+    <div>时长 ≈4 min · Step 2</div>
+    <div>.env × 三查</div>
   </div>
 </section>
 
-<!-- ========== S8 Try It：hello_llm.py ========== -->
-<section class="slide light">
+<!-- ========== S16 LangSmith 面板 ========== -->
+<section class="slide dark">
   <div class="chrome">
-    <div>Try It · 交付 v0</div>
-    <div>L01 · 08 / 10</div>
+    <div>How It Works · Tracing</div>
+    <div>L01 · 16 / 23</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>TRY IT · 保存为 hello_llm.py</div>
+      <div class="kicker" data-anim>HOW IT WORKS · LangSmith（≈3 min）</div>
+      <h2 class="h-md" data-anim>一条 trace 里你能看到什么</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 每次模型调用自动上报一条 run：</span>
+name:         ChatOpenAI
+input:        全量提示词（含 system）
+output:       模型原始回复
+total_tokens: 42        <span class="cmt"># 本次花了多少</span>
+latency:      1.8s      <span class="cmt"># 花了多久</span>
+
+<span class="cmt"># 面板结构（smith.langchain.com）：</span>
+<span class="cmt"># 左栏   项目列表 → support-agent</span>
+<span class="cmt"># 中栏   run 列表（按时间倒序）</span>
+<span class="cmt"># 右栏   单条 run 详情：输入输出树</span>
+<span class="cmt">#        + 时间线 + token 计量</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">为什么从第一行代码就开</div>
+        <div class="d">后面每一课的排障（工具没被调、检索失效、循环卡死）<span class="hi">全都依赖 trace 取证</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">它是免费的课代表</div>
+        <div class="d">个人开发档位免费额度足够本课程全部实验</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">生产也用它</div>
+        <div class="d">第 6 课的四项验收指标（命中率/过审率/延迟/成本）全部从 trace 统计</div>
+      </div>
+      <div class="callout" data-anim>
+        <span class="hi">不开追踪的 Agent 开发，等于闭眼开车。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈3 min · LangSmith</div>
+    <div>五个字段 · 三个面板区</div>
+  </div>
+</section>
+
+<!-- ========== S17 课堂随练① ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Practice · 随练一</div>
+    <div>L01 · 17 / 23</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>课堂随练① · 现场动手（≈5 min）</div>
+      <h2 class="h-md" data-anim>任务卡：环境就绪</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 依次完成：</span>
+<span class="cmt"># ① 建 venv 并激活（提示符出现 (.venv)）</span>
+<span class="cmt"># ② 装齐 4 组依赖</span>
+<span class="cmt"># ③ 写 .env + .env.example</span>
+<span class="cmt"># ④ git init 并确认 .env 被 ignore：</span>
+git check-ignore .env
+<span class="cmt">#    输出 .env 即成功</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">报错 401</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">Key 错 / 忘了 load_dotenv() / .env 不在运行目录</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">报错 timeout</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">BASE_URL 不通——curl 一下接口地址先验网络</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">ModuleNotFoundError</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">venv 没激活——看提示符，重跑 source 命令</div>
+      </div>
+      <div class="callout" data-anim>
+        完成举手示意；<span class="hi">这一步没通，后面全部停摆</span>——助教优先处理。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈5 min · 随练①</div>
+    <div>报错速查 × 3</div>
+  </div>
+</section>
+
+<!-- ========== S18 Try It 脚本 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Try It · 交付 v0</div>
+    <div>L01 · 18 / 23</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>TRY IT · 保存为 hello_llm.py（≈4 min）</div>
       <h2 class="h-md" data-anim>v0 · 完整脚本（15 行）</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="str">"""support-agent · v0 · 环境验证"""</span>
 <span class="kw">import</span> os
@@ -574,86 +930,173 @@ llm = ChatOpenAI(
     res = llm.invoke(<span class="str">"用一句话介绍 AI Agent"</span>)
     <span class="kw">print</span>(res.content)</div>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2vh; justify-content:center">
-      <div>
-        <div class="code-cap">运行命令</div>
-        <div class="codeblk" data-anim>python hello_llm.py</div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">assert 是启动哨兵</div>
+        <div class="d">缺密钥在启动瞬间报错——fail fast 习惯从 15 行就养成（第 6 课升级成 config.py）</div>
       </div>
-      <div>
-        <div class="code-cap">示例输出（gpt-4o-mini @ 0.2，措辞因模型而异）</div>
-        <div class="codeblk" data-anim><span class="out">AI Agent 是能自主感知任务、调用工具、
-并根据执行结果迭代修正、直至完成
-目标的智能系统。</span></div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">temperature=0.2 先抄后懂</div>
+        <div class="d">下一页你会亲手验证它的效果；timeout=30 是网络保险丝</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">res.content 是什么</div>
+        <div class="d">模型回复对象里的纯文本字段——tool_calls 也在同一个对象上，第 4 课见</div>
       </div>
       <div class="callout" data-anim>
-        <span class="hi">验收标准：</span>终端打出这句话，且 LangSmith 面板出现一条 name="ChatOpenAI" 的 trace。
+        运行 <span style="font-family:var(--mono)">python hello_llm.py</span> —— 先猜结果，看下一页。
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 01 · v0 Delivered</div>
-    <div>python hello_llm.py</div>
+    <div>时长 ≈4 min · v0 脚本</div>
+    <div>15 行</div>
   </div>
 </section>
 
-<!-- ========== S9 金句 + Changelog ========== -->
+<!-- ========== S19 猜输出互动 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Try It · 猜输出</div>
+    <div>L01 · 19 / 23</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>互动 · 先猜再看（≈2 min）</div>
+      <h2 class="h-md" data-anim>连跑 3 次，输出会一样吗？</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="out">$ python hello_llm.py</span>
+AI Agent 是能自主感知任务、调用工具、
+并根据执行结果迭代修正、直至完成
+目标的智能系统。
+
+<span class="out">$ python hello_llm.py</span>
+AI Agent 是能自主感知任务、调用工具、
+并根据执行结果迭代修正、直至完成
+目标的智能系统。
+
+<span class="cmt"># 三次基本一致（措辞可能微调）</span>
+<span class="cmt"># —— 这就是 temperature=0.2 的效果</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">举手答案</div>
+        <div class="d">多数人猜"每次不同"——因为体验过聊天模型的发散；<span class="hi">参数可控性正是 API 与聊天的区别</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">为什么重要</div>
+        <div class="d">客服场景需要"可复现"：同一问题今天明天必须答得一致——第 2 课专门讲这个参数</div>
+      </div>
+      <div class="callout" data-anim>
+        把 0.2 改成 0.9 再跑 3 次——<span class="hi">发散程度肉眼可见</span>，这个实验留作课后彩蛋。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈2 min · 猜输出</div>
+    <div>可复现性初体验</div>
+  </div>
+</section>
+
+<!-- ========== S20 LangSmith 验证 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Try It · 验证 trace</div>
+    <div>L01 · 20 / 23</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>TRY IT · 验收第二步（≈2 min）</div>
+      <h2 class="h-md" data-anim>去面板找到你的第一条 trace</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 三步操作：</span>
+<span class="cmt"># ① 打开 smith.langchain.com</span>
+<span class="cmt">#    左栏选项目 support-agent</span>
+
+<span class="cmt"># ② 中栏点最新一条 run</span>
+<span class="cmt">#    （就是刚才那次 hello_llm）</span>
+
+<span class="cmt"># ③ 右栏展开查看：</span>
+<span class="cmt">#    input  → 发给模型的完整提示词</span>
+<span class="cmt">#    output → 你终端看到的那句话</span>
+<span class="cmt">#    tokens / latency → 记下数字</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">v0 验收标准（完整版）</div>
+        <div class="d">终端输出定义句 + 面板出现 name="ChatOpenAI" 的 trace——<span class="hi">两个都过才算 v0 达成</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">看不到 trace？</div>
+        <div class="d">按顺序查：LANGSMITH_TRACING=true 没配 → API Key 错 → PROJECT 名对不上（左栏选错项目）</div>
+      </div>
+      <div class="callout" data-anim>
+        从这条 trace 开始，<span class="hi">你写的每一次模型调用都有据可查</span>——这就是课程的方法论底座。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈2 min · 验证</div>
+    <div>面板三步</div>
+  </div>
+</section>
+
+<!-- ========== S21 changelog + 金句 ========== -->
 <section class="slide hero light" data-animate="quote">
   <div class="chrome">
     <div>What's Next · 小结</div>
-    <div>L01 · 09 / 10</div>
+    <div>L01 · 21 / 23</div>
   </div>
   <div class="frame" style="display:grid; gap:4vh; align-content:center; min-height:78vh">
-    <div class="kicker" data-anim>QUOTE · 本课金句</div>
-    <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:4.8vw; line-height:1.25; letter-spacing:-.01em; max-width:80vw">
+    <div class="kicker" data-anim>QUOTE · 本课金句（≈2 min）</div>
+    <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:4.6vw; line-height:1.25; letter-spacing:-.01em; max-width:80vw">
       <span data-anim="line" style="display:block">先把循环跑通，</span>
       <span data-anim="line" style="display:block">再谈智能。</span>
     </blockquote>
     <div class="meta-row" data-anim style="max-width:78vw">
       <span class="badge">v0 环境就绪 ✓</span><span>→</span><span class="badge">v1 记得住你的助手 · 第 2 课</span>
     </div>
-    <p class="lead" style="max-width:58vw; opacity:.65" data-anim>
-      下一课给 v0 装上提示词模板与记忆——让它重启之后还记得你说过什么。
+    <p class="lead" style="max-width:60vw; opacity:.65" data-anim>
+      回头看开场三问：切换损耗有了量化方案；Q2 的字段叫 tool_calls；Q3 的密钥已安全落位。下一课给 v0 装上模板与记忆。
     </p>
   </div>
   <div class="foot">
-    <div>Lesson 01 · Changelog</div>
+    <div>时长 ≈2 min · Changelog</div>
     <div>v0 ✓</div>
   </div>
 </section>
 
-<!-- ========== S10 习题 ========== -->
+<!-- ========== S22 习题 ========== -->
 <section class="slide light">
   <div class="chrome">
     <div>Homework · 习题</div>
-    <div>L01 · 10 / 10</div>
+    <div>L01 · 22 / 23</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>HOMEWORK · 每题带验收标准</div>
+    <div class="kicker" data-anim>HOMEWORK · 每题带验收标准（课后 ≈40 min）</div>
     <h2 class="h-xl" data-anim>第 1 课习题</h2>
     <div style="margin-top:3.5vh; display:flex; flex-direction:column">
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q1</div>
-        <div class="v">【选择】模型返回 <b>tool_calls</b> 而不是纯文本时，正确的循环动作是？&nbsp;A. 直接输出给用户&nbsp;B. 执行工具并把结果回填给模型&nbsp;C. 退出循环&nbsp;D. 重新提问</div>
+        <div class="v">【选择】模型返回 tool_calls 而不是纯文本时，正确的循环动作是？&nbsp;A. 直接输出给用户&nbsp;B. 执行工具并把结果回填给模型&nbsp;C. 退出循环&nbsp;D. 重新提问</div>
         <div class="qtag">选择</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q2</div>
-        <div class="v">【简答】"人肉循环"的三个损耗环节是什么？Agent 闭环分别用哪个组件替代它们？</div>
+        <div class="v">【简答】"人肉循环"的三个损耗环节是什么？Agent 闭环分别用哪个环节的自动化替代它们？</div>
         <div class="qtag">简答</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q3</div>
-        <div class="v">【简答】LangChain 六层中，哪两层在主线项目里共同落在 chat.py？数据层对应哪个文件？</div>
+        <div class="v">【简答】六层架构中哪两层共同落在 chat.py？数据层对应哪个文件？为什么说"架构不是图，是仓库目录"？</div>
         <div class="qtag">简答</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q4</div>
-        <div class="v">【实操】跑通 v0：建 .env → 装 4 组依赖 → 保存 hello_llm.py → 运行。<b>验收：</b>终端输出 Agent 定义一句话 + LangSmith 面板出现一条 ChatOpenAI trace（截图入档）。</div>
+        <div class="v">【实操】完整跑通 v0 并做温度实验：把 temperature 改成 0.9 连跑 3 次。<b>验收：</b>0.2 版三次输出一致 + LangSmith trace 截图；0.9 版记录三次输出的差异。</div>
         <div class="qtag">实操</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q5</div>
-        <div class="v">【思考】把 BASE_URL 换成国产模型地址后重跑 v0：输出会有变化吗？trace 会有变化吗？为什么"换模型不改代码"对企业很重要？</div>
+        <div class="v">【思考】把 BASE_URL 换成国产模型地址重跑：输出会变吗？trace 会变吗？"换模型不改代码"对企业的三个价值是什么？</div>
         <div class="qtag">思考</div>
       </div>
     </div>
@@ -663,6 +1106,29 @@ llm = ChatOpenAI(
     <div>Q4 未验收通过，先不要进第 2 课</div>
   </div>
 </section>
+
+<!-- ========== S23 结尾预告 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>下一课 · Next</div>
+    <div>Lesson 02 / 06</div>
+  </div>
+  <div class="frame" style="display:grid; gap:4.5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>NEXT · 第 2 课预告（时长 ≈1 min）</div>
+    <h1 class="h-hero" style="font-size:8vw" data-anim>30 行</h1>
+    <p class="lead" style="max-width:58vw" data-anim>
+      下一课交付 v1：30 行代码，一个记得住你上一句话的助手——模型 · 提示词 · 链 · 记忆四大模块实战。
+    </p>
+    <div class="meta-row" data-anim>
+      <span>ChatOpenAI</span><span>·</span><span>PromptTemplate</span><span>·</span><span>LLMChain</span><span>·</span><span>Memory</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>下课前 · 完成第 1 课习题</div>
+    <div>— 第 1 课 完 · 60 min —</div>
+  </div>
+</section>
+
 
 </div>
 

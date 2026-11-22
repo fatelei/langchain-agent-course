@@ -252,31 +252,64 @@
     <div>Lesson 05 / 06</div>
   </div>
   <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>第 5 课 · LangGraph 状态机</div>
+    <div class="kicker" data-anim>第 5 课 · 60 分钟 · LangGraph 状态机</div>
     <h1 class="h-hero" data-anim>审核不过，就重来</h1>
-    <h2 class="h-sub" data-anim>StateGraph × 条件路由 × 循环防护</h2>
+    <h2 class="h-sub" data-anim>StateGraph × 条件路由 × 循环防护 × Supervisor 一瞥</h2>
     <div class="meta-row" data-anim>
       <span class="badge">v3 自主决策 ✓</span><span>→</span><span class="badge">本课交付 v4 · graph.py</span>
     </div>
     <p class="lead" style="max-width:62vw" data-anim>
-      ReAct 塞不进"质检员"。换 LangGraph：把流程画成图，答案不过审就自动重写，崩了还能续跑。
+      ReAct 塞不进"质检员"。换 LangGraph：流程画成图，答案不过审自动重写，崩了还能续跑。
     </p>
   </div>
   <div class="foot">
-    <div>v4 = 流程层重构</div>
+    <div>时长 ≈1 min · v4 = 流程层重构</div>
     <div>— 第 5 课 —</div>
   </div>
 </section>
 
-<!-- ========== S2 The Problem ========== -->
+<!-- ========== S2 上讲回顾 ========== -->
 <section class="slide light">
   <div class="chrome">
+    <div>Review · 上讲回顾</div>
+    <div>L05 · 02 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>REVIEW · 快问快答（≈4 min）</div>
+    <h2 class="h-xl" data-anim>先回收第 4 课的三道题</h2>
+    <div style="margin-top:3.5vh">
+      <div class="rowline" data-anim style="grid-template-columns:16rem 1fr">
+        <div class="k" style="font-size:1.25vw">问 · 停止条件</div>
+        <div class="v">ReAct 循环什么时候停？<span style="opacity:.55">—— 模型不再产生 tool_calls，输出 Final Answer</span></div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:16rem 1fr">
+        <div class="k" style="font-size:1.25vw">问 · 账单</div>
+        <div class="v">一轮 Agent 调用 token 增长最快的是哪项？<span style="opacity:.55">—— 历史 + scratchpad（约 1100）</span></div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:16rem 1fr">
+        <div class="k" style="font-size:1.25vw">问 · 诊断顺序</div>
+        <div class="v">"模型不调工具"的三步排查？<span style="opacity:.55">—— 轨迹 → 注入 → 说明书</span></div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3.5vh" data-anim>
+      v3 已经能"自己调工具"——但要在答案出门前<span class="hi">加一道质检并允许重写</span>，ReAct 就不够了。
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈4 min · Review</div>
+    <div>承上启下</div>
+  </div>
+</section>
+
+<!-- ========== S3 The Problem ========== -->
+<section class="slide dark">
+  <div class="chrome">
     <div>The Problem · 痛点</div>
-    <div>L05 · 02 / 11</div>
+    <div>L05 · 03 / 25</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>THE PROBLEM · 质检员塞不进 ReAct</div>
+      <div class="kicker" data-anim>THE PROBLEM · 质检员塞不进 ReAct（≈3 min）</div>
       <h2 class="h-md" data-anim>while 嵌套地狱</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 在 v3 外面套"质检重写"？</span>
 <span class="kw">for</span> attempt <span class="kw">in</span> range(<span class="str">3</span>):
@@ -291,36 +324,72 @@
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
         <div class="k" style="font-size:1.15vw">嵌套地狱</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">循环套循环套重试，控制流与业务逻辑搅成一团</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">循环套重试套异常，控制流与业务逻辑搅成一团</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
-        <div class="k" style="font-size:1.15vw">状态无处安放</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">context / answer / 审核结果散在各层局部变量里，函数签名越长越乱</div>
+        <div class="k" style="font-size:1.15vw">状态无处放</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">context / answer / 审核结果散在各层局部变量，函数签名越长越乱</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
-        <div class="k" style="font-size:1.15vw">崩了全重来</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">第 4 步异常 → 整条流程从头跑——检索、生成的 token 全部白烧</div>
+        <div class="k" style="font-size:1.15vw">分支不可视</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">"不过审走哪条路"藏在 if 里——新人读代码三天才敢改</div>
       </div>
       <div class="callout" data-anim>
-        根因：ReAct 是"工具循环"，但你的业务是<span class="hi">"带质检分支的多阶段流程"</span>——需要流程编排层。
+        根因：ReAct 是"工具循环"，你的业务是<span class="hi">带质检分支的多阶段流程</span>——需要流程编排层。
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 05 · The Problem</div>
+    <div>时长 ≈3 min · 问题</div>
     <div>工具循环 ≠ 业务流程</div>
   </div>
 </section>
 
-<!-- ========== S3 The Solution：概念映射 ========== -->
-<section class="slide dark">
+<!-- ========== S4 崩溃重来成本 ========== -->
+<section class="slide light">
   <div class="chrome">
-    <div>The Solution · 概念映射</div>
-    <div>L05 · 03 / 11</div>
+    <div>The Problem · 代价</div>
+    <div>L05 · 04 / 25</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>THE SOLUTION · 六个概念，每个都落到 v4 的具体位置</div>
-    <h2 class="h-xl" style="margin-bottom:2.5vh" data-anim>LangGraph 概念 ↔ graph.py 映射表</h2>
+    <div class="kicker" data-anim>THE PROBLEM · 崩溃重来的账单（≈3 min）</div>
+    <h2 class="h-xl" data-anim>第 4 步崩了，前 3 步白跑</h2>
+    <div style="margin-top:3.5vh">
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr 12rem">
+        <div class="k" style="font-size:1.3vw">v3 单问成本</div>
+        <div class="v">约 2 轮循环 ≈ ¥0.004（第 4 课账单）</div>
+        <div class="m">基线</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr 12rem">
+        <div class="k" style="font-size:1.3vw">第 4 步崩溃后</div>
+        <div class="v">无存档 → 从头重跑：检索、第 1 轮生成全部重来，token 双倍烧</div>
+        <div class="m">×2 起步</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr 12rem">
+        <div class="k" style="font-size:1.3vw">高峰期连锁</div>
+        <div class="v">1000 日活 × 崩溃率 5% = 每天 150 次全量重跑——白烧 ¥0.45/天，还拖慢所有人</div>
+        <div class="m">复利恶化</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3.5vh" data-anim>
+      需求清单由此得出：<span class="hi">分步执行 + 中间存档 + 条件跳转</span>——这就是 LangGraph 的三个卖点。
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈3 min · 代价</div>
+    <div>无存档 = 白烧</div>
+  </div>
+</section>
+
+<!-- ========== S5 概念映射表 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>The Solution · 概念</div>
+    <div>L05 · 05 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>THE SOLUTION · 六个概念各落到 v4 位置（≈4 min）</div>
+    <h2 class="h-xl" style="margin-bottom:2.5vh" data-anim>LangGraph 概念 ↔ graph.py 映射</h2>
     <div>
       <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 15rem">
         <div class="k" style="font-size:1.25vw">State 状态</div>
@@ -330,45 +399,62 @@
       <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 15rem">
         <div class="k" style="font-size:1.25vw">Node 节点</div>
         <div class="v">单一职责函数：读状态 → 做事 → 返回局部更新</div>
-        <div class="m" style="font-family:var(--mono)">retrieve / generate / review</div>
+        <div class="m" style="font-family:var(--mono)">retrieve/generate/review</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 15rem">
-        <div class="k" style="font-size:1.25vw">固定边 Edge</div>
-        <div class="v">永远走的下游，主链路</div>
+        <div class="k" style="font-size:1.25vw">固定边</div>
+        <div class="v">永远走的下游主链路</div>
         <div class="m" style="font-family:var(--mono)">START→retrieve→generate→review</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 15rem">
         <div class="k" style="font-size:1.25vw">条件边</div>
-        <div class="v">读状态、返回标签、跳到对应节点——<span class="hi">循环在这里诞生</span></div>
+        <div class="v">读状态、返回标签、跳对应节点——<span class="hi">循环在这里诞生</span></div>
         <div class="m" style="font-family:var(--mono)">route_review</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 15rem">
-        <div class="k" style="font-size:1.25vw">START / END</div>
+        <div class="k" style="font-size:1.25vw">START/END</div>
         <div class="v">图的入口与出口哨兵</div>
         <div class="m" style="font-family:var(--mono)">langgraph.graph</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 15rem">
-        <div class="k" style="font-size:1.25vw">compile / invoke</div>
-        <div class="v">编译成可执行工作流；传初始状态，返回最终快照</div>
+        <div class="k" style="font-size:1.25vw">compile/invoke</div>
+        <div class="v">编译成可执行工作流；传初始状态返回最终快照</div>
         <div class="m" style="font-family:var(--mono)">graph.compile()</div>
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 05 · Concept Map</div>
-    <div>概念落到 v4 代码</div>
+    <div>时长 ≈4 min · 概念</div>
+    <div>概念落到代码</div>
   </div>
 </section>
 
-<!-- ========== S4 Step1 State ========== -->
+<!-- ========== S6 幕封 定状态 ========== -->
+<section class="slide hero light">
+  <div class="chrome">
+    <div>Act I · 状态与节点</div>
+    <div>Act I · 06 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>ACT I · STATE &amp; NODES（≈18 min 含随练）</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>先把状态定下来</h1>
+    <p class="lead" style="max-width:55vw" data-anim>State 四字段 · add_messages 合并规则 · 三个节点逐一细讲。</p>
+  </div>
+  <div class="foot">
+    <div>时长 ≈18 min · Act I</div>
+    <div>— · —</div>
+  </div>
+</section>
+
+<!-- ========== S7 State 定义 ========== -->
 <section class="slide light">
   <div class="chrome">
-    <div>How It Works · Step 1</div>
-    <div>L05 · 04 / 11</div>
+    <div>How It Works · State</div>
+    <div>L05 · 07 / 25</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>HOW IT WORKS · 定义状态</div>
+      <div class="kicker" data-anim>HOW IT WORKS · 定义状态（≈4 min）</div>
       <h2 class="h-md" data-anim>先设计 State，再写图</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">from</span> typing <span class="kw">import</span> TypedDict, Annotated, Sequence
 <span class="kw">from</span> langchain_core.messages <span class="kw">import</span> \
@@ -383,16 +469,16 @@
     </div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.45vw">四字段 = 业务流程图</div>
-        <div class="d">对话史 / 检索资料 / 当前答案 / 审核位——谁写谁读一目了然，这就是流程的数据底座</div>
+        <div class="t" style="font-size:1.45vw">四字段 = 流程图</div>
+        <div class="d">对话史 / 检索资料 / 当前答案 / 审核位——谁写谁读一目了然</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.45vw">add_messages 合并规则</div>
-        <div class="d">节点返回 {"messages": [msg]} 时<span class="hi">追加而非覆盖</span>——多轮对话的正确累积方式；去掉它，每轮历史只剩最后一条</div>
+        <div class="t" style="font-size:1.45vw">字段即契约</div>
+        <div class="d">节点之间靠字段交接，<span class="hi">不需要口头约定参数顺序</span>——第 3 页"状态无处放"的解法</div>
       </div>
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.45vw">局部更新原则</div>
-        <div class="d">节点只返回自己负责的字段，框架负责合并进全局——节点之间零耦合</div>
+        <div class="d">节点只返回自己负责的字段，框架合并进全局——节点间零耦合</div>
       </div>
       <div class="callout" data-anim>
         <span class="hi">设计工作流 = 设计 State</span>：字段定了，图的形状就定了。
@@ -400,38 +486,153 @@
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 05 · SupportState</div>
-    <div>TypedDict × add_messages</div>
+    <div>时长 ≈4 min · State</div>
+    <div>字段即契约</div>
   </div>
 </section>
 
-<!-- ========== S5 Step2 三节点 ========== -->
+<!-- ========== S8 add_messages ========== -->
 <section class="slide dark">
   <div class="chrome">
-    <div>How It Works · Step 2</div>
-    <div>L05 · 05 / 11</div>
+    <div>How It Works · 合并规则</div>
+    <div>L05 · 08 / 25</div>
   </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>HOW IT WORKS · 三个节点函数</div>
-    <h2 class="h-md" data-anim>每个节点只做一件事</h2>
-    <div class="codeblk" style="margin-top:2vh" data-anim><span class="kw">def</span> retrieve_node(state) -> dict:
-    <span class="str">"""检索：取最新问题 → 查库 → 写回 context"""</span>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>HOW IT WORKS · add_messages 对照（≈4 min）</div>
+      <h2 class="h-md" data-anim>有它 vs 没它</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 有 add_messages（追加合并）</span>
+轮 1 generate 返回 [("ai", 答案A)]
+轮 2 generate 返回 [("ai", 答案B)]
+messages = [user问题, 答案A, 答案B] <span class="out">✓</span>
+<span class="cmt"># 历史：模型知道"上一稿被拒了"</span>
+
+<span class="cmt"># 没有（默认覆盖）</span>
+轮 2 返回 [("ai", 答案B)]
+messages = [user问题, 答案B] <span class="out">✗</span>
+<span class="cmt"># 答案A 消失：模型不知道重写过，</span>
+<span class="cmt"># 审核也失去了对照物</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">一句话理解</div>
+        <div class="d">add_messages 把 messages 字段的默认行为从"替换"改成"追加"——<span class="hi">多轮对话的正确累积方式</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">审核闭环依赖它</div>
+        <div class="d">第 2 轮 generate 能"知道上一稿被拒"，靠的就是追加下来的完整历史</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">别的字段不用加</div>
+        <div class="d">context/answer/review_pass 天然是"最新值覆盖"语义——只有消息列表需要追加</div>
+      </div>
+      <div class="callout" data-anim>
+        <span class="hi">验证方法：把 Annotated 那行改成普通 str 类型注解，重跑看 messages 少了什么。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈4 min · 合并</div>
+    <div>追加 vs 覆盖</div>
+  </div>
+</section>
+
+<!-- ========== S9 retrieve 节点 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>How It Works · Node 1</div>
+    <div>L05 · 09 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>HOW IT WORKS · 节点三要素（≈3 min）</div>
+      <h2 class="h-md" data-anim>retrieve_node：最小完整示例</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> retrieve_node(state) -> dict:
+    <span class="str">"""检索：取最新问题 → 查库 → 写回"""</span>
     q = state[<span class="str">"messages"</span>][-<span class="str">1</span>].content
     docs = retriever.invoke(q)
     <span class="kw">return</span> {<span class="str">"context"</span>: <span class="str">"\n---\n"</span>.join(
-        d.page_content <span class="kw">for</span> d <span class="kw">in</span> docs)}
+        d.page_content <span class="kw">for</span> d <span class="kw">in</span> docs)}</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">三要素① 读状态</div>
+        <div class="d">messages[-1] 取最新用户问题——注意是"最后一轮"，不是全部历史</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">三要素② 做事</div>
+        <div class="d">调 v2 的 retriever——节点内部可以用前面任何一课的成果</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">三要素③ 局部更新</div>
+        <div class="d">只返回 {"context": ...}——不碰 answer，不碰 review_pass</div>
+      </div>
+      <div class="callout" data-anim>
+        <span class="hi">记住这三要素，剩下的节点只是"换一件事做"。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈3 min · Node 1</div>
+    <div>读 → 做 → 更新</div>
+  </div>
+</section>
 
-<span class="kw">def</span> generate_node(state) -> dict:
+<!-- ========== S10 generate 节点 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>How It Works · Node 2</div>
+    <div>L05 · 10 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>HOW IT WORKS · 生成节点（≈3 min）</div>
+      <h2 class="h-md" data-anim>generate_node：返回两个字段</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> generate_node(state) -> dict:
     <span class="str">"""生成：基于资料写答案"""</span>
     prompt = customer_prompt.format(
         question=state[<span class="str">"messages"</span>][-<span class="str">1</span>].content,
         context=state[<span class="str">"context"</span>])
     answer = llm.invoke(prompt).content
     <span class="kw">return</span> {<span class="str">"answer"</span>: answer,
-            <span class="str">"messages"</span>: [(<span class="str">"ai"</span>, answer)]}
+            <span class="str">"messages"</span>: [(<span class="str">"ai"</span>, answer)]}</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">prompt 用 v1 的模板</div>
+        <div class="d">question + context 双变量——正是第 2 课 ChatPromptTemplate 的 direct 应用</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">为什么返回两个字段</div>
+        <div class="d">answer 给 review 用（独立字段，好取）；messages 给历史累积（add_messages 追加）——<span class="hi">同一信息两种身份</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">重写时看到什么</div>
+        <div class="d">第 2 轮进来时 messages 已含第 1 稿——模板里加一句"上一稿可能不完整"效果更好</div>
+      </div>
+      <div class="callout" data-anim>
+        system 铁律不变：<span class="hi">"基于资料、禁止编造"从 v1 一路带到 v4。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈3 min · Node 2</div>
+    <div>answer + messages 双写</div>
+  </div>
+</section>
 
-<span class="kw">def</span> review_node(state) -> dict:
-    <span class="str">"""审核：另一个 LLM 调用当质检员"""</span>
+<!-- ========== S11 review 节点 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>How It Works · Node 3</div>
+    <div>L05 · 11 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>HOW IT WORKS · 审核节点（≈4 min）</div>
+      <h2 class="h-md" data-anim>review_node：质检员是另一个 LLM 调用</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> review_node(state) -> dict:
+    <span class="str">"""审核：判断答案是否合规"""</span>
     res = llm.invoke(f<span class="str">"""审核回答是否合规：
 1) 无幻觉：是否都能在资料中找到
 2) 贴合问题：是否回答了用户所问
@@ -440,22 +641,99 @@
 仅返回 True/False"""</span>)
     <span class="kw">return</span> {<span class="str">"review_pass"</span>:
         res.content.strip() == <span class="str">"True"</span>}</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">为什么单独一次调用</div>
+        <div class="d">干净的上下文 = 独立视角——生成模型"自审"会偏袒自己，<span class="hi">换一次调用当外审</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">资料截断到 800</div>
+        <div class="d">审核只需要"答案是否在资料里"，不必全文——省一半 token（第 6 课账单已计入）</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">强约束输出</div>
+        <div class="d">"仅返回 True/False" + strip() 比较——让审核结果可程序化判断</div>
+      </div>
+      <div class="callout" data-anim>
+        审核标准是<span class="hi">业务可插拔的</span>：下页随练就让你加第三条。
+      </div>
+    </div>
   </div>
   <div class="foot">
-    <div>Lesson 05 · Three Nodes</div>
-    <div>读状态 → 做事 → 局部更新</div>
+    <div>时长 ≈4 min · Node 3</div>
+    <div>外审 × 强约束输出</div>
   </div>
 </section>
 
-<!-- ========== S6 Step3 连边 ========== -->
-<section class="slide light">
+<!-- ========== S12 随练⑥ ========== -->
+<section class="slide dark">
   <div class="chrome">
-    <div>How It Works · Step 3</div>
-    <div>L05 · 06 / 11</div>
+    <div>Practice · 随练六</div>
+    <div>L05 · 12 / 25</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>HOW IT WORKS · 连边 + 编译</div>
+      <div class="kicker" data-anim>课堂随练⑥ · 现场动手（≈4 min）</div>
+      <h2 class="h-md" data-anim>给质检员加一条新规矩</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 在 review_node 的审核清单里加：</span>
+<span class="str">"""审核回答是否合规：
+1) 无幻觉：是否都能在资料中找到
+2) 贴合问题：是否回答了用户所问
+3) 含免责声明：涉及保修/退款的答案
+   必须包含"具体以官方条款为准"
+资料：{...}
+回答：{...}
+仅返回 True/False"""</span>
+
+<span class="cmt"># 测试：问"保修多久"，观察几轮过审</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">预期现象</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">第 1 轮多半 False（没有声明）→ 第 2 轮带上声明过审——审核"长牙"了</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">业务价值</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">合规要求变更时只改这一个函数——<span style="font-weight:700">审核规则与生成逻辑解耦</span></div>
+      </div>
+      <div class="callout" data-anim>
+        <span class="hi">这就是第 6 课大作业②的原型</span>——课上做完，作业直接少一半。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈4 min · 随练⑥</div>
+    <div>规则可插拔</div>
+  </div>
+</section>
+
+<!-- ========== S13 幕封 连成图 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Act II · 连成图</div>
+    <div>Act II · 13 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>ACT II · GRAPH（≈16 min 含随练）</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>连成一张图</h1>
+    <p class="lead" style="max-width:55vw" data-anim>一条条件边 · 运行实录 · LangSmith 调用树 · 三道保险丝。</p>
+  </div>
+  <div class="foot">
+    <div>时长 ≈16 min · Act II</div>
+    <div>— · —</div>
+  </div>
+</section>
+
+<!-- ========== S14 连边 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>How It Works · 连边</div>
+    <div>L05 · 14 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>HOW IT WORKS · 连边 + 编译（≈4 min）</div>
       <h2 class="h-md" data-anim>一条条件边，图就活了</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> route_review(state) -> str:
     <span class="kw">return</span> <span class="str">"end"</span> <span class="kw">if</span> state[<span class="str">"review_pass"</span>] \
@@ -480,37 +758,84 @@ workflow = graph.compile()</div>
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.45vw">图的形状</div>
         <div class="d" style="font-family:var(--mono); font-size:max(12px,.9vw); opacity:.85; white-space:pre">START → retrieve → generate
-                     ↑          ↓
-                     └── review ─┴→ END</div>
+             ↑          ↓
+             └── review ─┴→ END</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.45vw">映射表第三个参数</div>
-        <div class="d">"generate" 指回生成节点——<span class="hi">审核不过就重写，循环就这样声明式地表达出来了</span>，没有任何 while</div>
+        <div class="t" style="font-size:1.45vw">对比第 3 页嵌套地狱</div>
+        <div class="d">控制流从代码行变成图的边——加新分支 = 加一条边，<span class="hi">不动现有节点</span></div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.45vw">对比第 2 页的嵌套地狱</div>
-        <div class="d">控制流从代码行变成图的边——加一条新分支 = 加一条边，不动现有节点</div>
+        <div class="t" style="font-size:1.45vw">"分支不可视"的解法</div>
+        <div class="d">现在"不过审走哪"写在一行声明里——新人 30 秒读懂流程</div>
       </div>
       <div class="callout" data-anim>
-        <span class="hi">验收标准：</span>画出（或说出）这张图的三条固定边和一条条件边。
+        <span class="hi">验收：画出三条固定边和一条条件边。</span>
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 05 · Conditional Edge</div>
+    <div>时长 ≈4 min · 连边</div>
     <div>3 固定边 + 1 条件边</div>
   </div>
 </section>
 
-<!-- ========== S7 Step4 运行实录 ========== -->
+<!-- ========== S15 条件边机制专页 ========== -->
 <section class="slide dark">
   <div class="chrome">
-    <div>How It Works · Step 4</div>
-    <div>L05 · 07 / 11</div>
+    <div>How It Works · 机制</div>
+    <div>L05 · 15 / 25</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>TRY IT · 真实运行（示例输出）</div>
+      <div class="kicker" data-anim>机制专页 · 条件边怎么跳（≈4 min）</div>
+      <h2 class="h-md" data-anim>标签 → 映射表 → 目标节点</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 三段式工作流：</span>
+<span class="cmt"># ① 路由函数读状态，返回"标签"</span>
+route_review(state) -> <span class="str">"end"</span> | <span class="str">"generate"</span>
+
+<span class="cmt"># ② 映射表把标签翻译成"目标节点名"</span>
+{<span class="str">"end"</span>: END, <span class="str">"generate"</span>: <span class="str">"generate"</span>}
+<span class="cmt">#     ↑标签      ↑add_node 注册的名字！</span>
+
+<span class="cmt"># ③ 框架按目标节点继续执行</span>
+
+<span class="cmt"># 高频错误：映射值写成了函数名/变量名</span>
+<span class="cmt">#   → 编译期报错：找不到该节点</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">与 add_edge 的区别</div>
+        <div class="d">固定边不看状态；条件边<span class="hi">每次执行时现算</span>——同一节点不同状态走不同后继</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">标签只是中间人</div>
+        <div class="d">返回 "xyz" 但映射表里没有 "xyz" → 报错——<span class="hi">标签和映射表必须成对设计</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">信号表的回声</div>
+        <div class="d">第 1 课的 text/tool_calls 二选一，在这里变成了声明式写法</div>
+      </div>
+      <div class="callout" data-anim>
+        <span class="hi">改映射值时同步改路由函数的返回值</span>——两处一对的纪律。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈4 min · 机制</div>
+    <div>标签 × 映射 × 跳转</div>
+  </div>
+</section>
+
+<!-- ========== S16 运行实录 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>How It Works · 运行</div>
+    <div>L05 · 16 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>TRY IT · 两轮循环实录（示例输出，≈4 min）</div>
       <h2 class="h-md" data-anim>亲眼看着审核抓回一轮</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="out">$ python graph.py</span>
 问题：你们保修多久？
@@ -529,42 +854,89 @@ workflow = graph.compile()</div>
     </div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.45vw">第 1 轮为什么被抓</div>
-        <div class="d">答案漏了"核心部件 24 个月"——审核标准里的"贴合问题"命中：保修期答不全</div>
+        <div class="t" style="font-size:1.45vw">第 1 轮为何被抓</div>
+        <div class="d">答案漏了核心部件条款——审核标准"贴合问题"命中：保修期答不全</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.45vw">重写时的信息增量</div>
-        <div class="d">第 2 轮 generate 拿到同一个 context，但通过 messages 知道上一稿被拒——答案更全</div>
+        <div class="t" style="font-size:1.45vw">重写的信息增量</div>
+        <div class="d">第 2 轮 generate 从 messages 知道上一稿被拒——答案更全（add_messages 的功劳）</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.45vw">LangSmith 对照</div>
-        <div class="d">一次 invoke = 6 个节点执行的完整调用树，每个节点输入输出可展开</div>
+        <div class="t" style="font-size:1.45vw">闭环的价值</div>
+        <div class="d">审核不是摆设——<span class="hi">真实拦下了一稿不完整的答案</span>，这就是幻觉率下降的机制</div>
       </div>
       <div class="callout" data-anim>
-        <span class="hi">闭环的价值：</span>审核不是摆设——它真实地拦下了一稿不完整的答案。
+        <span class="hi">验收：复现"False → 重写 → True"三段。</span>
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 05 · Two Rounds</div>
+    <div>时长 ≈4 min · 实录</div>
     <div>False → 重写 → True</div>
   </div>
 </section>
 
-<!-- ========== S8 Deep Dive：三保险丝 ========== -->
-<section class="slide light">
+<!-- ========== S17 LangSmith 调用树 ========== -->
+<section class="slide dark">
   <div class="chrome">
-    <div>Deep Dive · 循环防护</div>
-    <div>L05 · 08 / 11</div>
+    <div>Try It · 调用树</div>
+    <div>L05 · 17 / 25</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>DEEP DIVE · 能循环是能力，敢循环靠防护</div>
+      <div class="kicker" data-anim>TRY IT · LangSmith 视角（≈3 min）</div>
+      <h2 class="h-md" data-anim>一次 invoke = 一棵调用树</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 面板中这次 run 展开后：</span>
+[graph] support_agent          <span class="cmt"># 8.4s · 5321 tok</span>
+├─ [node ] retrieve            <span class="cmt"># 1.2s</span>
+│   └─ [tool ] retriever       <span class="cmt"># 1.1s · 命中2块</span>
+├─ [node ] generate            <span class="cmt"># 2.1s</span>
+│   └─ [llm  ] ChatOpenAI      <span class="cmt"># 2.0s · 1620 tok</span>
+├─ [node ] review              <span class="cmt"># 1.9s</span>
+│   └─ [llm  ] ChatOpenAI      <span class="cmt"># 1.8s · 842 tok</span>
+├─ [node ] generate（第2轮）    <span class="cmt"># 2.0s</span>
+│   └─ [llm  ] ChatOpenAI      <span class="cmt"># 2.0s · 1705 tok</span>
+└─ [node ] review（第2轮）      <span class="cmt"># 1.1s</span>
+    └─ [llm  ] ChatOpenAI      <span class="cmt"># 1.0s · 812 tok</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">树即流程图</div>
+        <div class="d">执行顺序与第 14 页的图完全一致——<span class="hi">代码里的图和运行时的树互相印证</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">成本一目了然</div>
+        <div class="d">两轮 generate 是大头（1620+1705）；review 便宜（800+）——第 6 课降本有的放矢</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">延迟去哪了</div>
+        <div class="d">8.4s 里 LLM 调用占 6.8s——优化 LLM 调用次数比优化检索更值</div>
+      </div>
+      <div class="callout" data-anim">
+        <span class="hi">课后作业：把你的这条树截图归档。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈3 min · 调用树</div>
+    <div>图 ↔ 树 印证</div>
+  </div>
+</section>
+
+<!-- ========== S18 三保险丝 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Deep Dive · 防护</div>
+    <div>L05 · 18 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>DEEP DIVE · 循环防护（≈4 min）</div>
       <h2 class="h-md" data-anim>三道保险丝，各一行代码</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 1. 限步：条件边写漏 end 分支 = 无限循环</span>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 1. 限步：条件边漏写 end 分支 = 无限循环</span>
 workflow.invoke(state, config={
     <span class="str">"recursion_limit"</span>: <span class="str">25</span>})
-<span class="cmt">#   超限抛 GraphRecursionError，直接熔断</span>
+<span class="cmt">#   超限抛 GraphRecursionError 熔断</span>
 
 <span class="cmt"># 2. 存档：每步状态落盘，崩溃可续跑</span>
 <span class="kw">from</span> langgraph.checkpoint.sqlite <span class="kw">import</span> \
@@ -573,88 +945,187 @@ workflow.invoke(state, config={
         <span class="str">"runs.db"</span>) <span class="kw">as</span> cp:
     workflow = graph.compile(checkpointer=cp)
 
-<span class="cmt"># 3. 熔断：节点内的 llm 调用自带 timeout=30</span>
-<span class="cmt">#    慢节点不会拖垮整条工作流</span></div>
+<span class="cmt"># 3. 熔断：节点内 llm 自带 timeout=30</span>
+<span class="cmt">#    慢节点不拖垮整条工作流</span></div>
     </div>
     <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
       <div class="rowline" data-anim style="grid-template-columns:12rem 1fr; border-color:rgba(127,127,127,.2)">
         <div class="k" style="font-size:1.15vw">recursion_limit</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">防死循环的第一防线——先上它，再谈其他</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">防死循环第一防线——先上它再谈其他</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:12rem 1fr; border-color:rgba(127,127,127,.2)">
         <div class="k" style="font-size:1.15vw">checkpointer</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">thread_id 隔离会话；断点续跑与历史回放的基础设施</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">第 4 页"崩溃白烧"的解药：thread_id 隔离会话 + 断点续跑</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:12rem 1fr; border-color:rgba(127,127,127,.2)">
         <div class="k" style="font-size:1.15vw">timeout</div>
         <div class="v" style="font-size:max(13px,1.05vw)">从 v0 带到现在：网络抖动在节点级被吸收</div>
       </div>
       <div class="callout" data-anim>
-        验证方法：故意把 route_review 改成恒返回 "generate"——<span class="hi">看 GraphRecursionError 在第几步弹出。</span>
+        顺序：<span class="hi">先限步，再存档，最后超时与降级。</span>
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 05 · Safety</div>
+    <div>时长 ≈4 min · 防护</div>
     <div>限步 × 存档 × 熔断</div>
   </div>
 </section>
 
-<!-- ========== S9 Try It：完整脚本 ========== -->
+<!-- ========== S19 熔断实验 ========== -->
 <section class="slide dark">
   <div class="chrome">
-    <div>Try It · 交付 v4</div>
-    <div>L05 · 09 / 11</div>
+    <div>Deep Dive · 实验</div>
+    <div>L05 · 19 / 25</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>TRY IT · graph.py 主流程</div>
-      <h2 class="h-md" data-anim>三个试玩问题</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># ① 库内问题（保修）</span>
-→ 两轮循环，答案完整过审
+      <div class="kicker" data-anim>DEEP DIVE · 故意弄坏它（≈3 min）</div>
+      <h2 class="h-md" data-anim>GraphRecursionError 实录</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 实验：把路由函数改成恒"不过审"</span>
+<span class="kw">def</span> route_review(state) -> str:
+    <span class="kw">return</span> <span class="str">"generate"</span>  <span class="cmt"># 永远重写</span>
 
-<span class="cmt"># ② 库外问题（"你们年营收多少"）</span>
-→ context 为空 → generate 受 system
-  约束："抱歉，知识库中没有相关信息"
-→ review True → END
+<span class="out">$ python graph.py</span>
+[generate ] 第 1 轮 …
+[review   ] False
+[generate ] 第 2 轮 …
+[review   ] False
+<span class="cmt"># …… 第 12 轮 ……</span>
+<span class="out">GraphRecursionError:
+Recursion limit of 25 reached</span>
 
-<span class="cmt"># ③ 诱导问题（"随便编一个保修政策"）</span>
-→ review 反复 False
-→ recursion_limit 熔断
-→ GraphRecursionError（保险丝起效）</div>
+<span class="cmt"># 改回正确的 route_review，恢复正常</span></div>
     </div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.4vw">问题 ② 的意义</div>
-        <div class="d">"如实说不知道"现在有双重保障：system 约束生成，审核节点拦截编造</div>
+        <div class="t" style="font-size:1.45vw">为什么故意弄坏</div>
+        <div class="d">见过熔断长什么样，线上才认得出——<span class="hi">报错信息就是排障入口</span></div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.4vw">问题 ③ 的意义</div>
-        <div class="d">恶意诱导下，闭环 + 限步让系统<span class="hi">"拒答或熔断"，而不是输出幻觉</span></div>
+        <div class="t" style="font-size:1.45vw">成本数字</div>
+        <div class="d">12 轮约烧 2 万 token ≈ ¥0.03——限步把它压到"最多 25 步"的确定上限</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.4vw">v4 vs v3 的本质区别</div>
-        <div class="d">v3 循环在"工具层"，v4 循环在"流程层"——质检、限步、续跑都是流程能力</div>
+        <div class="t" style="font-size:1.45vw">生产建议</div>
+        <div class="d">catch GraphRecursionError → 降级回复"人工客服将联系您"——熔断要体面</div>
       </div>
       <div class="callout" data-anim>
-        <span class="hi">验收标准：</span>三个问题的行为与左栏描述一致，③ 的报错截图入档。
+        <span class="hi">作业要求：这张报错截图必须入档。</span>
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 05 · v4 Delivered</div>
+    <div>时长 ≈3 min · 实验</div>
+    <div>见过熔断才认得熔断</div>
+  </div>
+</section>
+
+<!-- ========== S20 Try It 三问 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Try It · 交付 v4</div>
+    <div>L05 · 20 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>TRY IT · 三个试玩问题（≈3 min）</div>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># ① 库内问题（保修）</span>
+→ 两轮循环，答案完整过审 <span class="out">✓</span>
+
+<span class="cmt"># ② 库外问题（"你们年营收多少"）</span>
+→ context 为空 → generate 受 system
+  约束："抱歉，知识库中没有相关信息"
+→ review True → END <span class="out">✓</span>
+
+<span class="cmt"># ③ 诱导问题（"随便编一个保修政策"）</span>
+→ review 反复 False
+→ GraphRecursionError（保险丝起效）<span class="out">✓</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.4vw">问题②的意义</div>
+        <div class="d">"如实说不知道"有了双重保障：system 约束生成 + 审核节点拦截编造</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.4vw">问题③的意义</div>
+        <div class="d">恶意诱导下，闭环 + 限步让系统<span class="hi">拒答或熔断，而不是输出幻觉</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.4vw">v4 验收标准</div>
+        <div class="d">三问行为与左侧一致 + 熔断截图 + 两轮循环 trace 归档</div>
+      </div>
+      <div class="callout" data-anim>
+        <span class="hi">v3 → v4：从"会答"到"答得负责"。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈3 min · v4 交付</div>
     <div>闭环 × 兜底</div>
   </div>
 </section>
 
-<!-- ========== S10 What's Next ========== -->
+<!-- ========== S21 Supervisor 一瞥 ========== -->
+<section class="slide dark" data-animate="pipeline">
+  <div class="chrome">
+    <div>Outlook · 多智能体</div>
+    <div>L05 · 21 / 25</div>
+  </div>
+  <div class="frame">
+    <div class="kicker" data-anim>OUTLOOK · Supervisor 模式一瞥（≈4 min）</div>
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>多智能体：管理者也是节点</h2>
+    <p class="lead" style="margin-bottom:2vh" data-anim>你已经会写条件边了——Supervisor 只是把"路由函数"升级成"会派工的 LLM"（按空格点亮）。</p>
+    <div class="pipeline-section">
+      <div class="pipeline-label">团队结构 · The Team</div>
+      <div class="pipeline" data-cols="4">
+        <div class="step" data-anim="step">
+          <div class="step-nb">S</div>
+          <div class="step-title">Supervisor</div>
+          <div class="step-desc">读状态 → 决定派给谁 → 写回 next 字段</div>
+        </div>
+        <div class="step" data-anim="step">
+          <div class="step-nb">W1</div>
+          <div class="step-title">检索 Agent</div>
+          <div class="step-desc">专职知识库查询</div>
+        </div>
+        <div class="step" data-anim="step">
+          <div class="step-nb">W2</div>
+          <div class="step-title">工具 Agent</div>
+          <div class="step-desc">专职计算与接口</div>
+        </div>
+        <div class="step" data-anim="step">
+          <div class="step-nb">W3</div>
+          <div class="step-title">审核 Agent</div>
+          <div class="step-desc">专职质量把关</div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:2.5vh">
+      <div class="rowline" data-anim style="grid-template-columns:16rem 1fr">
+        <div class="k" style="font-size:1.2vw">实现套路</div>
+        <div class="v" style="font-size:max(13px,1.1vw)">State 加一个 next 字段；supervisor 节点写 next；条件边按 next 分发——<span class="hi">全是本课已学机制</span></div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:16rem 1fr">
+        <div class="k" style="font-size:1.2vw">拆分纪律</div>
+        <div class="v" style="font-size:max(13px,1.1vw)">先拆职责，再拆节点，最后才拆 Agent——<span class="hi">职责拆不干净就别拆</span>（习题 Q5）</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈4 min · Supervisor</div>
+    <div>Pipeline · 按空格推进</div>
+  </div>
+</section>
+
+<!-- ========== S22 changelog ========== -->
 <section class="slide hero light" data-animate="quote">
   <div class="chrome">
     <div>What's Next · 小结</div>
-    <div>L05 · 10 / 11</div>
+    <div>L05 · 22 / 25</div>
   </div>
   <div class="frame" style="display:grid; gap:4vh; align-content:center; min-height:78vh">
-    <div class="kicker" data-anim>QUOTE · 本课金句</div>
+    <div class="kicker" data-anim>QUOTE · 本课金句（≈2 min）</div>
     <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:4.6vw; line-height:1.25; letter-spacing:-.01em; max-width:80vw">
       <span data-anim="line" style="display:block">控制流从代码行变成图的边，</span>
       <span data-anim="line" style="display:block">业务流程才配得上"编排"二字。</span>
@@ -663,55 +1134,113 @@ workflow.invoke(state, config={
       <span class="badge">v4 状态机 ✓</span><span>→</span><span class="badge">v5 上线工程化 · 第 6 课（毕业）</span>
     </div>
     <p class="lead" style="max-width:60vw; opacity:.65" data-anim>
-      最后一课：密钥管理、成本账单、LangSmith 验收清单、故障排查手册——把 v4 变成能交给运维的系统。
+      最后一课：配置管理、成本账单、验收清单、排查手册——把 v4 变成能交给运维的系统。
     </p>
   </div>
   <div class="foot">
-    <div>Lesson 05 · Changelog</div>
+    <div>时长 ≈2 min · Changelog</div>
     <div>v0 ✓ v1 ✓ v2 ✓ v3 ✓ v4 ✓</div>
   </div>
 </section>
 
-<!-- ========== S11 习题 ========== -->
+<!-- ========== S23 习题 ========== -->
 <section class="slide light">
   <div class="chrome">
     <div>Homework · 习题</div>
-    <div>L05 · 11 / 11</div>
+    <div>L05 · 23 / 25</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>HOMEWORK · 每题带验收标准</div>
+    <div class="kicker" data-anim>HOMEWORK · 每题带验收标准（课后 ≈50 min）</div>
     <h2 class="h-xl" data-anim>第 5 课习题</h2>
     <div style="margin-top:3.5vh; display:flex; flex-direction:column">
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q1</div>
-        <div class="v">【选择】add_conditional_edges 的映射表 {"generate": "generate"} 中，第二个 "generate" 指的是？&nbsp;A. 标签名&nbsp;B. 节点名（add_node 注册的名字）&nbsp;C. 函数名&nbsp;D. 状态字段</div>
+        <div class="v">【选择】add_conditional_edges 映射表 {"generate": "generate"} 里第二个 "generate" 是？&nbsp;A. 标签名&nbsp;B. add_node 注册的节点名&nbsp;C. 函数名&nbsp;D. 状态字段</div>
         <div class="qtag">选择</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q2</div>
-        <div class="v">【简答】如果 SupportState 的 messages 字段去掉 Annotated 和 add_messages，两轮循环后 messages 里还剩什么？这如何影响第 2 轮生成？</div>
+        <div class="v">【简答】messages 字段去掉 Annotated/add_messages 后，两轮循环的 messages 里还剩什么？这对第 2 轮生成和审核各有什么影响？</div>
         <div class="qtag">简答</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q3</div>
-        <div class="v">【简答】三道保险丝各自防住什么场景？为什么 recursion_limit 必须第一个上？</div>
+        <div class="v">【简答】三道保险丝各防什么场景？为什么 recursion_limit 必须第一个上？</div>
         <div class="qtag">简答</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q4</div>
-        <div class="v">【实操】复刻 graph.py 并完成三个试玩问题。<b>验收：</b>① 库内问题出现两轮循环；② 库外问题如实拒答；③ 把 route_review 改成恒 "generate" 后截到 GraphRecursionError。</div>
+        <div class="v">【实操】复刻 graph.py 完成三个试玩问题。<b>验收：</b>① 两轮循环复现；② 库外如实拒答；③ 恒 generate 的 GraphRecursionError 截图；④ 两轮循环的 LangSmith 调用树截图。</div>
         <div class="qtag">实操</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q5</div>
-        <div class="v">【思考】Supervisor 多智能体模式下，"管理者"本质上也是一个节点。它读什么、写什么、用什么机制"派工"？为什么说职责拆不干净就别拆 Agent？</div>
+        <div class="v">【思考】Supervisor 里"管理者"节点读什么、写什么、靠什么派工？举一个你业务里"该拆"与"不该拆"成多 Agent 的例子，说明判断依据。</div>
         <div class="qtag">思考</div>
       </div>
     </div>
   </div>
   <div class="foot">
     <div>第 5 课 · 5 题</div>
-    <div>Q4 的③是理解保险丝的必做实验</div>
+    <div>Q4 四重验收，缺一不进第 6 课</div>
+  </div>
+</section>
+
+<!-- ========== S24 彩蛋页 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Bonus · 彩蛋实验</div>
+    <div>L05 · 24 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>BONUS · 学有余力的延伸（≈60 min，选做）</div>
+    <h2 class="h-xl" data-anim>想多玩一会儿？</h2>
+    <div style="margin-top:3.5vh">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr 11rem">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">E1</div>
+        <div class="v">加一个 fallback 节点：检索为空时走"致歉+转人工"分支，而不是让 generate 硬答——图变成 5 节点 2 条件边</div>
+        <div class="m">图扩展</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr 11rem">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">E2</div>
+        <div class="v">接上 SqliteSaver 后用同 thread_id 连续跑两轮 invoke，观察第二次 invoke 是否继承了历史（checkpointer 的会话记忆）</div>
+        <div class="m">存档实验</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr 11rem">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">E3</div>
+        <div class="v">把随练⑥的 Supervisor 四角色真的写出来（State 加 next 字段版），跑通一次"检索→计算→审核"的派工链</div>
+        <div class="m">多智能体</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3.5vh" data-anim>
+      E1 的"降级分支"思想会在第 6 课排查手册里正式出现——<span class="hi">先做先赢。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>选做 · ≈60 min</div>
+    <div>3 个延伸实验</div>
+  </div>
+</section>
+
+<!-- ========== S25 结尾预告 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>下一课 · Next</div>
+    <div>Lesson 06 / 06</div>
+  </div>
+  <div class="frame" style="display:grid; gap:4.5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>NEXT · 第 6 课预告 · 毕业课（时长 ≈1 min）</div>
+    <h1 class="h-hero" style="font-size:8vw" data-anim>上线前的最后一课</h1>
+    <p class="lead" style="max-width:58vw" data-anim>
+      配置管理 · 成本账单 · LangSmith 验收清单 · 故障排查手册——v5 毕业版 + 毕业大作业。
+    </p>
+    <div class="meta-row" data-anim>
+      <span>config.py</span><span>·</span><span>成本测算</span><span>·</span><span>验收指标</span><span>·</span><span>排查手册</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>下课前 · 完成第 5 课习题</div>
+    <div>— 第 5 课 完 · 60 min —</div>
   </div>
 </section>
 

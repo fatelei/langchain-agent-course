@@ -252,31 +252,64 @@
     <div>Lesson 04 / 06</div>
   </div>
   <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>第 4 课 · ReAct 实战</div>
+    <div class="kicker" data-anim>第 4 课 · 60 分钟 · ReAct 实战</div>
     <h1 class="h-hero" data-anim>让它自己决定用哪个工具</h1>
-    <h2 class="h-sub" data-anim>ReAct 循环 × AgentExecutor × 轨迹解读</h2>
+    <h2 class="h-sub" data-anim>ReAct 循环 × AgentExecutor × 轨迹解读 × 踩坑实录</h2>
     <div class="meta-row" data-anim>
       <span class="badge">v2 工具 + 知识库 ✓</span><span>→</span><span class="badge">本课交付 v3 · agent.py</span>
     </div>
     <p class="lead" style="max-width:62vw" data-anim>
-      撕掉 if-else 路由，把决定权还给模型——并附一节完整的踩坑实录：从"模型不调工具"到修复上线。
+      撕掉 if-else 路由，把决定权还给模型——并附两节踩坑实录：不调工具、死循环烧钱。
     </p>
   </div>
   <div class="foot">
-    <div>v3 = v2 + 自主路由</div>
+    <div>时长 ≈1 min · v3 = v2 + 自主路由</div>
     <div>— 第 4 课 —</div>
   </div>
 </section>
 
-<!-- ========== S2 The Problem ========== -->
+<!-- ========== S2 上讲回顾 ========== -->
 <section class="slide light">
   <div class="chrome">
+    <div>Review · 上讲回顾</div>
+    <div>L04 · 02 / 24</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>REVIEW · 快问快答（≈4 min）</div>
+    <h2 class="h-xl" data-anim>先回收第 3 课的三道题</h2>
+    <div style="margin-top:3.5vh">
+      <div class="rowline" data-anim style="grid-template-columns:16rem 1fr">
+        <div class="k" style="font-size:1.25vw">问 · docstring</div>
+        <div class="v">它实际承担什么角色？关键半句是什么？<span style="opacity:.55">—— 路由策略；"必须使用、禁止心算"的时机约束</span></div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:16rem 1fr">
+        <div class="k" style="font-size:1.25vw">问 · schema</div>
+        <div class="v">@tool 会把函数转成什么给模型看？三段从哪来？<span style="opacity:.55">—— JSON 说明书；名字/docstring/类型注解</span></div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:16rem 1fr">
+        <div class="k" style="font-size:1.25vw">问 · 空结果</div>
+        <div class="v">检索无结果时工具应该返回什么？为什么？<span style="opacity:.55">—— 明确的"没有相关内容"；工具先如实，模型才如实</span></div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3.5vh" data-anim>
+      v2 的工具都齐了——但<span class="hi">"何时用哪个"还写在我们手里</span>。本课把它交出去。
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈4 min · Review</div>
+    <div>承上启下</div>
+  </div>
+</section>
+
+<!-- ========== S3 The Problem ========== -->
+<section class="slide dark">
+  <div class="chrome">
     <div>The Problem · 痛点</div>
-    <div>L04 · 02 / 11</div>
+    <div>L04 · 03 / 24</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>THE PROBLEM · v2 的隐痛</div>
+      <div class="kicker" data-anim>THE PROBLEM · v2 的隐痛（≈3 min）</div>
       <h2 class="h-md" data-anim>路由是我们写死的</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># v2 里实际没写出来的那坨代码</span>
 <span class="kw">def</span> answer(q):
@@ -287,46 +320,92 @@
     <span class="kw">else</span>:
         <span class="kw">return</span> llm.invoke(q)</div>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
       <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
-        <div class="k" style="font-size:1.15vw">加工具 = 加分支</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">第 5 个工具到来时，if-elif 已经 10 层，且互相覆盖</div>
+        <div class="k" style="font-size:1.1vw">加工具 = 加分支</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">第 5 个工具到来时 if-elif 已 10 层且互相覆盖</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
-        <div class="k" style="font-size:1.15vw">复合问题没救</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">"退货规则是什么？89 元能退多少？"——既要查库又要计算，单分支答不了</div>
+        <div class="k" style="font-size:1.1vw">复合问题没救</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">"退货规则是什么？89 元退多少？"——既要查库又要计算，单分支答不了</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
-        <div class="k" style="font-size:1.15vw">分类永远写不全</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">自然语言 → 意图 的正则/关键词匹配，线上漏斗案例无穷无尽</div>
+        <div class="k" style="font-size:1.1vw">分类永远漏</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">"这东西能水洗吗"——是产品问题还是闲聊？正则给不出答案</div>
       </div>
       <div class="callout" data-anim>
-        结论：意图路由这件事，<span class="hi">本来就该由最擅长理解语言的组件来做——模型自己。</span>
+        意图路由该由<span class="hi">最擅长理解语言的组件</span>做——模型自己。
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 04 · The Problem</div>
+    <div>时长 ≈3 min · 问题</div>
     <div>写死的路由 → 模型路由</div>
   </div>
 </section>
 
-<!-- ========== S3 The Solution：ReAct ========== -->
-<section class="slide dark" data-animate="pipeline">
+<!-- ========== S4 残缺路由实测 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>The Problem · 实测</div>
+    <div>L04 · 04 / 24</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>THE PROBLEM · 手动路由的残缺现场（≈3 min）</div>
+      <h2 class="h-md" data-anim>复合问题的两种残答</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim>问：你们退货规则是什么？
+    89 元的商品退货能拿回多少钱？
+
+<span class="cmt"># 路由到 product_query_tool（只查不算）</span>
+答：7 天内无理由退货全额退款……
+   <span style="font-weight:700">（89 元能退多少？没回答）</span>
+
+<span class="cmt"># 路由到 calculator_tool（只算不查）</span>
+答：89 × 1.0 = 89.00 元
+   <span style="font-weight:700">（"1.0"哪来的？规则没查就瞎设系数）</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">单工具必残</div>
+        <div class="d">复合问题需要<span class="hi">串行多个工具</span>：先查规则拿系数，再计算——单分支结构做不到</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">更危险的右例</div>
+        <div class="d">瞎设系数 1.0 是幻觉的变种：没有资料就编一个——查证在前，计算在后</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">要的其实是"调度器"</div>
+        <div class="d">能按问题动态决定：调几个工具、什么顺序——这就是 ReAct</div>
+      </div>
+      <div class="callout" data-anim>
+        <span class="hi">这页的两个残答，第 13 页 ReAct 全部答对</span>——留个印象。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈3 min · 实测</div>
+    <div>复合问题 × 两种残答</div>
+  </div>
+</section>
+
+<!-- ========== S5 The Solution ReAct ========== -->
+<section class="slide light" data-animate="pipeline">
   <div class="chrome">
     <div>The Solution · ReAct</div>
-    <div>L04 · 03 / 11</div>
+    <div>L04 · 05 / 24</div>
   </div>
   <div class="frame">
-    <div class="kicker" data-anim>THE SOLUTION · 第 1 课那张信号表，动起来了</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>ReAct：思考 → 行动 → 观察 → 再思考</h2>
+    <div class="kicker" data-anim>THE SOLUTION · ReAct 循环（≈4 min）</div>
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>思考 → 行动 → 观察 → 再思考</h2>
+    <p class="lead" style="margin-bottom:2vh" data-anim>第 1 课信号表的"执行工具"分支，正式循环化（按空格点亮）。</p>
     <div class="pipeline-section">
-      <div class="pipeline-label">一次完整循环 · The Loop（按空格逐步点亮）</div>
+      <div class="pipeline-label">一次完整循环 · The Loop</div>
       <div class="pipeline" data-cols="4">
         <div class="step" data-anim="step">
           <div class="step-nb">T</div>
           <div class="step-title">Thought 思考</div>
-          <div class="step-desc">模型：先查退货规则，再看要不要算钱</div>
+          <div class="step-desc">先查退货规则，再决定要不要算</div>
         </div>
         <div class="step" data-anim="step">
           <div class="step-nb">A</div>
@@ -335,44 +414,97 @@
         </div>
         <div class="step" data-anim="step">
           <div class="step-nb">O</div>
-          <div class="step-title">Observation 观察</div>
-          <div class="step-desc">框架执行工具，结果塞回对话</div>
+          <div class="step-title">Observation</div>
+          <div class="step-desc">框架执行工具，结果回填对话</div>
         </div>
         <div class="step" data-anim="step">
           <div class="step-nb">→</div>
           <div class="step-title">循环 / 停止</div>
-          <div class="step-desc">不再产生 tool_calls = 输出 Final Answer</div>
+          <div class="step-desc">无 tool_calls = 输出 Final Answer</div>
         </div>
       </div>
     </div>
-    <div style="margin-top:2vh">
-      <div class="rowline" data-anim style="grid-template-columns:16rem 1fr 14rem">
+    <div style="margin-top:2.5vh">
+      <div class="rowline" data-anim style="grid-template-columns:15rem 1fr 14rem">
         <div class="k" style="font-size:1.25vw">谁在决策</div>
-        <div class="v">只有模型决定"调不调、调哪个、传什么参数"——框架只负责执行与回填</div>
+        <div class="v">只有模型决定"调不调、调哪个、传什么参数"</div>
         <div class="m">模型 = 路由器</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:16rem 1fr 14rem">
-        <div class="k" style="font-size:1.25vw">谁在兜底</div>
-        <div class="v">框架负责：解析意图、执行工具、注入历史、限制循环次数</div>
+      <div class="rowline" data-anim style="grid-template-columns:15rem 1fr 14rem">
+        <div class="k" style="font-size:1.25vw">谁在执行</div>
+        <div class="v">框架解析意图、执行工具、注入历史、限制循环</div>
         <div class="m">框架 = 执行器</div>
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 04 · ReAct Loop</div>
+    <div>时长 ≈4 min · ReAct</div>
     <div>Pipeline · 按空格推进</div>
   </div>
 </section>
 
-<!-- ========== S4 Step1 bind_tools ========== -->
+<!-- ========== S6 信号表回收 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>The Solution · 回收</div>
+    <div>L04 · 06 / 24</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>信号表回收 · 三讲一表（≈2 min）</div>
+    <h2 class="h-xl" style="margin-bottom:2.5vh" data-anim>那张表，现在是完整的了</h2>
+    <div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 16rem">
+        <div class="k" style="font-size:1.3vw">L1 · 立表</div>
+        <div class="v">text → 退出；tool_calls → 执行回填——只有概念，没有代码</div>
+        <div class="m">认知</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 16rem">
+        <div class="k" style="font-size:1.3vw">L3 · 造工具</div>
+        <div class="v">tool_calls 执行分支的两个具体实现：计算器 + 知识库</div>
+        <div class="m">能力</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 16rem">
+        <div class="k" style="font-size:1.3vw">L4 · 转起来</div>
+        <div class="v">bind_tools 注入 + ReAct 循环——信号表第一次完整地跑</div>
+        <div class="m">机制</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3.5vh" data-anim>
+      第 5 课还会收一次：条件边把这张表变成<span class="hi">声明式的图</span>。一张表管全课程。
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈2 min · 回收</div>
+    <div>认知 → 能力 → 机制</div>
+  </div>
+</section>
+
+<!-- ========== S7 幕封 注入执行 ========== -->
+<section class="slide hero light">
+  <div class="chrome">
+    <div>Act I · 注入与执行</div>
+    <div>Act I · 07 / 24</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>ACT I · BIND &amp; EXECUTE（≈16 min 含随练）</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>注入与执行</h1>
+    <p class="lead" style="max-width:55vw" data-anim>bind_tools 实测 · agent 与 executor 分层 · 轨迹逐行读。</p>
+  </div>
+  <div class="foot">
+    <div>时长 ≈16 min · Act I</div>
+    <div>— · —</div>
+  </div>
+</section>
+
+<!-- ========== S8 bind_tools ========== -->
 <section class="slide light">
   <div class="chrome">
     <div>How It Works · Step 1</div>
-    <div>L04 · 04 / 11</div>
+    <div>L04 · 08 / 24</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>HOW IT WORKS · 注入工具</div>
+      <div class="kicker" data-anim>HOW IT WORKS · 注入（≈4 min）</div>
       <h2 class="h-md" data-anim>bind_tools：一行开启"意图输出"</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># tools 来自 v2 的 tools.py</span>
 llm_with_tools = llm.bind_tools(tools)
@@ -389,37 +521,82 @@ res = llm_with_tools.invoke(
     </div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.45vw">content 为空 = 决策信号</div>
-        <div class="d">模型不输出答案，输出"调用意图"——这就是第 1 课信号表的 <span style="font-family:var(--mono)">tool_calls</span> 分支</div>
+        <div class="t" style="font-size:1.45vw">content 空 = 决策信号</div>
+        <div class="d">模型不答，输出"调用意图"——信号表 tool_calls 分支的原始形态</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.45vw">注入的是什么</div>
-        <div class="d">每个工具的名字、docstring、参数 schema——说明书全文进入模型上下文</div>
+        <div class="t" style="font-size:1.45vw">注入了什么</div>
+        <div class="d">第 3 课那份 JSON 说明书 ×2——名字、描述、参数 schema 全进上下文</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.45vw">花的是 input token</div>
-        <div class="d">两个工具约多花 200-400 input token/轮——第 9 页的账单会算这笔钱</div>
+        <div class="t" style="font-size:1.45vw">args 谁生成</div>
+        <div class="d">模型按 schema 生成 expr 的值——<span class="hi">格式对不对取决于你的 Args 描述质量</span></div>
       </div>
       <div class="callout" data-anim>
-        验证方法：把"算数"换成"你好"，<span class="hi">tool_calls 应为空</span>——模型会判断"这不需要工具"。
+        注意：bind_tools 只注入，<span class="hi">不执行</span>——执行是框架的事，下一页。
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 04 · bind_tools</div>
-    <div>说明书注入 → 意图输出</div>
+    <div>时长 ≈4 min · bind_tools</div>
+    <div>说明书 → 意图</div>
   </div>
 </section>
 
-<!-- ========== S5 Step2 Agent + Executor ========== -->
+<!-- ========== S9 对照实验 ========== -->
 <section class="slide dark">
   <div class="chrome">
-    <div>How It Works · Step 2</div>
-    <div>L04 · 05 / 11</div>
+    <div>How It Works · 实测</div>
+    <div>L04 · 09 / 24</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>HOW IT WORKS · 组装</div>
+      <div class="kicker" data-anim>HOW IT WORKS · 对照实验（≈3 min）</div>
+      <h2 class="h-md" data-anim>"你好"会发生什么？</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim>res = llm_with_tools.invoke(<span class="str">"你好"</span>)
+
+<span class="kw">print</span>(res.content)
+<span class="cmt"># '你好！有什么可以帮您？'</span>
+
+<span class="kw">print</span>(res.tool_calls)
+<span class="cmt"># []（空列表：不需要工具）</span>
+
+<span class="cmt"># 对照：算数问题</span>
+<span class="cmt"># content='' 且 tool_calls 非空</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">判断发生在模型内部</div>
+        <div class="d">同一模型、同一工具集，寒暄→直答，算数→调工具——<span class="hi">"要不要用工具"是模型的自主判断</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">这就是"自主性"的全部秘密</div>
+        <div class="d">没有 if-else，没有规则引擎——说明书 + 判断，仅此而已</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">第四种情况最危险</div>
+        <div class="d">"保修多久"→ content 有答案且 tool_calls 空 = <span class="hi">该查库却没查</span>——第 18 页踩坑主角</div>
+      </div>
+      <div class="callout" data-anim>
+        把三种情况的输出记下来——<span class="hi">这是判断 Agent 行为是否正常的基线。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈3 min · 实测</div>
+    <div>判断在模型</div>
+  </div>
+</section>
+
+<!-- ========== S10 agent + executor ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>How It Works · Step 2</div>
+    <div>L04 · 10 / 24</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>HOW IT WORKS · 组装（≈4 min）</div>
       <h2 class="h-md" data-anim>agent 想，executor 跑</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">from</span> langchain.agents <span class="kw">import</span> \
     create_react_agent, AgentExecutor
@@ -439,37 +616,37 @@ executor = AgentExecutor(
     </div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.45vw">为什么要分两层</div>
+        <div class="t" style="font-size:1.45vw">为什么分两层</div>
         <div class="d">agent 只产生"下一步"；循环推进、工具执行、记忆注入全在 executor——<span class="hi">决策与执行分离，各自可替换</span></div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.45vw">verbose=True 是学习开关</div>
-        <div class="d">终端实时打印 Thought/Action/Observation——下一页逐行读它</div>
+        <div class="t" style="font-size:1.45vw">verbose 是学习开关</div>
+        <div class="d">终端实时打印 Thought/Action/Observation——生产环境可关（留 LangSmith）</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.45vw">max_iterations=5 的意义</div>
-        <div class="d">单问成本上限 = 5 次模型调用——不是性能参数，<span class="hi">是财务参数</span></div>
+        <div class="t" style="font-size:1.45vw">max_iterations 是财务参数</div>
+        <div class="d">单问成本上限 = N 次模型调用——不设 = 上不封顶的账单</div>
       </div>
       <div class="callout" data-anim>
-        想一想：不设上限会怎样？——第 8 页的踩坑里真的会撞上。
+        跑起来前想 10 秒：<span class="hi">不设上限，最坏会发生什么？</span>——第 19 页真撞上了。
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 04 · AgentExecutor</div>
+    <div>时长 ≈4 min · 组装</div>
     <div>决策核 × 执行器</div>
   </div>
 </section>
 
-<!-- ========== S6 Step3 读懂真实轨迹 ========== -->
+<!-- ========== S11 轨迹实录 ========== -->
 <section class="slide light">
   <div class="chrome">
-    <div>How It Works · Step 3</div>
-    <div>L04 · 06 / 11</div>
+    <div>How It Works · 轨迹</div>
+    <div>L04 · 11 / 24</div>
   </div>
   <div class="frame grid-2-7-5" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>HOW IT WORKS · verbose 输出逐行读</div>
+      <div class="kicker" data-anim>HOW IT WORKS · verbose 逐行读（≈4 min）</div>
       <h2 class="h-md" data-anim>复合问题的两轮循环实录</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="out">&gt; Entering new AgentExecutor chain...</span>
 Thought: 需要先查退货规则再算钱
@@ -477,60 +654,306 @@ Action: product_query_tool
 Action Input: 退货规则 退款金额
 Observation: 7 天无理由退货全额退款；
 质量问题退货运费商家承担……
-Thought: 89 元在 7 天内，可全额退款，
-无需调用计算器
-Final Answer: 7 天内无理由退货全额退款，
-您的 89 元商品可退回 89.00 元……
+Thought: 89 元在 7 天内，可全额退款
+89 元，无需调用计算器
+Final Answer: 7 天内无理由退货可全额
+退款，您的 89 元商品可退回 89.00 元……
 <span class="out">&gt; Finished chain.</span></div>
+      <div class="callout" style="margin-top:2vh" data-anim>
+        对照第 4 页：<span class="hi">两个残答的问题，这次答全了。</span>
+      </div>
     </div>
     <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
       <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
-        <div class="k" style="font-size:1.1vw">Action 对</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">工具名 + Action Input 成对出现——参数错了先看这一对</div>
+        <div class="k" style="font-size:1.1vw">第 1 轮</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">查规则——模型自己规划了"先查再算"的顺序</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
-        <div class="k" style="font-size:1.1vw">Observation</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">工具原文回填——答案"有没有据可查"看这里</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
-        <div class="k" style="font-size:1.1vw">第二次 Thought</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">模型自己判断"89 全额退，不用算"——<span style="font-weight:700">该省则省</span>，没乱调计算器</div>
+        <div class="k" style="font-size:1.1vw">第 2 轮</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">模型判断"89 全额退，心算即可"——<span style="font-weight:700">该省则省</span>，没乱调计算器</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
         <div class="k" style="font-size:1.1vw">循环次数</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">= Thought 行数。本例 2 轮；LangSmith 里是 2 层嵌套调用树</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">= Thought 行数 = 2；LangSmith 里是两层调用树</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">留意</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">涉及大额或复杂算式时，"心算"必须被说明书压制回计算器（第 3 课的约束）</div>
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 04 · Trace Reading</div>
-    <div>逐行读轨迹</div>
+    <div>时长 ≈4 min · 轨迹</div>
+    <div>2 轮 · 答全了</div>
   </div>
 </section>
 
-<!-- ========== S7 Try It：agent.py ========== -->
+<!-- ========== S12 轨迹读法 ========== -->
 <section class="slide dark">
   <div class="chrome">
-    <div>Try It · 交付 v3</div>
-    <div>L04 · 07 / 11</div>
+    <div>How It Works · 读法</div>
+    <div>L04 · 12 / 24</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>HOW IT WORKS · 轨迹读法四要点（≈3 min）</div>
+    <h2 class="h-xl" data-anim>排障从读轨迹开始</h2>
+    <div style="margin-top:4vh">
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr 14rem">
+        <div class="k" style="font-size:1.3vw">Action 对</div>
+        <div class="v">工具名 + Action Input 成对出现——选错工具/参数畸形，先看这一对</div>
+        <div class="m">查"选与传"</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr 14rem">
+        <div class="k" style="font-size:1.3vw">Observation</div>
+        <div class="v">工具原文回填——答案"有没有据可查"看这里；空 Observation = 查空了</div>
+        <div class="m">查"资料质量"</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr 14rem">
+        <div class="k" style="font-size:1.3vw">Thought 计数</div>
+        <div class="v">每行 Thought 一轮循环；轮数暴涨 = 陷入犹豫或死循环</div>
+        <div class="m">查"效率与循环"</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr 14rem">
+        <div class="k" style="font-size:1.3vw">Final Answer</div>
+        <div class="v">与 Observation 对照：答案是否忠于资料、有没有自由发挥</div>
+        <div class="m">查"幻觉"</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3vh" data-anim">
+      读不顺轨迹就别改代码——<span class="hi">先看懂，再动手。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈3 min · 读法</div>
+    <div>四行一诊</div>
+  </div>
+</section>
+
+<!-- ========== S13 scratchpad 专页 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>How It Works · scratchpad</div>
+    <div>L04 · 13 / 24</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>TRY IT · 项目结构 + 完整脚本</div>
+      <div class="kicker" data-anim>HOW IT WORKS · 机制专页（≈4 min）</div>
+      <h2 class="h-md" data-anim>agent_scratchpad：循环的记事本</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 提示词里的占位符（agent.py 中）</span>
+(<span class="str">"placeholder"</span>, <span class="str">"{agent_scratchpad}"</span>)
+
+<span class="cmt"># 每轮循环，框架自动把历史轨迹填进去：</span>
+<span class="out">第 1 轮填入：Thought + Action + Observation</span>
+<span class="out">第 2 轮填入：第 1 轮全部 + 本轮新 Thought…</span>
+
+<span class="cmt"># 于是模型每轮都能看到：</span>
+<span class="cmt">#   "我已经查过规则了，结果是……"</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">没有它会怎样</div>
+        <div class="d">模型每轮都"失忆"：<span class="hi">反复查同一个工具、忘掉已拿到的结果</span>——循环永不收敛</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">与 memory 的分工</div>
+        <div class="v">chat_history 管"跨提问"记忆；scratchpad 管"本提问内"轨迹——两本账，别混</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">token 账单视角</div>
+        <div class="d">scratchpad 随轮次膨胀——它是循环成本的主要增长点（第 21 页账单）</div>
+      </div>
+      <div class="callout" data-anim>
+        <span class="hi">缺 placeholder 占位符会直接报错</span>——create_react_agent 强制要求它。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈4 min · scratchpad</div>
+    <div>两本账：history × scratchpad</div>
+  </div>
+</section>
+
+<!-- ========== S14 随练⑤ ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Practice · 随练五</div>
+    <div>L04 · 14 / 24</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>课堂随练⑤ · 现场动手（≈5 min）</div>
+      <h2 class="h-md" data-anim>三个问题，三种轨迹</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 对 v3 依次提问并记录：</span>
+① "118 开 7% 税额多少？"
+② "你们保修多久？"
+③ "退货规则是什么？89 元退多少？"
+
+<span class="cmt"># 每题记录三项：</span>
+<span class="cmt"># - 用了哪个/哪些工具</span>
+<span class="cmt"># - 循环几轮（数 Thought）</span>
+<span class="cmt"># - Final Answer 是否忠于 Observation</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">预期 ①</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">1 轮，calculator_tool，答 8.26</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">预期 ②</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">1 轮，product_query_tool，答 12/24 个月</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">预期 ③</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">2 轮，先查后算（或判断免算），答"全额退 89"</div>
+      </div>
+      <div class="callout" data-anim>
+        三题轨迹就是<span class="hi">你的 Agent 行为基线</span>——以后排障先和它比。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈5 min · 随练⑤</div>
+    <div>建立行为基线</div>
+  </div>
+</section>
+
+<!-- ========== S15 幕封 翻车修复 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Act II · 翻车与修复</div>
+    <div>Act II · 15 / 24</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>ACT II · DEBUG（≈14 min）</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>踩坑实录</h1>
+    <p class="lead" style="max-width:55vw" data-anim>两个真实故障的完整诊断：不调工具 × 死循环烧钱。</p>
+  </div>
+  <div class="foot">
+    <div>时长 ≈14 min · Act II</div>
+    <div>— · —</div>
+  </div>
+</section>
+
+<!-- ========== S16 踩坑一 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Debugging · 踩坑一</div>
+    <div>L04 · 16 / 24</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>踩坑实录① · "模型不调工具"（≈5 min）</div>
+      <h2 class="h-md" data-anim>现象 → 定位 → 修复 diff</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 现象：问"你们保修多久"——直接答，没查库</span>
+Final Answer: 我们提供一年保修……
+
+<span class="cmt"># 排查① verbose：没有 Action 行</span>
+<span class="cmt">#   → 模型根本没用工具</span>
+<span class="cmt"># 排查② LangSmith input：说明书在</span>
+<span class="cmt">#   → "注入"没问题，是"选择"有问题</span>
+<span class="cmt"># 排查③ 看 docstring 原文 ↓</span></div>
+      <div class="codeblk" style="margin-top:1.6vh" data-anim><span class="cmt"># 修复 diff</span>
+- <span class="str">"""查询企业产品知识库"""</span>
++ <span class="str">"""查询企业产品知识库（保修/退换货/价格）。</span>
+<span class="str">+   任何涉及公司产品的事实问题，必须先调用</span>
+<span class="str">+   本工具查询，禁止凭记忆回答。"""</span>
+
+<span class="cmt"># 修复后：Action: product_query_tool 出现</span>
+<span class="cmt">#   回答与文档一致（12/24 个月）</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">根因</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">旧 docstring 只说"能查什么"没说"何时必须用"——模型自认已知，就跳过</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">诊断顺序</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">轨迹 → 注入 → 说明书——由外向内，别一上来就改提示词</div>
+      </div>
+      <div class="callout" data-anim>
+        <span class="hi">docstring 不是注释，是路由策略。</span>"必须""禁止"直接改写模型行为。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈5 min · 踩坑一</div>
+    <div>现象 → 定位 → diff</div>
+  </div>
+</section>
+
+<!-- ========== S17 踩坑二 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Debugging · 踩坑二</div>
+    <div>L04 · 17 / 24</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>踩坑实录② · 死循环烧钱（≈4 min）</div>
+      <h2 class="h-md" data-anim>一次价值 0.3 元的教训</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 现象：一个闲聊问题，跑了几分钟还不出结果</span>
+Thought: 我应该查一下规则
+Action: product_query_tool
+Observation: 知识库中没有相关内容
+Thought: 结果为空，再换个词查一次
+Action: product_query_tool
+<span class="cmt"># ……（同一工具反复第 7 次）</span>
+
+<span class="cmt"># 此时尚未设 max_iterations</span>
+<span class="cmt"># token 消耗一路涨，直到手动 Ctrl+C</span>
+
+<span class="cmt"># 修复：AgentExecutor 加</span>
+<span class="cmt">#   max_iterations=5</span>
+<span class="cmt"># 5 次后强制收尾，成本封顶</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">死循环的成因</div>
+        <div class="d">空结果 + 模型的"再试一次"倾向 = <span class="hi">无限重试</span>——空结果分支返回"没有相关内容"本没错，缺的是停止条件</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">双重保险</div>
+        <div class="d">max_iterations（次数封顶）+ timeout（单次封顶）——钱和时钟都要有上限</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">体验层补救</div>
+        <div class="d">命中上限时给用户一句"暂时无法回答，已转人工"——熔断要体面</div>
+      </div>
+      <div class="callout" data-anim>
+        <span class="hi">规则：任何循环结构，必须先写停止条件。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈4 min · 踩坑二</div>
+    <div>循环 = 钱 × 时钟</div>
+  </div>
+</section>
+
+<!-- ========== S18 Try It ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Try It · 交付 v3</div>
+    <div>L04 · 18 / 24</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>TRY IT · 项目结构 + 主脚本（≈4 min）</div>
       <h2 class="h-md" data-anim>保存为 agent.py</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># support-agent/ 目录现状</span>
-<span class="cmt"># ├── .env</span>
-<span class="cmt"># ├── hello_llm.py   v0</span>
-<span class="cmt"># ├── chat.py        v1  → llm, memory</span>
-<span class="cmt"># ├── kb.py          v2  → chroma_db/</span>
-<span class="cmt"># ├── tools.py       v2  → tools</span>
+<span class="cmt"># ├── .env            v0</span>
+<span class="cmt"># ├── hello_llm.py    v0</span>
+<span class="cmt"># ├── chat.py         v1 → llm, memory</span>
+<span class="cmt"># ├── kb.py           v2 → chroma_db/</span>
+<span class="cmt"># ├── tools.py        v2 → tools</span>
+<span class="cmt"># └── agent.py        v3 ← 本课</span>
 
 <span class="kw">from</span> dotenv <span class="kw">import</span> load_dotenv; load_dotenv()
 <span class="kw">from</span> langchain.agents <span class="kw">import</span> \
     create_react_agent, AgentExecutor
 <span class="kw">from</span> langchain_core.prompts <span class="kw">import</span> ChatPromptTemplate
-<span class="kw">from</span> chat <span class="kw">import</span> llm, memory      <span class="cmt"># 复用 v1</span>
-<span class="kw">from</span> tools <span class="kw">import</span> tools           <span class="cmt"># 复用 v2</span>
+<span class="kw">from</span> chat <span class="kw">import</span> llm, memory
+<span class="kw">from</span> tools <span class="kw">import</span> tools
 
 prompt = ChatPromptTemplate.from_messages([
     (<span class="str">"system"</span>, <span class="str">"你是专业客服。事实问题先查库，"</span>
@@ -547,79 +970,35 @@ executor = AgentExecutor(agent=agent, tools=tools,
     executor.invoke({<span class="str">"input"</span>:
         <span class="str">"你们退货规则是什么？89 元的商品退货能拿回多少钱？"</span>})</div>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.4vw">三个试玩问题</div>
-        <div class="d" style="font-family:var(--mono); font-size:max(11px,.85vw); opacity:.85">① "118 开 7% 税多少" → 调计算器<br>② "保修多久" → 调知识库<br>③ "89 元退货能退多少" → 两轮循环复合题</div>
+        <div class="t" style="font-size:1.4vw">只写胶水</div>
+        <div class="d">复用 v1 的 llm/memory、v2 的 tools——<span class="hi">主线项目的设计红利：每课只加一层</span></div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.4vw">agent_scratchpad 是什么</div>
-        <div class="d">占位符注入"已做过的思考与工具结果"——模型据此知道循环进行到哪一步</div>
+        <div class="t" style="font-size:1.4vw">v3 验收标准</div>
+        <div class="d">随练⑤ 的三条轨迹全部命中预期；复杂一条的 LangSmith trace 截图归档</div>
       </div>
       <div class="callout" data-anim>
-        <span class="hi">验收标准：</span>三个问题的 verbose 轨迹分别出现 calculator / query / 两轮循环。
+        <span class="hi">跑之前先回答：max_iterations 为什么是 5 不是 100？</span>
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 04 · v3 Delivered</div>
-    <div>复用 v1 + v2，只写胶水</div>
+    <div>时长 ≈4 min · v3 交付</div>
+    <div>复用 v1+v2，只写胶水</div>
   </div>
 </section>
 
-<!-- ========== S8 踩坑实录 ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>Debugging · 踩坑实录</div>
-    <div>L04 · 08 / 11</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>踩坑实录 · "模型不调工具"诊断全程</div>
-      <h2 class="h-md" data-anim>现象 → 定位 → 修复 diff</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 现象：问"你们保修多久"——模型直接答，没查库</span>
-Final Answer: 我们提供一年保修……
-
-<span class="cmt"># 排查①：看 verbose —— 没有 Action 行，</span>
-<span class="cmt">#   模型根本没用工具（先查自己的链路）</span>
-<span class="cmt"># 排查②：LangSmith 看 system —— 工具在，</span>
-<span class="cmt">#   说明"注入"没问题，是"选择"有问题</span>
-<span class="cmt"># 排查③：看 docstring 原文 ↓</span></div>
-      <div class="codeblk" style="margin-top:1.6vh" data-anim><span class="cmt"># 修复 diff</span>
-- <span class="str">"""查询企业产品知识库"""</span>
-+ <span class="str">"""查询企业产品知识库（保修/退换货/价格）。</span>
-<span class="str">+   任何涉及公司产品的事实问题，必须先调用</span>
-<span class="str">+   本工具查询，禁止凭记忆回答。"""</span></div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
-        <div class="k" style="font-size:1.1vw">根因</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">旧 docstring 只说了"能查什么"，没说"何时必须用"——模型自认已知答案，就跳过了</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr; border-color:rgba(127,127,127,.2)">
-        <div class="k" style="font-size:1.1vw">修复后</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">verbose 出现 Action: product_query_tool，回答与文档一致</div>
-      </div>
-      <div class="callout" data-anim>
-        教训：<span class="hi">docstring 不是注释，是路由策略。</span>"必须""禁止"这类强约束词，直接改写模型行为。
-      </div>
-    </div>
-  </div>
-  <div class="foot">
-    <div>Lesson 04 · Pitfall Postmortem</div>
-    <div>现象 → 定位 → diff</div>
-  </div>
-</section>
-
-<!-- ========== S9 Deep Dive：token 账单 ========== -->
+<!-- ========== S19 token 账单 ========== -->
 <section class="slide dark">
   <div class="chrome">
     <div>Deep Dive · 成本</div>
-    <div>L04 · 09 / 11</div>
+    <div>L04 · 19 / 24</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>DEEP DIVE · 一轮 Agent 调用要花多少钱</div>
-    <h2 class="h-xl" data-anim>算一次账：循环 = 钱</h2>
+    <div class="kicker" data-anim>DEEP DIVE · 一轮 Agent 调用的账单（≈4 min）</div>
+    <h2 class="h-xl" data-anim>循环 = 钱</h2>
     <div style="margin-top:3.5vh">
       <div class="rowline" data-anim style="grid-template-columns:16rem 1fr 10rem">
         <div class="k" style="font-size:1.25vw">system 人设规则</div>
@@ -628,43 +1007,43 @@ Final Answer: 我们提供一年保修……
       </div>
       <div class="rowline" data-anim style="grid-template-columns:16rem 1fr 10rem">
         <div class="k" style="font-size:1.25vw">工具说明 ×2</div>
-        <div class="v">bind_tools 注入的 docstring 与参数 schema</div>
+        <div class="v">bind_tools 注入的 JSON 说明书</div>
         <div class="m">~350 tok</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:16rem 1fr 10rem">
         <div class="k" style="font-size:1.25vw">历史 + scratchpad</div>
-        <div class="v">chat_history（5 轮后）+ 已有思考轨迹</div>
+        <div class="v">chat_history（5 轮后）+ 已有思考轨迹——<span class="hi">增长最快项</span></div>
         <div class="m">~1100 tok</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:16rem 1fr 10rem">
         <div class="k" style="font-size:1.25vw">单轮合计（含回答）</div>
-        <div class="v">input ≈1600 + output ≈150；按 gpt-4o-mini 牌价折算约 ¥0.002/轮（示例价）</div>
+        <div class="v">input ≈1600 + output ≈150，按 gpt-4o-mini 牌价约 ¥0.002/轮（示例价）</div>
         <div class="m">≈ ¥0.002</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:16rem 1fr 10rem">
-        <div class="k" style="font-size:1.25vw">最坏情况 ×5</div>
-        <div class="v">max_iterations=5 → 5 次模型调用，且 history 越滚越大</div>
+        <div class="k" style="font-size:1.25vw">最坏 ×5</div>
+        <div class="v">max_iterations=5 → 5 次调用且历史越滚越大</div>
         <div class="m">≈ ¥0.01/问</div>
       </div>
     </div>
     <div class="callout" style="margin-top:3vh" data-anim>
-      结论：<span class="hi">循环上限就是成本上限</span>——这就是为什么 max_iterations 必须显式写，LangSmith 里同步看 cost 列。
+      <span class="hi">循环上限就是成本上限</span>——这就是 max_iterations 必须显式写的财务理由；LangSmith 同步看 cost 列。
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 04 · Cost</div>
+    <div>时长 ≈4 min · 账单</div>
     <div>迭代次数 = 财务参数</div>
   </div>
 </section>
 
-<!-- ========== S10 What's Next ========== -->
+<!-- ========== S20 changelog ========== -->
 <section class="slide hero light" data-animate="quote">
   <div class="chrome">
     <div>What's Next · 小结</div>
-    <div>L04 · 10 / 11</div>
+    <div>L04 · 20 / 24</div>
   </div>
   <div class="frame" style="display:grid; gap:4vh; align-content:center; min-height:78vh">
-    <div class="kicker" data-anim>QUOTE · 本课金句</div>
+    <div class="kicker" data-anim>QUOTE · 本课金句（≈2 min）</div>
     <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:4.6vw; line-height:1.25; letter-spacing:-.01em; max-width:80vw">
       <span data-anim="line" style="display:block">Agent 开发的核心不是提示词，</span>
       <span data-anim="line" style="display:block">是边界设计。</span>
@@ -677,19 +1056,19 @@ Final Answer: 我们提供一年保修……
     </p>
   </div>
   <div class="foot">
-    <div>Lesson 04 · Changelog</div>
+    <div>时长 ≈2 min · Changelog</div>
     <div>v0 ✓ v1 ✓ v2 ✓ v3 ✓</div>
   </div>
 </section>
 
-<!-- ========== S11 习题 ========== -->
+<!-- ========== S21 习题 ========== -->
 <section class="slide light">
   <div class="chrome">
     <div>Homework · 习题</div>
-    <div>L04 · 11 / 11</div>
+    <div>L04 · 21 / 24</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>HOMEWORK · 每题带验收标准</div>
+    <div class="kicker" data-anim>HOMEWORK · 每题带验收标准（课后 ≈50 min）</div>
     <h2 class="h-xl" data-anim>第 4 课习题</h2>
     <div style="margin-top:3.5vh; display:flex; flex-direction:column">
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
@@ -699,29 +1078,128 @@ Final Answer: 我们提供一年保修……
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q2</div>
-        <div class="v">【简答】"模型不调工具"的踩坑里，三步排查分别看了什么？为什么第②步确认"工具已注入"后，矛头就指向 docstring？</div>
+        <div class="v">【简答】踩坑一的诊断顺序是"轨迹 → 注入 → 说明书"，为什么这个顺序？一上来就改 system 提示词会怎样？</div>
         <div class="qtag">简答</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q3</div>
-        <div class="v">【简答】89 元退货案例中，模型第二轮 Thought 判断"无需调用计算器"——这是好还是坏？什么情况下这种"自主省略"会变成事故？</div>
+        <div class="v">【简答】scratchpad 与 chat_history 各管什么账？没有 scratchpad 时循环会出现什么症状？</div>
         <div class="qtag">简答</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q4</div>
-        <div class="v">【实操】跑通 agent.py 三个试玩问题。<b>验收：</b>三条 verbose 轨迹分别命中计算器 / 知识库 / 两轮循环，并把最复杂一条的 LangSmith trace 截图归档。</div>
+        <div class="v">【实操】跑通 agent.py 并完成随练⑤。<b>验收：</b>三条轨迹命中预期 + 故意删掉 placeholder 复现报错截图 + 复杂问题的 LangSmith trace 归档。</div>
         <div class="qtag">实操</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q5</div>
-        <div class="v">【思考】token 账单里"历史 + scratchpad ≈1100"是增长最快的一项——如果业务要求支持 50 轮长对话，这一项会涨到多少量级？你有什么结构性解法？</div>
+        <div class="v">【思考】账单里"历史 + scratchpad ≈1100"增长最快——50 轮长对话会涨到什么量级？给出结构性解法（提示：SummaryMemory / scratchpad 截断 / 分会话）。</div>
         <div class="qtag">思考</div>
       </div>
     </div>
   </div>
   <div class="foot">
     <div>第 4 课 · 5 题</div>
-    <div>Q5 直接通往第 6 课的记忆分层</div>
+    <div>Q5 直接通往第 6 课记忆分层</div>
+  </div>
+</section>
+
+<!-- ========== S22 彩蛋页 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Bonus · 彩蛋实验</div>
+    <div>L04 · 22 / 24</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>BONUS · 学有余力的延伸（≈40 min，选做）</div>
+    <h2 class="h-xl" data-anim>想多玩一会儿？</h2>
+    <div style="margin-top:3.5vh">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr 11rem">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">E1</div>
+        <div class="v">加第三只手：写一个 read_order_tool（读本地 orders.txt 返回订单状态），docstring 三段齐全，观察复合问题会不会自己串三个工具</div>
+        <div class="m">工具扩展</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr 11rem">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">E2</div>
+        <div class="v">复现踩坑二：注释掉 max_iterations + 构造永不命中检索的问题，记录 token 消耗曲线后立刻 Ctrl+C</div>
+        <div class="m">成本实验</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr 11rem">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">E3</div>
+        <div class="v">在 LangSmith 里找一条 2 轮 trace，把每层的 input/output/tokens 抄成表格——你会看清循环的完整成本结构</div>
+        <div class="m">观测实验</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3.5vh" data-anim>
+      E1 是第 6 课大作业里"退换货计算工具"的预演——<span class="hi">做了它，毕业大作业直接减半。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>选做 · ≈40 min</div>
+    <div>3 个延伸实验</div>
+  </div>
+</section>
+
+<!-- ========== S23 知识自检清单 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Checklist · 通关自检</div>
+    <div>L04 · 23 / 24</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>CHECKLIST · 进第 5 课前，逐条打勾</div>
+    <h2 class="h-xl" data-anim>第 4 课通关清单</h2>
+    <div style="margin-top:3.5vh">
+      <div class="rowline" data-anim style="grid-template-columns:4rem 1fr 12rem">
+        <div class="k" style="font-family:var(--mono);font-size:1.2vw">☐</div>
+        <div class="v">能说出 ReAct 循环的停止条件，且不查资料</div>
+        <div class="m">机制</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:4rem 1fr 12rem">
+        <div class="k" style="font-family:var(--mono);font-size:1.2vw">☐</div>
+        <div class="v">能解释 agent / executor 分层与 max_iterations 的财务意义</div>
+        <div class="m">架构</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:4rem 1fr 12rem">
+        <div class="k" style="font-family:var(--mono);font-size:1.2vw">☐</div>
+        <div class="v">拿到一条陌生 verbose 轨迹，能用四要点定位问题在哪一环</div>
+        <div class="m">排障</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:4rem 1fr 12rem">
+        <div class="k" style="font-family:var(--mono);font-size:1.2vw">☐</div>
+        <div class="v">v3 三条轨迹基线已归档，agent.py 可复跑</div>
+        <div class="m">交付</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3vh" data-anim>
+      四条全勾 → 进第 5 课；<span class="hi">缺任意一条，先把对应环节重跑一遍。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>通关自检</div>
+    <div>机制 × 架构 × 排障 × 交付</div>
+  </div>
+</section>
+
+<!-- ========== S24 结尾预告 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>下一课 · Next</div>
+    <div>Lesson 05 / 06</div>
+  </div>
+  <div class="frame" style="display:grid; gap:4.5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>NEXT · 第 5 课预告（时长 ≈1 min）</div>
+    <h1 class="h-hero" style="font-size:8vw" data-anim>审核不过就重来</h1>
+    <p class="lead" style="max-width:58vw" data-anim>
+      下一课交付 v4：graph.py——LangGraph 状态机、条件路由、循环防护，外加 Supervisor 多智能体一瞥。
+    </p>
+    <div class="meta-row" data-anim>
+      <span>StateGraph</span><span>·</span><span>条件边</span><span>·</span><span>recursion_limit</span><span>·</span><span>Supervisor</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>下课前 · 完成第 4 课习题</div>
+    <div>— 第 4 课 完 · 60 min —</div>
   </div>
 </section>
 

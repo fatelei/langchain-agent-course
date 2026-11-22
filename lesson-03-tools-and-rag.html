@@ -252,31 +252,109 @@
     <div>Lesson 03 / 06</div>
   </div>
   <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>第 3 课 · 工具 × RAG</div>
+    <div class="kicker" data-anim>第 3 课 · 60 分钟 · 工具 × RAG</div>
     <h1 class="h-hero" data-anim>给助手装上手和书</h1>
     <h2 class="h-sub" data-anim>@tool 自定义工具 × 向量知识库</h2>
     <div class="meta-row" data-anim>
       <span class="badge">v1 记得住 ✓</span><span>→</span><span class="badge">本课交付 v2 · tools.py + kb.py</span>
     </div>
     <p class="lead" style="max-width:62vw" data-anim>
-      先看两个真实翻车现场，再动手修：装一只"手"（精确计算），备一本"书"（企业知识库）。
+      两个真实翻车现场开场，然后动手修：装一只"手"（精确计算），备一本"书"（企业知识库）。
     </p>
   </div>
   <div class="foot">
-    <div>v2 = v1 + 工具 + 知识库</div>
+    <div>时长 ≈1 min · v2 = v1 + 工具 + 知识库</div>
     <div>— 第 3 课 —</div>
   </div>
 </section>
 
-<!-- ========== S2 The Problem：两个真实翻车 ========== -->
+<!-- ========== S2 上讲回顾 ========== -->
 <section class="slide light">
   <div class="chrome">
-    <div>The Problem · 痛点</div>
-    <div>L03 · 02 / 11</div>
+    <div>Review · 上讲回顾</div>
+    <div>L03 · 02 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>REVIEW · 快问快答（≈4 min）</div>
+    <h2 class="h-xl" data-anim>先回收第 2 课的三道题</h2>
+    <div style="margin-top:3.5vh">
+      <div class="rowline" data-anim style="grid-template-columns:16rem 1fr">
+        <div class="k" style="font-size:1.25vw">问 · 记忆机制</div>
+        <div class="v">memory_key 与模板变量名是什么关系？不一致时症状是什么？<span style="opacity:.55">—— 必须同名；不一致则历史注入失败且不报错</span></div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:16rem 1fr">
+        <div class="k" style="font-size:1.25vw">问 · LCEL</div>
+        <div class="v">LLMChain 的生产版等价写法？<span style="opacity:.55">—— prompt | llm 管道</span></div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:16rem 1fr">
+        <div class="k" style="font-size:1.25vw">问 · 温度纪律</div>
+        <div class="v">support-agent 的温度是多少？为什么？<span style="opacity:.55">—— 0.2；客服输出必须可复现</span></div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3.5vh" data-anim>
+      v1 能记住，但它<span class="hi">算错数、编事实</span>——本课用两个真实翻车现场开场。
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈4 min · Review</div>
+    <div>承上启下</div>
+  </div>
+</section>
+
+<!-- ========== S3 本课地图 ========== -->
+<section class="slide dark" data-animate="pipeline">
+  <div class="chrome">
+    <div>Roadmap · 本课地图</div>
+    <div>L03 · 03 / 25</div>
+  </div>
+  <div class="frame">
+    <div class="kicker" data-anim>ROADMAP · 两个关键词（≈3 min）</div>
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>工具 与 RAG</h2>
+    <p class="lead" style="margin-bottom:2vh" data-anim>动手能力 × 企业知识——按空格点亮本课路线。</p>
+    <div class="pipeline-section">
+      <div class="pipeline-label">本课路线 · Tools × RAG</div>
+      <div class="pipeline" data-cols="4">
+        <div class="step" data-anim="step">
+          <div class="step-nb">T1</div>
+          <div class="step-title">@tool 定义</div>
+          <div class="step-desc">docstring 即说明书</div>
+        </div>
+        <div class="step" data-anim="step">
+          <div class="step-nb">T2</div>
+          <div class="step-title">参数 schema</div>
+          <div class="step-desc">模型实际收到什么</div>
+        </div>
+        <div class="step" data-anim="step">
+          <div class="step-nb">R1</div>
+          <div class="step-title">建库 kb.py</div>
+          <div class="step-desc">切片实验 + 检索验证</div>
+        </div>
+        <div class="step" data-anim="step">
+          <div class="step-nb">R2</div>
+          <div class="step-title">检索变工具</div>
+          <div class="step-desc">tools.py 组装交付</div>
+        </div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3.5vh; max-width:66vw" data-anim>
+      最终产物：<span class="hi">tools.py + chroma_db/</span>——外加两个课堂随练（写工具 · 建自己的库）。
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈3 min · Roadmap</div>
+    <div>Pipeline · 按空格推进</div>
+  </div>
+</section>
+
+<!-- ========== S4 翻车一 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>The Problem · 翻车一</div>
+    <div>L03 · 04 / 25</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>THE PROBLEM · 翻车一：算错数</div>
+      <div class="kicker" data-anim>THE PROBLEM · 算错数（≈3 min）</div>
       <h2 class="h-md" data-anim>模型的算术，看着像对的</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim>问：118 元的商品开 7% 的税，
     税额是多少？
@@ -284,83 +362,175 @@
 答：118 × 0.07 ≈ <span style="font-weight:700">8.19 元</span>
 
 <span class="cmt"># 实际：118 * 0.07 = 8.26</span>
-<span class="cmt"># 单件差 7 分；换成 118 万的合同</span>
-<span class="cmt"># 就是 700 元的误差</span></div>
+<span class="cmt"># 差 7 分钱</span></div>
     </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">危险在哪</div>
+        <div class="d">错误答案<span class="hi">长得完全像对的</span>——格式规范、数字合理，不核对根本发现不了</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">量级换算</div>
+        <div class="d">7 分 × 118 万的合同 = 700 元；报销、开票场景这是事故</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">根因</div>
+        <div class="d">模型做的是"文字接龙式心算"，不是执行计算器——概率对，数学错</div>
+      </div>
+      <div class="callout" data-anim>
+        <span class="hi">规则：凡涉及精确计算，必须由代码执行。</span>——工具一解决的问题。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈3 min · 翻车一</div>
+    <div>心算 ≠ 精算</div>
+  </div>
+</section>
+
+<!-- ========== S5 翻车二 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>The Problem · 翻车二</div>
+    <div>L03 · 05 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>THE PROBLEM · 翻车二：编事实</div>
+      <div class="kicker" data-anim>THE PROBLEM · 编事实（≈3 min）</div>
       <h2 class="h-md" data-anim>一本正经地胡说八道</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim>问：你们公司产品保修多久？
 
 答：我们提供<span style="font-weight:700">整机两年保修</span>服务，
 享受全国联保……
 
-<span class="cmt"># 企业文档原文：整机 12 个月，</span>
-<span class="cmt"># 核心部件 24 个月。</span>
-<span class="cmt"># "两年全国联保"纯属编造 → 客诉风险</span></div>
+<span class="cmt"># 企业文档原文：</span>
+<span class="cmt">#   整机 12 个月；核心部件 24 个月；</span>
+<span class="cmt">#   需提供购买凭证</span>
+
+<span class="cmt"># "两年全国联保"纯属编造</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">幻觉的配方</div>
+        <div class="d">模型把"行业常见的保修条款"当成了"你公司的条款"——<span class="hi">用统计常识填补未知</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">为什么危险</div>
+        <div class="d">客户按"两年联保"维权，客服无法兑现——<span class="hi">一句话幻觉 = 一张客诉单</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">知识不解决态度</div>
+        <div class="d">system 里写"如实说不知道"只能降低概率——<span class="hi">要根治，得让它先看到资料再说话</span></div>
+      </div>
+      <div class="callout" data-anim>
+        <span class="hi">规则：公司事实问题，答案只能来自检索到的文档。</span>——工具二解决的问题。
+      </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 03 · Two Failures</div>
-    <div>算错数 × 编事实</div>
+    <div>时长 ≈3 min · 翻车二</div>
+    <div>统计常识 ≠ 公司事实</div>
   </div>
 </section>
 
-<!-- ========== S3 The Solution ========== -->
+<!-- ========== S6 翻车成本量化 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>The Problem · 代价</div>
+    <div>L03 · 06 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>THE PROBLEM · 两个翻车的业务代价（≈3 min）</div>
+    <h2 class="h-xl" data-anim>不是技术 bug，是经营风险</h2>
+    <div style="margin-top:3.5vh">
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 12rem">
+        <div class="k" style="font-size:1.3vw">算错数</div>
+        <div class="v">退款/税额/运费算错 → 直接资损；财务对账追查耗时</div>
+        <div class="m">资损 + 人工</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 12rem">
+        <div class="k" style="font-size:1.3vw">编事实</div>
+        <div class="v">承诺了不存在的条款 → 客诉、退单、法务审查</div>
+        <div class="m">客诉 + 法务</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 12rem">
+        <div class="k" style="font-size:1.3vw">共同代价</div>
+        <div class="v">用户对产品的信任是一次性消耗品——错两次，客服 Agent 就被关停</div>
+        <div class="m">信任破产</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3.5vh" data-anim>
+      所以本课的验收是双重的：<span class="hi">算得对（精确）+ 查得到（有据）</span>——缺一不可。
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈3 min · 代价</div>
+    <div>资损 × 客诉 × 信任</div>
+  </div>
+</section>
+
+<!-- ========== S7 The Solution ========== -->
 <section class="slide dark">
   <div class="chrome">
     <div>The Solution · 方案</div>
-    <div>L03 · 03 / 11</div>
+    <div>L03 · 07 / 25</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>THE SOLUTION · 手 + 书</div>
+    <div class="kicker" data-anim>THE SOLUTION · 手 + 书（≈3 min）</div>
     <h2 class="h-xl" style="margin-bottom:1.5vh" data-anim>工具给动手能力，RAG 给企业知识</h2>
     <div style="margin-top:1vh">
       <div class="rowline" data-anim style="grid-template-columns:16rem 1fr 15rem">
         <div class="k" style="font-size:1.3vw">tool_calls 信号</div>
-        <div class="v">第 1 课信号表的<span class="hi">"执行工具"分支</span>——本课实现它的两个具体工具</div>
+        <div class="v">第 1 课信号表的"执行工具"分支——本课实现它的两个具体工具</div>
         <div class="m">计算 × 检索</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:16rem 1fr 15rem">
         <div class="k" style="font-size:1.3vw">calculator_tool</div>
         <div class="v">数学交给 Python 算——模型只负责"要不要算、算什么表达式"</div>
-        <div class="m">治"算错数"</div>
+        <div class="m">治算错数</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:16rem 1fr 15rem">
         <div class="k" style="font-size:1.3vw">product_query_tool</div>
-        <div class="v">事实问题先查企业知识库——答案只能来自检索到的资料</div>
-        <div class="m">治"编事实"</div>
+        <div class="v">事实问题先查库——答案只能来自检索到的资料</div>
+        <div class="m">治编事实</div>
       </div>
     </div>
-    <div class="pipeline-section">
-      <div class="pipeline-label">RAG 全流程八步 · 离线建库 4 步 + 在线问答 4 步（按空格点亮）</div>
-      <div class="pipeline" data-cols="4">
-        <div class="step" data-anim="step"><div class="step-nb">01</div><div class="step-title">文档解析</div><div class="step-desc">txt / pdf / docx</div></div>
-        <div class="step" data-anim="step"><div class="step-nb">02</div><div class="step-title">文本分块</div><div class="step-desc">500 字符 + 50 重叠</div></div>
-        <div class="step" data-anim="step"><div class="step-nb">03</div><div class="step-title">向量化</div><div class="step-desc">OpenAIEmbeddings</div></div>
-        <div class="step" data-anim="step"><div class="step-nb">04</div><div class="step-title">入库落盘</div><div class="step-desc">Chroma 持久化</div></div>
-        <div class="step" data-anim="step"><div class="step-nb">05</div><div class="step-title">问题向量化</div><div class="step-desc">同一 Embeddings 模型</div></div>
-        <div class="step" data-anim="step"><div class="step-nb">06</div><div class="step-title">相似检索</div><div class="step-desc">召回 Top3</div></div>
-        <div class="step" data-anim="step"><div class="step-nb">07</div><div class="step-title">拼接上下文</div><div class="step-desc">资料 + 问题组提示词</div></div>
-        <div class="step" data-anim="step"><div class="step-nb">08</div><div class="step-title">生成答案</div><div class="step-desc">有据可查</div></div>
-      </div>
+    <div class="callout" style="margin-top:3.5vh" data-anim>
+      注意：<span class="hi">本课还由我们决定"何时用哪个工具"</span>——把这个决定权交给模型，是第 4 课的事。
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 03 · Tools × RAG</div>
-    <div>Pipeline · 按空格推进</div>
+    <div>时长 ≈3 min · 方案</div>
+    <div>手 × 书</div>
   </div>
 </section>
 
-<!-- ========== S4 Step1 @tool ========== -->
+<!-- ========== S8 幕封 @tool ========== -->
+<section class="slide hero light">
+  <div class="chrome">
+    <div>Act I · 装手</div>
+    <div>Act I · 08 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>ACT I · TOOLS（≈14 min 含随练）</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>装一只手</h1>
+    <p class="lead" style="max-width:55vw" data-anim>@tool 三个注解 · docstring 的反例 · 参数 schema 全貌。</p>
+  </div>
+  <div class="foot">
+    <div>时长 ≈14 min · Act I</div>
+    <div>— · —</div>
+  </div>
+</section>
+
+<!-- ========== S9 @tool 逐行标注 ========== -->
 <section class="slide light">
   <div class="chrome">
-    <div>How It Works · Step 1</div>
-    <div>L03 · 04 / 11</div>
+    <div>How It Works · T1</div>
+    <div>L03 · 09 / 25</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>HOW IT WORKS · 定义工具</div>
+      <div class="kicker" data-anim>HOW IT WORKS · 定义工具（≈4 min）</div>
       <h2 class="h-md" data-anim>docstring 是给模型看的说明书</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">from</span> langchain.tools <span class="kw">import</span> tool
 
@@ -376,39 +546,237 @@
     <span class="kw">except</span> Exception as e:
         <span class="kw">return</span> f<span class="str">"计算错误：{e}"</span></div>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.45vw">三引号内每一行都进模型上下文</div>
-        <div class="d">模型"读说明书"决定是否调用——<span class="hi">"禁止心算"这半句，直接决定翻车一会不会复发</span></div>
+    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">"精确计算…"</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">功能一句话：模型据此判断"我需要吗"</div>
       </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.45vw">类型注解 = 参数契约</div>
-        <div class="d">expr: str 同时是给模型的参数格式说明与运行时依据</div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">"必须使用…禁止"</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">使用时机强约束——<span style="font-weight:700">治翻车一的关键半句</span></div>
       </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.45vw">异常返回字符串</div>
-        <div class="d">不抛出，把错误描述交回模型——它可以选择修正表达式重试</div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">"Args: expr…"</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">参数格式与示例——模型照着生成 Action Input</div>
       </div>
       <div class="callout" data-anim>
-        <span class="hi">验收标准：</span>问"118 开 7% 税额"，verbose 里出现 Action: calculator_tool，答案 8.26。
+        三引号内每一行都进模型上下文——<span class="hi">这不是注释，是路由策略。</span>
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 03 · @tool</div>
-    <div>说明书即路由策略</div>
+    <div>时长 ≈4 min · @tool</div>
+    <div>功能 × 时机 × 参数</div>
   </div>
 </section>
 
-<!-- ========== S5 Step2 kb.py ========== -->
+<!-- ========== S10 docstring 反例 ========== -->
 <section class="slide dark">
   <div class="chrome">
-    <div>How It Works · Step 2</div>
-    <div>L03 · 05 / 11</div>
+    <div>How It Works · T1</div>
+    <div>L03 · 10 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>HOW IT WORKS · 反例对照（≈3 min）</div>
+      <h2 class="h-md" data-anim>坏 docstring 的真实下场</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 反例：只写"是什么"，没写"何时用"</span>
+<span class="str">"""做数学计算"""</span>
+
+问：118 元开 7% 税额多少？
+答：118 × 0.07 ≈ 8.19 元
+<span class="cmt"># 模型："我自己会算" → 没调工具</span>
+<span class="cmt"># 翻车一原样复发</span>
+
+<span class="cmt"># 修正后（加时机约束）</span>
+问：118 元开 7% 税额多少？
+<span class="out">&gt; Action: calculator_tool</span>
+<span class="out">&gt; Action Input: 118*0.07</span>
+答：8.26 元 <span class="out">✓</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">一行之差</div>
+        <div class="d">从"描述功能"升级为"约束时机"——<span class="hi">同一模型，调用率从 0% 到 100%</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">什么时候模型会跳过工具</div>
+        <div class="d">它自认会做（心算）、描述太弱、或问题看起来太简单——说明书必须堵住这三条路</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">第 4 课会回收</div>
+        <div class="d">"模型不调工具"是 Agent 高频故障，完整诊断流程在下一课踩坑实录</div>
+      </div>
+      <div class="callout" data-anim>
+        <span class="hi">验收点：问税额必见 Action 行。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈3 min · 反例</div>
+    <div>描述功能 ≠ 约束时机</div>
+  </div>
+</section>
+
+<!-- ========== S11 参数 schema ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>How It Works · T2</div>
+    <div>L03 · 11 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>HOW IT WORKS · 参数 schema（≈3 min）</div>
+      <h2 class="h-md" data-anim>模型实际收到的说明书</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># bind_tools 时，@tool 转成 JSON 说明书：</span>
+{
+  <span class="str">"name"</span>: <span class="str">"calculator_tool"</span>,
+  <span class="str">"description"</span>: <span class="str">"精确计算数学表达式。
+      需要算数时必须使用本工具…"</span>,
+  <span class="str">"parameters"</span>: {
+    <span class="str">"type"</span>: <span class="str">"object"</span>,
+    <span class="str">"properties"</span>: {
+      <span class="str">"expr"</span>: {
+        <span class="str">"type"</span>: <span class="str">"string"</span>,
+        <span class="str">"description"</span>: <span class="str">"数学表达式，
+            如 118*0.07"</span>
+      }
+    },
+    <span class="str">"required"</span>: [<span class="str">"expr"</span>]
+  }
+}</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">来源对得上</div>
+        <div class="d">name ← 函数名；description ← docstring；properties ← 类型注解 + Args 段——<span class="hi">你写的每一行都有去处</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">required 的意义</div>
+        <div class="d">类型注解的参数自动进 required——模型必须给 expr，否则调用无效</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">token 成本</div>
+        <div class="d">这份 JSON 每轮都会发送：两个工具约 200-400 token——第 4 课账单里有一行</div>
+      </div>
+      <div class="callout" data-anim>
+        在 LangSmith 的 input 里<span class="hi">能亲眼看到这份 JSON</span>——课后去验证一次。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈3 min · schema</div>
+    <div>代码 → JSON 说明书</div>
+  </div>
+</section>
+
+<!-- ========== S12 随练③ ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Practice · 随练三</div>
+    <div>L03 · 12 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>课堂随练③ · 现场动手（≈4 min）</div>
+      <h2 class="h-md" data-anim>写你的第一个原创工具</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 任务：写一个时间工具 now_tool</span>
+<span class="cmt"># 要求三段齐全：功能 / 时机 / 参数</span>
+
+<span class="kw">@tool</span>
+<span class="kw">def</span> now_tool(fmt: str = <span class="str">"%Y-%m-%d"</span>) -> str:
+    <span class="str">"""获取当前日期时间。</span>
+<span class="str">    用户问到今天/现在/截止日期计算时必须调用，</span>
+<span class="str">    禁止猜测当前日期。</span>
+<span class="str">    Args:</span>
+<span class="str">        fmt: strftime 格式串，默认 %Y-%m-%d</span>
+<span class="str">    """</span>
+    <span class="kw">from</span> datetime <span class="kw">import</span> datetime
+    <span class="kw">return</span> datetime.now().strftime(fmt)
+
+<span class="cmt"># 自测两问：①"今天几号" ②"明天几号"</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">自测预期</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">两问都应触发 Action: now_tool——尤其是"明天"，模型绝不能自己推日期</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">加分思考</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">"三天后是几号"——模型需要"今天+3"两步：先调 now_tool 再心算加法，观察它怎么串</div>
+      </div>
+      <div class="callout" data-anim>
+        完成后互换检查同学的 docstring：<span class="hi">三段齐全才算过。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈4 min · 随练③</div>
+    <div>功能 × 时机 × 参数</div>
+  </div>
+</section>
+
+<!-- ========== S13 幕封 RAG ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Act II · 备书</div>
+    <div>Act II · 13 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>ACT II · RAG（≈20 min 含随练）</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>备一本书</h1>
+    <p class="lead" style="max-width:55vw" data-anim>八步流程 · 建库脚本 · 切片实验 · 检索验证。</p>
+  </div>
+  <div class="foot">
+    <div>时长 ≈20 min · Act II</div>
+    <div>— · —</div>
+  </div>
+</section>
+
+<!-- ========== S14 RAG 八步 ========== -->
+<section class="slide light" data-animate="pipeline">
+  <div class="chrome">
+    <div>How It Works · RAG 流程</div>
+    <div>L03 · 14 / 25</div>
+  </div>
+  <div class="frame">
+    <div class="kicker" data-anim>HOW IT WORKS · 全流程八步（≈4 min）</div>
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>离线建库 + 在线问答</h2>
+    <p class="lead" style="margin-bottom:2vh" data-anim>前四步跑一次就存盘；后四步每次提问都执行（按空格点亮）。</p>
+    <div class="pipeline-section">
+      <div class="pipeline-label">离线 · 建库（kb.py，跑一次）</div>
+      <div class="pipeline" data-cols="4">
+        <div class="step" data-anim="step"><div class="step-nb">01</div><div class="step-title">文档解析</div><div class="step-desc">txt / pdf / docx</div></div>
+        <div class="step" data-anim="step"><div class="step-nb">02</div><div class="step-title">文本分块</div><div class="step-desc">500 + 50 重叠</div></div>
+        <div class="step" data-anim="step"><div class="step-nb">03</div><div class="step-title">向量化</div><div class="step-desc">OpenAIEmbeddings</div></div>
+        <div class="step" data-anim="step"><div class="step-nb">04</div><div class="step-title">入库落盘</div><div class="step-desc">chroma_db/</div></div>
+      </div>
+    </div>
+    <div class="pipeline-section">
+      <div class="pipeline-label">在线 · 问答（每次提问）</div>
+      <div class="pipeline" data-cols="4">
+        <div class="step" data-anim="step"><div class="step-nb">05</div><div class="step-title">问题向量化</div><div class="step-desc">同一 Embeddings</div></div>
+        <div class="step" data-anim="step"><div class="step-nb">06</div><div class="step-title">相似检索</div><div class="step-desc">Top3</div></div>
+        <div class="step" data-anim="step"><div class="step-nb">07</div><div class="step-title">拼接上下文</div><div class="step-desc">资料+问题</div></div>
+        <div class="step" data-anim="step"><div class="step-nb">08</div><div class="step-title">生成答案</div><div class="step-desc">有据可查</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈4 min · 八步</div>
+    <div>Pipeline · 按空格推进</div>
+  </div>
+</section>
+
+<!-- ========== S15 kb.py ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>How It Works · 建库</div>
+    <div>L03 · 15 / 25</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>HOW IT WORKS · 知识库构建（离线跑一次）</div>
-    <h2 class="h-md" data-anim>保存为 kb.py</h2>
+    <div class="kicker" data-anim>HOW IT WORKS · 保存为 kb.py（≈4 min）</div>
+    <h2 class="h-md" data-anim>离线建库完整脚本</h2>
     <div class="codeblk" style="margin-top:2vh" data-anim><span class="str">"""support-agent · v2 · 知识库构建"""</span>
 <span class="kw">from</span> dotenv <span class="kw">import</span> load_dotenv; load_dotenv()
 <span class="kw">from</span> langchain_community.document_loaders <span class="kw">import</span> TextLoader
@@ -424,65 +792,152 @@
         chunk_size=<span class="str">500</span>, chunk_overlap=<span class="str">50</span>)
     split_docs = splitter.split_documents(docs)
     <span class="kw">print</span>(f<span class="str">"切片完成：{len(split_docs)} 块"</span>)
+    <span class="kw">print</span>(<span class="str">"预览第一块："</span>, split_docs[<span class="str">0</span>].page_content[:<span class="str">120</span>])
 
     db = Chroma.from_documents(
         split_docs, OpenAIEmbeddings(),
         persist_directory=<span class="str">"./chroma_db"</span>)
     <span class="kw">print</span>(<span class="str">"入库完成 → ./chroma_db"</span>)</div>
     <div class="callout" style="margin-top:2vh; max-width:74vw" data-anim>
-      离线建库是<span class="hi">一次性任务</span>：persist_directory 落盘后，服务启动时直接加载，不必重建。
+      多加的那行"预览第一块"很重要——<span class="hi">建库后先人眼读一块，再谈检索质量。</span>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 03 · kb.py</div>
+    <div>时长 ≈4 min · kb.py</div>
     <div>Load → Split → Chroma</div>
   </div>
 </section>
 
-<!-- ========== S6 Step3 chunk_size 实验 ========== -->
+<!-- ========== S16 Embeddings 直觉 ========== -->
 <section class="slide light">
   <div class="chrome">
-    <div>How It Works · Step 3</div>
-    <div>L03 · 06 / 11</div>
+    <div>How It Works · Embeddings</div>
+    <div>L03 · 16 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>HOW IT WORKS · 向量是什么（≈3 min）</div>
+      <h2 class="h-md" data-anim>Embeddings：语义的坐标</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 每段文本 → 一串数字（向量）</span>
+<span class="str">"整机保修 12 个月"</span>  → [0.12, -0.83, 0.41, ...]
+<span class="str">"质保期是一年"</span>      → [0.11, -0.80, 0.44, ...]  <span class="out">← 很近</span>
+<span class="str">"发票抬头怎么写"</span>    → [-0.67, 0.22, -0.05, ...] <span class="out">← 很远</span>
+
+<span class="cmt"># 检索 = 在向量空间里找"最近的 K 个"</span>
+<span class="cmt"># 相似度用余弦距离度量</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">为什么能跨措辞命中</div>
+        <div class="d">用户问"保修多久"，文档写"质保期限"——字面不同，<span class="hi">语义坐标相近</span>，照样召回。这是关键词匹配做不到的</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">同空间铁律</div>
+        <div class="d">问题与文档必须用<span class="hi">同一个 Embeddings 模型</span>——不同模型的坐标系互不相通</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">OpenAIEmbeddings 也走 BASE_URL</div>
+        <div class="d">国产模型同样有 embeddings 接口——换模型规则与对话模型一致</div>
+      </div>
+      <div class="callout" data-anim>
+        建库是慢的（每块一次向量化 API），<span class="hi">但只需跑一次，落盘后复用。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈3 min · Embeddings</div>
+    <div>语义坐标 · 同空间</div>
+  </div>
+</section>
+
+<!-- ========== S17 chunk 实验 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>How It Works · 切片实验</div>
+    <div>L03 · 17 / 25</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>HOW IT WORKS · 切片实验：同一问题"整机保修多久"，三种切法</div>
+    <div class="kicker" data-anim>HOW IT WORKS · 实验：同题"整机保修多久"，三种切法（≈4 min）</div>
     <h2 class="h-xl" data-anim>chunk_size 不是拍脑袋</h2>
-    <div style="margin-top:4vh">
+    <div style="margin-top:3.5vh">
       <div class="rowline" data-anim style="grid-template-columns:9rem 1fr 14rem">
         <div class="k" style="font-size:1.4vw">200</div>
-        <div class="v">保修条款被切成 3 块：质保期、凭证要求、例外条款分家——Top3 拼齐才含完整答案，块间衔接的上下文丢了</div>
+        <div class="v">保修条款被切成 3 块：质保期、凭证、例外分家——Top3 拼齐才有完整答案，衔接上下文丢失</div>
         <div class="m">召回 3 块 · 不完整</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:9rem 1fr 14rem">
         <div class="k" style="font-size:1.4vw">500</div>
-        <div class="v">一条完整保修条款恰好落在一块内——Top1 命中即含答案，重叠 50 字符保住边界句</div>
+        <div class="v">一条完整条款恰好一块——Top1 命中即含答案，50 重叠保住边界句</div>
         <div class="m">召回 1 块 · 命中</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:9rem 1fr 14rem">
         <div class="k" style="font-size:1.4vw">1000</div>
-        <div class="v">一块混入营销文案与联系方式：向量语义被稀释，检索分数下降，还把噪音喂给了模型</div>
+        <div class="v">一块混入营销文案与联系方式：语义被稀释、分数下降，还把噪音喂给模型</div>
         <div class="m">含噪音 · 相关性降</div>
       </div>
     </div>
-    <div class="callout" style="margin-top:4vh; max-width:76vw" data-anim>
-      实验方法：同一问题分别对三个库检索，人工对比 Top3。<span class="hi">条款类文档 500/50 是甜点区；换了文档类型就重跑这个实验。</span>
+    <div class="callout" style="margin-top:3.5vh; max-width:76vw" data-anim>
+      实验方法：三个库各跑同一问题，人工对比 Top3。<span class="hi">条款类文档 500/50 是甜点区；换文档类型就重做实验。</span>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 03 · Chunk Experiment</div>
+    <div>时长 ≈4 min · 实验</div>
     <div>200 碎 × 500 甜点 × 1000 噪</div>
   </div>
 </section>
 
-<!-- ========== S7 Step4 检索器→工具 ========== -->
+<!-- ========== S18 检索验证 ========== -->
 <section class="slide dark">
   <div class="chrome">
-    <div>How It Works · Step 4</div>
-    <div>L03 · 07 / 11</div>
+    <div>How It Works · 检索验证</div>
+    <div>L03 · 18 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>HOW IT WORKS · 建库之后先验检索（≈3 min）</div>
+      <h2 class="h-md" data-anim>别急着包工具，先看命中</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim>python -c "
+<span class="kw">from</span> langchain_community.vectorstores <span class="kw">import</span> Chroma
+<span class="kw">from</span> langchain_openai <span class="kw">import</span> OpenAIEmbeddings
+db = Chroma(persist_directory=<span class="str">'./chroma_db'</span>,
+    embedding_function=OpenAIEmbeddings())
+<span class="kw">for</span> d, s <span class="kw">in</span> db.similarity_search_with_score(
+        <span class="str">'整机保修多久'</span>, k=<span class="str">3</span>):
+    <span class="kw">print</span>(round(s, <span class="str">3</span>), d.page_content[:<span class="str">60</span>])"
+
+<span class="cmt"># 示例输出：</span>
+<span class="out">0.28 整机质保 12 个月；核心部件 24 个月…</span>
+<span class="out">0.51 7 天无理由退货规则…</span>
+<span class="out">0.74 购买凭证与发票说明…</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">score 越小越近</div>
+        <div class="d">Chroma 返回的是距离——0.28 是"很相关"，0.74 已经是"沾边"（不同版本口径可能不同，看相对值）</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.45vw">验证清单</div>
+        <div class="d">① 答案块排第几？② 前 3 块都相关吗？③ 换 5 种问法结果稳吗？——<span class="hi">不稳就回去调切片</span></div>
+      </div>
+      <div class="callout" data-anim">
+        检索不过关就包装工具 = <span class="hi">把垃圾资料喂给模型</span>——顺序不能反。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈3 min · 验证</div>
+    <div>先验检索，再包工具</div>
+  </div>
+</section>
+
+<!-- ========== S19 tools.py ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>How It Works · 交付 v2</div>
+    <div>L03 · 19 / 25</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>HOW IT WORKS · 保存为 tools.py</div>
+    <div class="kicker" data-anim>HOW IT WORKS · 保存为 tools.py（≈4 min）</div>
     <h2 class="h-md" data-anim>把知识库包装成第二只手</h2>
     <div class="codeblk" style="margin-top:2vh" data-anim>retriever = Chroma(
     persist_directory=<span class="str">"./chroma_db"</span>,
@@ -505,25 +960,65 @@
 
 tools = [calculator_tool, product_query_tool]</div>
     <div class="callout" style="margin-top:2vh; max-width:74vw" data-anim>
-      注意空结果分支：<span class="hi">查不到就明说"没有"——"如实告知"要靠工具先如实。</span>
+      空结果分支是反幻觉的根基：<span class="hi">查不到就明说"没有"——工具先如实，模型才可能如实。</span>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 03 · tools.py</div>
+    <div>时长 ≈4 min · tools.py</div>
     <div>检索器 → @tool</div>
   </div>
 </section>
 
-<!-- ========== S8 Try It ========== -->
-<section class="slide light">
+<!-- ========== S20 随练④ ========== -->
+<section class="slide dark">
   <div class="chrome">
-    <div>Try It · 交付 v2</div>
-    <div>L03 · 08 / 11</div>
+    <div>Practice · 随练四</div>
+    <div>L03 · 20 / 25</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>TRY IT · 两条命令</div>
-      <h2 class="h-md" data-anim>先建库，再验证检索</h2>
+      <div class="kicker" data-anim>课堂随练④ · 现场动手（≈5 min）</div>
+      <h2 class="h-md" data-anim>用你自己的文档建库</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 任务：</span>
+<span class="cmt"># ① 随便找一份 1-2 页的 txt/pdf</span>
+<span class="cmt">#    （课程规章 / 产品说明 / 笔记）</span>
+<span class="cmt"># ② 改 kb.py 的文件名，建自己的库</span>
+<span class="cmt"># ③ 设计 3 个检索问题：</span>
+<span class="cmt">#    - 文档里有答案的</span>
+<span class="cmt">#    - 文档里没有的</span>
+<span class="cmt">#    - 换种问法的（同义改写）</span>
+<span class="cmt"># ④ 按第 18 页脚本验证命中率</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">常见发现</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">"同义改写"那题最容易掉命中率——正是 Embeddings 价值与切片缺陷的交界</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">调优动作</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">命中差 → 先调 chunk_size 重跑 kb.py，别先动模型</div>
+      </div>
+      <div class="callout" data-anim>
+        把 3 问 3 结果记进笔记——<span class="hi">这是你的第一份检索质量报告。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时长 ≈5 min · 随练④</div>
+    <div>自建库 × 自验检索</div>
+  </div>
+</section>
+
+<!-- ========== S21 Try It ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Try It · 交付 v2</div>
+    <div>L03 · 21 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>TRY IT · 两条命令（≈3 min）</div>
+      <h2 class="h-md" data-anim>先建库，再验证工具</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="out">$ python kb.py</span>
 加载 1 个文档
 切片完成：23 块
@@ -531,7 +1026,7 @@ tools = [calculator_tool, product_query_tool]</div>
 
 <span class="out">$ python tools.py</span>
 &gt; 输入问题：整机保修多久？
-[检索 ] Top1 命中（score 0.83）
+[检索 ] Top1 命中（distance 0.28）
 整机质保 12 个月；核心部件
 （主板/电机/压缩机）24 个月；
 需提供购买凭证。
@@ -540,46 +1035,46 @@ tools = [calculator_tool, product_query_tool]</div>
     </div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.45vw">验收点一：检索命中</div>
-        <div class="d">保修问题的 Top1 就是答案块本身——对照第 6 页的 chunk 实验，500/50 生效</div>
+        <div class="t" style="font-size:1.45vw">验收点一</div>
+        <div class="d">保修问题 Top1 就是答案块——第 17 页实验的 500/50 生效</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.45vw">验收点二：库外问题</div>
-        <div class="d">问"你们 CEO 是谁"→ 返回"知识库中没有相关内容"——不编造，先做到</div>
+        <div class="t" style="font-size:1.45vw">验收点二</div>
+        <div class="d">问"你们 CEO 是谁" → 返回"没有相关内容"——<span class="hi">不编造，先做到</span></div>
       </div>
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.45vw">v2 还缺什么</div>
-        <div class="d">现在是"我们决定用哪个工具"——下一课把决定权交给模型</div>
+        <div class="d">何时用哪个工具仍由我们决定——下一课交还给模型</div>
       </div>
       <div class="callout" data-anim>
-        LangSmith 里查看这次检索的 input/output——<span class="hi">资料原文全程可回放。</span>
+        <span class="hi">v2 验收：命中 ✓ 拒答 ✓ 计算 ✓ 三张截图。</span>
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 03 · v2 Delivered</div>
+    <div>时长 ≈3 min · v2 交付</div>
     <div>python kb.py &amp;&amp; python tools.py</div>
   </div>
 </section>
 
-<!-- ========== S9 Deep Dive ========== -->
+<!-- ========== S22 Deep Dive ========== -->
 <section class="slide dark">
   <div class="chrome">
-    <div>Deep Dive · 生产前的两颗雷</div>
-    <div>L03 · 09 / 11</div>
+    <div>Deep Dive · 生产前的雷</div>
+    <div>L03 · 22 / 25</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>DEEP DIVE · 教学代码 vs 生产代码</div>
+    <div class="kicker" data-anim>DEEP DIVE · 教学代码 vs 生产代码（≈4 min）</div>
     <h2 class="h-xl" style="margin-bottom:2vh" data-anim>eval 能用，但别带上生产</h2>
     <div style="margin-top:1vh">
       <div class="rowline" data-anim style="grid-template-columns:13rem 1fr 14rem">
         <div class="k" style="font-size:1.25vw">eval 的风险</div>
-        <div class="v">expr 来自模型、模型受用户影响——恶意输入可构造 eval("os.system(...)") 类注入</div>
+        <div class="v">expr 来自模型、模型受用户影响——可构造 eval("os.system(...)") 类注入</div>
         <div class="m">教学演示可用</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:13rem 1fr 14rem">
         <div class="k" style="font-size:1.25vw">生产替代</div>
-        <div class="v">先正则白名单 ^[\d\s+\-*/().]+$ 校验，再用 ast.literal_eval 或 numexpr 求值</div>
+        <div class="v">正则白名单 ^[\d\s+\-*/().]+$ 预校验 + ast.literal_eval / numexpr 求值</div>
         <div class="m">上线必改</div>
       </div>
     </div>
@@ -594,33 +1089,33 @@ tools = [calculator_tool, product_query_tool]</div>
         <div class="step" data-anim="step">
           <div class="step-nb">单机</div>
           <div class="step-title">FAISS</div>
-          <div class="step-desc">百万级向量检索快，持久化要自己包</div>
+          <div class="step-desc">百万级检索快，持久化自己包</div>
         </div>
         <div class="step" data-anim="step">
           <div class="step-nb">生产</div>
           <div class="step-title">Milvus</div>
-          <div class="step-desc">分布式、可运维，成本最高</div>
+          <div class="step-desc">分布式可运维，成本最高</div>
         </div>
       </div>
     </div>
     <div class="callout" style="margin-top:3vh" data-anim>
-      选型口诀：<span class="hi">原型 Chroma，量大 FAISS，上生产再谈 Milvus</span>——别在 demo 阶段背上生产架构。
+      口诀：<span class="hi">原型 Chroma，量大 FAISS，上生产再谈 Milvus</span>——别在 demo 阶段背生产架构。
     </div>
   </div>
   <div class="foot">
-    <div>Lesson 03 · Deep Dive</div>
+    <div>时长 ≈4 min · Deep Dive</div>
     <div>eval 白名单 × 库选型</div>
   </div>
 </section>
 
-<!-- ========== S10 What's Next ========== -->
+<!-- ========== S23 changelog ========== -->
 <section class="slide hero light" data-animate="quote">
   <div class="chrome">
     <div>What's Next · 小结</div>
-    <div>L03 · 10 / 11</div>
+    <div>L03 · 23 / 25</div>
   </div>
   <div class="frame" style="display:grid; gap:4vh; align-content:center; min-height:78vh">
-    <div class="kicker" data-anim>QUOTE · 本课金句</div>
+    <div class="kicker" data-anim>QUOTE · 本课金句（≈2 min）</div>
     <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:4.6vw; line-height:1.25; letter-spacing:-.01em; max-width:80vw">
       <span data-anim="line" style="display:block">RAG 不是让模型更聪明，</span>
       <span data-anim="line" style="display:block">而是让它开卷考试。</span>
@@ -629,55 +1124,77 @@ tools = [calculator_tool, product_query_tool]</div>
       <span class="badge">v2 工具 + 知识库 ✓</span><span>→</span><span class="badge">v3 自主决策 · 第 4 课</span>
     </div>
     <p class="lead" style="max-width:60vw; opacity:.65" data-anim>
-      现在"何时查库、何时计算"仍由我们写死。下一课撕掉 if-else，把路由权还给模型——ReAct 循环。
+      现在"何时查库、何时计算"仍由我们写死。下一课撕掉 if-else，把路由权还给模型。
     </p>
   </div>
   <div class="foot">
-    <div>Lesson 03 · Changelog</div>
-    <div>v0 ✓ → v1 ✓ → v2 ✓</div>
+    <div>时长 ≈2 min · Changelog</div>
+    <div>v0 ✓ v1 ✓ v2 ✓</div>
   </div>
 </section>
 
-<!-- ========== S11 习题 ========== -->
+<!-- ========== S24 习题 ========== -->
 <section class="slide light">
   <div class="chrome">
     <div>Homework · 习题</div>
-    <div>L03 · 11 / 11</div>
+    <div>L03 · 24 / 25</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>HOMEWORK · 每题带验收标准</div>
+    <div class="kicker" data-anim>HOMEWORK · 每题带验收标准（课后 ≈50 min）</div>
     <h2 class="h-xl" data-anim>第 3 课习题</h2>
     <div style="margin-top:3.5vh; display:flex; flex-direction:column">
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q1</div>
-        <div class="v">【选择】RAG 流程中"提问向量化"必须与建库用同一个 Embeddings 模型，原因是？&nbsp;A. 省钱&nbsp;B. 向量必须在同一语义空间才能算相似度&nbsp;C. 速度&nbsp;D. 官方规定</div>
+        <div class="v">【选择】提问向量化必须与建库用同一 Embeddings 模型，原因是？&nbsp;A. 省钱&nbsp;B. 向量须在同一语义空间才能算相似度&nbsp;C. 速度&nbsp;D. 官方规定</div>
         <div class="qtag">选择</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q2</div>
-        <div class="v">【简答】"禁止心算"写进 docstring 前后，算数问题的模型行为有何差异？这说明 docstring 在 Agent 架构里实际承担了什么角色？</div>
+        <div class="v">【简答】"禁止心算"写进 docstring 前后模型行为有何差异？这说明 docstring 在架构里承担了什么角色？</div>
         <div class="qtag">简答</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q3</div>
-        <div class="v">【简答】你的文档换成了 API 接口手册（大量短段落 + 参数表），chunk_size 500 还合适吗？实验该怎么重做？</div>
+        <div class="v">【简答】文档换成 API 手册（大量短段落+参数表）后 chunk_size 500 还合适吗？实验该怎么重做？</div>
         <div class="qtag">简答</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q4</div>
-        <div class="v">【实操】用自己的文档跑通 kb.py + tools.py。<b>验收：</b>① 库内问题 Top1 命中答案块；② 库外问题返回"没有相关内容"；③ LangSmith 截图展示检索的 input/output。</div>
+        <div class="v">【实操】用自己文档完成随练④并扩展。<b>验收：</b>① 库内问题 Top1 命中；② 库外问题返回"没有相关内容"；③ 5 种问法中 ≥4 种命中同一答案块（检索稳定性）。</div>
         <div class="qtag">实操</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">Q5</div>
-        <div class="v">【思考】product_query_tool 查不到时返回"知识库中没有相关内容"——如果改成返回空字符串，下游会发生什么？为什么"工具先如实"是"模型如实"的前提？</div>
+        <div class="v">【思考】product_query_tool 查不到时返回"知识库中没有相关内容"——若改成返回空字符串，下游会发生什么？为什么"工具先如实"是"模型如实"的前提？</div>
         <div class="qtag">思考</div>
       </div>
     </div>
   </div>
   <div class="foot">
     <div>第 3 课 · 5 题</div>
-    <div>Q4 双验收：命中 × 拒答</div>
+    <div>Q4 三重验收：命中 × 拒答 × 稳定</div>
+  </div>
+</section>
+
+<!-- ========== S25 结尾预告 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>下一课 · Next</div>
+    <div>Lesson 04 / 06</div>
+  </div>
+  <div class="frame" style="display:grid; gap:4.5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>NEXT · 第 4 课预告（时长 ≈1 min）</div>
+    <h1 class="h-hero" style="font-size:8vw" data-anim>撕掉 if-else</h1>
+    <p class="lead" style="max-width:58vw" data-anim>
+      下一课交付 v3：agent.py——ReAct 循环让模型自己决定用哪个工具，附一节完整的踩坑实录。
+    </p>
+    <div class="meta-row" data-anim>
+      <span>ReAct</span><span>·</span><span>AgentExecutor</span><span>·</span><span>轨迹解读</span><span>·</span><span>token 账单</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>下课前 · 完成第 3 课习题</div>
+    <div>— 第 3 课 完 · 60 min —</div>
   </div>
 </section>
 
