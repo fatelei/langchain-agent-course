@@ -873,7 +873,7 @@ output = handler(**block.input)</div>
       </div>
     </div>
     <div class="callout" style="margin-top:3vh" data-anim>
-      重点看最后两行：<span class="hi">"是否并发安全"不看读写分类，看具体调用会不会互相踩</span>。rm 危险，TaskCreate 虽然写状态却相安无事。而且 CC 是按具体输入动态判断的，不是给工具贴死标签。
+      重点看最后两行：<span class="hi">"是否并发安全"不看读写分类，看具体调用会不会互相踩</span>。CC 是按具体输入动态判断的，不是给工具贴死标签。官网原文的口径更精确：对 Bash 这一个工具，isConcurrencySafe 恰好等于 isReadOnly——ls 安全、rm 不安全；「不是二分法」是跨工具层面的结论，TaskCreate 会写状态，却各写各的文件、互不踩脚，就是那个反例。
     </div>
   </div>
   <div class="foot">
