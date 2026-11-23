@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第9讲 · Memory：记是一次 write，想起是一次 read · Agent 开发课</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* ============ 主题色(靛蓝瓷 Indigo Porcelain) ============ */
+    --ink:#0a1f3d;
+    --ink-rgb:10,31,61;
+    --paper:#f1f3f5;
+    --paper-rgb:241,243,245;
+    --paper-tint:#e4e8ec;
+    --ink-tint:#152a4a;
+
+    /* ============ 字体(跨主题固定) ============ */
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
+    --serif-en:"Playfair Display","Source Serif 4",Georgia,serif;
+    --serif-body-en:"Source Serif 4",Georgia,serif;
+    --serif-zh:"Noto Serif SC",source-han-serif-sc,serif;
+    --sans-zh:"Noto Sans SC",source-han-sans-sc,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font-family:var(--sans-zh);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+
+  canvas.bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block;transition:opacity 1.2s ease}
+  canvas#bg-light{opacity:0}
+  canvas#bg-dark{opacity:1}
+  body.light-bg canvas#bg-light{opacity:1}
+  body.light-bg canvas#bg-dark{opacity:0}
+
+  #deck{position:fixed;inset:0;width:10000vw;height:100vh;display:flex;flex-wrap:nowrap;transition:transform .9s cubic-bezier(.77,0,.175,1);z-index:10;will-change:transform}
+  .slide{width:100vw;height:100vh;flex:0 0 100vw;position:relative;padding:6vh 6vw 10vh 6vw;display:flex;flex-direction:column;overflow:hidden}
+  .slide.light{color:var(--ink);background:var(--paper)}
+  .slide.dark{color:var(--paper);background:var(--ink)}
+
+  .slide::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;transition:background .7s ease}
+  .slide.light::before{background:rgba(var(--paper-rgb),.78);backdrop-filter:blur(3px)}
+  .slide.dark::before{background:rgba(var(--ink-rgb),.78);backdrop-filter:blur(3px)}
+  .slide.hero.light::before{background:rgba(var(--paper-rgb),.16);backdrop-filter:none}
+  .slide.hero.dark::before{background:rgba(var(--ink-rgb),.12);backdrop-filter:none}
+  .slide.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+  .slide.hero.light::after{background:linear-gradient(180deg,rgba(var(--paper-rgb),.28) 0%,rgba(var(--paper-rgb),0) 14%,rgba(var(--paper-rgb),0) 86%,rgba(var(--paper-rgb),.28) 100%)}
+  .slide.hero.dark::after{background:linear-gradient(180deg,rgba(var(--ink-rgb),.32) 0%,rgba(var(--ink-rgb),0) 14%,rgba(var(--ink-rgb),0) 86%,rgba(var(--ink-rgb),.32) 100%)}
+
+  .chrome{display:flex;justify-content:space-between;align-items:flex-start;font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.7}
+  .chrome .left,.chrome .right{display:flex;gap:2.4em;align-items:center}
+  .chrome .sep{width:40px;height:1px;background:currentColor;opacity:.4}
+  .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.55}
+  .foot .title{font-family:var(--serif-zh);font-weight:400;letter-spacing:.05em;text-transform:none;opacity:.75;font-size:13px}
+
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;padding:6px 14px;border:1px solid currentColor;opacity:.85}
+  .rule{width:100%;height:1px;background:currentColor;opacity:.25;margin:3vh 0}
+  .rule.v{width:1px;height:100%;margin:0}
+
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.6;margin-bottom:2.6vh}
+  .display{font-family:var(--serif-en);font-weight:700;font-size:11vw;line-height:.92;letter-spacing:-.025em}
+  .display-zh{font-family:var(--serif-zh);font-weight:700;font-size:7.8vw;line-height:1.04;letter-spacing:-.005em}
+  .h1-zh{font-family:var(--serif-zh);font-weight:700;font-size:4.6vw;line-height:1.12;letter-spacing:-.005em}
+  .h2-zh{font-family:var(--serif-zh);font-weight:600;font-size:3.2vw;line-height:1.2;letter-spacing:0}
+  .h3-zh{font-family:var(--serif-zh);font-weight:500;font-size:1.9vw;line-height:1.35}
+  .body-zh{font-family:var(--sans-zh);font-weight:400;font-size:max(15px,1.22vw);line-height:1.75;opacity:.82;letter-spacing:.01em}
+  .body-serif{font-family:var(--serif-zh);font-weight:400;font-size:max(15px,1.3vw);line-height:1.65;opacity:.88}
+  .lead{font-family:var(--serif-zh);font-weight:400;font-size:1.9vw;line-height:1.4;opacity:.85}
+  .meta{font-family:var(--mono);font-size:max(11px,.88vw);letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+  .big-num{font-family:var(--serif-en);font-weight:800;font-size:10vw;line-height:.85;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .mid-num{font-family:var(--serif-en);font-weight:700;font-size:5.5vw;line-height:.88;letter-spacing:-.02em;font-feature-settings:"tnum"}
+  .ghost{font-family:var(--serif-en);font-weight:900;font-size:34vw;line-height:.8;opacity:.06;letter-spacing:-.04em;position:absolute;font-feature-settings:"tnum"}
+  em{font-style:italic;font-family:var(--serif-en)}
+  .en{font-family:var(--serif-en);font-style:italic;font-weight:500}
+
+  .col{display:flex;flex-direction:column;gap:2.4vh}
+  .row{display:flex;align-items:center;gap:3vw}
+  .grid-6{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:4vw 6vw;flex:1;align-content:center;padding:2vh 0}
+  .grid-9{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3vh 4vw;flex:1;align-content:center}
+  .grid-4{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:4vh 6vw;flex:1;align-content:center}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:4vw;flex:1;align-content:center}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:4vw;flex:1;align-items:center}
+  .split-55{display:grid;grid-template-columns:55fr 45fr;gap:5vw;flex:1;align-items:stretch}
+  .fill{flex:1}
+  .center{align-items:center;justify-content:center;text-align:center}
+  .bottom-left{position:absolute;left:6vw;bottom:9vh;max-width:50vw}
+  .bottom-right{position:absolute;right:6vw;bottom:9vh;max-width:50vw;text-align:right}
+  .top-right{position:absolute;right:6vw;top:6vh;text-align:right}
+
+  .stat{display:flex;flex-direction:column;gap:1vh;align-items:flex-start}
+  .stat .n{font-family:var(--serif-en);font-weight:800;font-size:8vw;line-height:.88;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .stat .l{font-family:var(--sans-zh);font-size:max(13px,1.05vw);opacity:.7;margin-top:1vh;font-weight:400;line-height:1.5}
+  .stat .m{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.5;margin-bottom:.2vh}
+
+  .callout{padding:3vh 2.4vw;border-left:3px solid currentColor;position:relative;font-family:var(--serif-zh);font-size:max(15px,1.2vw);line-height:1.55;opacity:.92}
+  .slide.light .callout{background:rgba(var(--ink-rgb),.05)}
+  .slide.dark .callout{background:rgba(var(--paper-rgb),.06)}
+  .callout .cite{display:block;margin-top:1.6vh;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+  .callout .q-big{font-family:var(--serif-zh);font-weight:600;font-size:max(17px,1.6vw);line-height:1.42}
+
+  .plat{display:flex;flex-direction:column;justify-content:flex-end;padding:2vh 0;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35)}
+  .plat .name{font-family:var(--serif-zh);font-weight:700;font-size:1.8vw;margin-bottom:.6vh}
+  .plat .nb{font-family:var(--serif-en);font-weight:700;font-size:3.2vw;letter-spacing:-.02em;line-height:1;font-feature-settings:"tnum"}
+  .plat .sub{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.55;margin-top:.6vh}
+  .plat .fill{font-family:var(--sans-zh);font-weight:300;font-size:2.4vw;opacity:.28;letter-spacing:-.01em;line-height:1}
+
+  .rowline{display:grid;grid-template-columns:1fr 2fr 1fr;gap:2vw;padding:2.2vh 0;border-top:1px solid currentColor;align-items:center;border-color:rgba(127,127,127,.25)}
+  .rowline:last-child{border-bottom:1px solid currentColor;border-color:rgba(127,127,127,.25)}
+  .rowline .k{font-family:var(--serif-zh);font-weight:700;font-size:1.7vw}
+  .rowline .v{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.2vw);opacity:.85;line-height:1.55}
+  .rowline .m{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;justify-self:end}
+
+  .pillar{display:flex;flex-direction:column;gap:1.8vh}
+  .pillar .ic{font-family:var(--serif-en);font-style:italic;font-size:2.6vw;opacity:.45;font-weight:400}
+  .pillar .ic svg{width:2.8vw;height:2.8vw;stroke-width:1.2;opacity:.7}
+  .pillar .t{font-family:var(--serif-zh);font-weight:700;font-size:2.4vw;line-height:1.1}
+  .pillar .d{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.1vw);opacity:.76;line-height:1.6}
+
+  .sign{font-family:var(--serif-en);font-style:italic;font-weight:500;font-size:2vw;opacity:.7}
+  .hi{position:relative;display:inline}
+  .slide.dark .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--paper-rgb),.15);z-index:-1}
+  .slide.light .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--ink-rgb),.08);z-index:-1}
+
+  .ico{width:1em;height:1em;display:inline-block;vertical-align:-.12em;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+  .ico-lg,.ico-md,.ico-sm{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+  .ico-lg{width:2.6vw;height:2.6vw;stroke-width:1.2;display:inline-block}
+  .ico-md{width:1.8vw;height:1.8vw;stroke-width:1.3;display:inline-block;vertical-align:-.4em}
+  .ico-sm{width:1.1vw;height:1.1vw;stroke-width:1.4;display:inline-block;vertical-align:-.15em;opacity:.7}
+
+  .img-slot{border:1.5px dashed rgba(127,127,127,.4);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1vh;padding:2vh 2vw;font-family:var(--mono);font-size:10px;letter-spacing:.28em;text-transform:uppercase;opacity:.55;position:relative;aspect-ratio:16/9;width:100%;max-height:56vh;margin-inline:auto;box-sizing:border-box}
+  .img-slot::before{content:"";position:absolute;inset:8px;border:1px solid currentColor;opacity:.2}
+  .img-slot .plus{font-size:2vw;font-weight:300;opacity:.5;letter-spacing:0}
+  .img-slot .label{position:relative;z-index:2;text-align:center}
+  .img-slot.r-4x3{aspect-ratio:4/3}
+  .img-slot.r-3x2{aspect-ratio:3/2}
+  .img-slot.r-1x1{aspect-ratio:1/1}
+
+  .frame-img{overflow:hidden;position:relative;background:rgba(0,0,0,.04);box-sizing:border-box;width:100%;border-radius:4px}
+  .slide.dark .frame-img{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
+  .frame-img > img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+  .frame-img.fit-contain > img{object-fit:contain;object-position:center center}
+  .frame-img.r-16x9{aspect-ratio:16/9;max-height:64vh}
+  .frame-img.r-16x10{aspect-ratio:16/10;max-height:56vh}
+  .frame-img.r-4x3{aspect-ratio:4/3;max-height:56vh}
+  .frame-img.r-3x2{aspect-ratio:3/2;max-height:46vh}
+  .frame-img.r-3x4{aspect-ratio:3/4;max-height:60vh}
+  .frame-img.r-1x1{aspect-ratio:1/1;max-height:50vh}
+  .frame-img.h-16{height:16vh}
+  .frame-img.h-18{height:18vh}
+  .frame-img.h-22{height:22vh}
+  .frame-img.h-26{height:26vh}
+  .frame-img.h-28{height:28vh}
+  .frame-cap{display:flex;justify-content:space-between;align-items:baseline;gap:1vw;margin-top:.8vh;font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.72}
+  .frame-cap .pf{font-family:var(--serif-zh);font-weight:600;font-size:max(13px,1vw);letter-spacing:.04em;text-transform:none;opacity:.94}
+  .frame-cap .nb{font-family:var(--serif-en);font-style:italic;font-size:max(15px,1.2vw);letter-spacing:.02em;text-transform:none;opacity:.88}
+  .frame-cap .idx{font-family:var(--mono);opacity:.5}
+  figure.tile{display:flex;flex-direction:column;margin:0;min-width:0}
+  figure.tile > .frame-img{flex:0 0 auto}
+
+  #nav{position:fixed;left:50%;bottom:2.6vh;transform:translateX(-50%);z-index:30;display:flex;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  #nav .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:all .3s ease;border:0;padding:0}
+  #nav .dot:hover{background:rgba(255,255,255,.5);transform:scale(1.15)}
+  #nav .dot.active{background:rgba(255,255,255,.95);width:22px;border-radius:999px}
+  body.light-bg #nav{background:rgba(255,255,255,.25)}
+  body.light-bg #nav .dot{background:rgba(var(--ink-rgb),.25)}
+  body.light-bg #nav .dot.active{background:rgba(var(--ink-rgb),.9)}
+  #hint{position:fixed;bottom:3vh;right:3vw;z-index:30;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.4;mix-blend-mode:difference;color:#aaa}
+
+  .frame{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .frame.grid-2-7-5,
+  .frame.grid-2-6-6,
+  .frame.grid-2-8-4,
+  .frame.grid-3-3,
+  .frame.grid-6{display:grid}
+
+  .h-hero{font-family:var(--serif-zh);font-weight:900;font-size:10vw;line-height:.96;letter-spacing:-.02em}
+  .h-xl{font-family:var(--serif-zh);font-weight:700;font-size:6.2vw;line-height:1.08;letter-spacing:-.01em}
+  .h-sub{font-family:var(--serif-zh);font-weight:500;font-size:3.1vw;line-height:1.25;letter-spacing:0;opacity:.7}
+  .h-md{font-family:var(--serif-zh);font-weight:600;font-size:2.3vw;line-height:1.3}
+  .h-hero-en,.h-xl-en{font-family:var(--serif-en);letter-spacing:-.025em}
+
+  .lead{font-family:var(--serif-zh);font-weight:400;font-size:1.75vw;line-height:1.5;opacity:.86}
+
+  .meta-row{display:flex;gap:1.2em;align-items:baseline;flex-wrap:wrap;font-family:var(--mono);font-size:max(12px,.92vw);letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+
+  .stat-card{display:flex;flex-direction:column;gap:.8vh;align-items:flex-start;padding-top:1.6vh;border-top:1px solid currentColor;border-color:rgba(127,127,127,.3)}
+  .stat-card .stat-label{font-family:var(--mono);font-size:max(10px,.78vw);letter-spacing:.24em;text-transform:uppercase;opacity:.55}
+  .stat-card .stat-nb{font-family:var(--serif-en);font-weight:800;font-size:5.8vw;line-height:.9;letter-spacing:-.03em;font-feature-settings:"tnum";margin-top:.4vh}
+  .stat-card .stat-nb .stat-unit{font-family:var(--serif-zh);font-weight:500;font-size:.38em;letter-spacing:0;opacity:.72;margin-left:.14em}
+  .stat-card .stat-note{font-family:var(--sans-zh);font-weight:400;font-size:max(13px,1.05vw);line-height:1.5;opacity:.72;margin-top:.6vh}
+  .grid-4 .stat-card .stat-nb{font-size:5vw}
+  .grid-3 .stat-card .stat-nb{font-size:6.8vw}
+
+  .pipeline-section{margin-top:4.4vh;padding-top:2.8vh;border-top:1px dashed rgba(127,127,127,.32)}
+  .pipeline-section:first-of-type{border-top:0;padding-top:0;margin-top:3vh}
+  .pipeline-label{font-family:var(--mono);font-size:max(11px,.85vw);letter-spacing:.24em;text-transform:uppercase;opacity:.62;margin-bottom:2.2vh}
+  .pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:1.2vw}
+  .pipeline[data-cols="3"]{grid-template-columns:repeat(3,1fr)}
+  .pipeline[data-cols="4"]{grid-template-columns:repeat(4,1fr)}
+  .pipeline[data-cols="6"]{grid-template-columns:repeat(6,1fr)}
+  .step{display:flex;flex-direction:column;gap:.8vh;padding-top:1.4vh;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35)}
+  .step-nb{font-family:var(--serif-en);font-style:italic;font-weight:500;font-size:1.15vw;opacity:.45}
+  .step-title{font-family:var(--sans-zh);font-weight:700;font-size:1.55vw;letter-spacing:.01em;line-height:1.2}
+  .step-desc{font-family:var(--sans-zh);font-weight:400;font-size:max(12px,.95vw);line-height:1.45;opacity:.72}
+
+  .grid-2-7-5{display:grid;grid-template-columns:7fr 5fr;gap:3vw 4vh;align-items:start}
+  .grid-2-6-6{display:grid;grid-template-columns:1fr 1fr;gap:3vw 4vh;align-items:start}
+  .grid-2-8-4{display:grid;grid-template-columns:8fr 4fr;gap:3vw 4vh;align-items:start}
+  .grid-3-3{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);gap:2.4vh 2vw}
+
+  figure.frame-img{margin:0;display:flex;flex-direction:column;min-width:0}
+  .img-cap{display:block;margin-top:.8vh;font-family:var(--mono);font-size:max(10px,.8vw);letter-spacing:.22em;text-transform:uppercase;opacity:.6}
+  .callout-src{display:block;margin-top:1.6vh;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+
+  .chrome{font-family:var(--mono);font-size:max(11px,.78vw);letter-spacing:.2em;text-transform:uppercase;opacity:.62}
+  .foot{font-family:var(--mono);font-size:max(11px,.78vw);letter-spacing:.18em;text-transform:uppercase;opacity:.5}
+
+  /* ---------- 代码块（课程专用扩展） ---------- */
+  .codeblk{font-family:var(--mono);font-size:max(11px,.82vw);line-height:1.66;background:rgba(var(--ink-rgb),.045);border-left:3px solid currentColor;padding:2vh 1.5vw;border-radius:4px;white-space:pre;overflow:hidden;letter-spacing:0;text-transform:none}
+  .slide.dark .codeblk{background:rgba(var(--paper-rgb),.06)}
+  .codeblk .cmt{opacity:.42}
+  .codeblk .kw{font-weight:600}
+  .codeblk .str{opacity:.85}
+  .codeblk .out{opacity:.62}
+  .code-cap{font-family:var(--mono);font-size:max(10px,.78vw);letter-spacing:.2em;text-transform:uppercase;opacity:.5;margin-bottom:1vh}
+  .qtag{font-family:var(--mono);font-size:max(10px,.8vw);letter-spacing:.22em;text-transform:uppercase;opacity:.62;justify-self:end}
+  .badge{display:inline-block;font-family:var(--mono);font-size:max(11px,.85vw);letter-spacing:.2em;padding:.5vh 1.2vw;border:1px solid currentColor;opacity:.85}
+
+  @media (max-width:900px){
+    .display{font-size:16vw}
+    .display-zh{font-size:12vw}
+    .h1-zh{font-size:7vw}
+    .h-hero{font-size:14vw}
+    .h-xl{font-size:9vw}
+    .pipeline{grid-template-columns:repeat(2,1fr)}
+    .grid-2-7-5,.grid-2-6-6,.grid-2-8-4{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-dark" class="bg"></canvas>
+<canvas id="bg-light" class="bg"></canvas>
+<div id="hint">← → 翻页 · ESC 索引</div>
+
+<div id="deck">
+
+<!-- ========== S01 封面 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 9 讲</div>
+    <div>01 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>第 9 讲 · 50 分钟</div>
+    <h1 class="h-hero" data-anim>Memory</h1>
+    <h2 class="h-sub" data-anim>记是一次 write，想起是一次 read</h2>
+    <p class="lead" style="max-width:62vw" data-anim>
+      上一讲我们给 Agent 续了命：上下文快满就压缩。但压缩丢细节，会话一关连摘要都没了。今天解决那件"跨会话还想记住的事"。
+    </p>
+  </div>
+  <div class="foot">
+    <div>跟着第 8 讲的代码往下走</div>
+    <div>第 9 讲</div>
+  </div>
+</section>
+
+<!-- ========== S02 课程地图 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 9 讲</div>
+    <div>02 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>先看看我们走到哪了</div>
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>这门课一共二十讲</h2>
+    <p class="lead" style="margin-bottom:2.5vh" data-anim>上一讲 s08 给循环加了 autoCompact：上下文快满先压缩再继续。压缩是"续命"，但会话一关，摘要也跟着没了。今天补上那层不丢的。</p>
+    <div class="grid-2-6-6" style="gap:2vh 3vw">
+      <div data-anim>
+        <div class="code-cap">按授课顺序</div>
+        <div class="codeblk" style="border-left-color:rgba(127,127,127,.4)">s01 The Agent Loop    <span class="cmt">已学</span>
+s02 Tool Use          <span class="cmt">已学</span>
+s03 Permission        <span class="cmt">已学</span>
+s04 Hooks             <span class="cmt">已学</span>
+s05 TodoWrite         <span class="cmt">已学</span>
+s06 Subagent          <span class="cmt">已学</span>
+s07 Skills            <span class="cmt">已学</span>
+s10 System Prompt     <span class="cmt">已学</span>
+s11 Error Recovery    <span class="cmt">已学</span>
+s08 Context Compact   <span class="cmt">上一讲</span>
+s09 Memory            <span class="kw">← 今天</span>
+s13 Background Tasks  <span class="cmt">下一讲</span></div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:1.2vh; font-family:var(--mono); font-size:max(11px,.85vw); opacity:.75">
+        <div data-anim style="opacity:.9; font-weight:600">工具与执行</div>
+        <div data-anim>s01 The Agent Loop · s02 Tool Use · s03 Permission · s04 Hooks</div>
+        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">规划与协作</div>
+        <div data-anim>s05 TodoWrite · s06 Subagent · s07 Skills</div>
+        <div data-anim>s10 System Prompt · s11 Error Recovery</div>
+        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">记忆管理</div>
+        <div data-anim>s08 Context Compact · s09 Memory</div>
+        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">并发</div>
+        <div data-anim>s13 Background Tasks · s14 Cron Scheduler</div>
+        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">多智能体平台</div>
+        <div data-anim>s12 Task System · s15 Agent Teams · s16 Team Protocols</div>
+        <div data-anim>s17 Autonomous Agents · s18 Worktree Isolation</div>
+        <div data-anim>s19 MCP Tools · s20 Comprehensive Agent Turn</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3vh; max-width:70vw" data-anim>
+      老规矩，代码接着第 8 讲写——<span class="hi">先把 s08 的 code.py 跑通再往下。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>二十讲的第 9 讲</div>
+    <div>课程地图</div>
+  </div>
+</section>
+
+<!-- ========== S03 上一讲回顾 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 9 讲</div>
+    <div>03 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>s08 结束时的状态</div>
+      <h2 class="h-md" data-anim>压缩是"续命"，但丢的是细节</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># s08 · autoCompact 写进摘要的：</span>
+<span class="out">当前目标、剩余工作、用户约束</span>
+
+<span class="cmt"># 但细节会退化。你说过——</span>
+<span class="str">"这个项目用 tab 缩进，别用空格"</span>
+
+<span class="cmt"># 压缩之后，摘要里可能只剩：</span>
+<span class="out">"用户有代码风格偏好"</span>
+
+<span class="cmt"># 用 tab 还是空格？没了。</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">续命成功</div>
+        <div class="d">上下文腾出来了，当前任务能接着干——这是 s08 的功劳，别急着否定它。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">但代价是细节</div>
+        <div class="d">"用 tab 别用空格"退化成"有风格偏好"——模型回来还是不知道到底用哪个。<span class="hi">摘要保留的是形状，丢的是内容。</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">而且摘要只活在本会话里</div>
+        <div class="d">摘要坐在上下文窗口里。窗口一关，连这句"风格偏好"也一起消失。</div>
+      </div>
+      <div class="callout" data-anim>
+        s08 解决的是"这一局别断气"；"下一局还想接着用"的事，没人管。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>上讲 · s08 Context Compact</div>
+    <div>第 9 讲</div>
+  </div>
+</section>
+
+<!-- ========== S04 问题引入 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 9 讲</div>
+    <div>04 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>换个场景试试</div>
+      <h2 class="h-md" data-anim>会话一关，一切从自我介绍开始</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="out">你（今天）：</span>这个项目用 tab 缩进，别用空格
+<span class="out">Agent：</span>好的，记住了
+
+<span class="cmt"># 它确实"记住"了——记在上下文里</span>
+
+<span class="out">你（明天，新会话）：</span>帮我写个新模块
+<span class="out">Agent：</span>（用 4 空格缩进写完了）
+
+<span class="cmt"># 全新的上下文窗口，空空如也。</span>
+<span class="cmt"># 昨天的"记住了"，一件都不带走。</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">不是它"忘了"</div>
+        <div class="d">上下文窗口清零了。昨天的对话从头到尾没进过今天这扇窗口——<span class="hi">无状态是 LLM 的本职</span>，"记住"从来不是它的义务。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">你天天在付这笔钱</div>
+        <div class="d">每个新项目、每个新会话，项目背景、个人偏好、踩过的坑——全部重新交代一遍。</div>
+      </div>
+      <div class="callout" data-anim>
+        核心矛盾就一句：模型没有持久状态，一切信息都只在上下文里。<span class="hi">想让它明天"记得"，就得让信息明天也进上下文。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>跨会话，才是记忆的真考题</div>
+    <div>第 9 讲</div>
+  </div>
+</section>
+
+<!-- ========== S05 解决思路 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 9 讲</div>
+    <div>05 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>解法朴素得让你想笑</div>
+    <h2 class="h-xl" style="margin-bottom:1.5vh" data-anim>记忆，就是文件系统</h2>
+    <div class="grid-2-6-6" style="margin-top:2vh">
+      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
+        <div class="ic">WRITE</div>
+        <div class="t" style="font-size:1.7vw">"记" = 一次 write_file</div>
+        <div class="d">一条记忆一个 .md 文件，存进 .memory/ 目录。Agent 本来就会写文件——不需要新能力，只需要一套存放规矩。</div>
+      </div>
+      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
+        <div class="ic">READ</div>
+        <div class="t" style="font-size:1.7vw">"想起" = 一次 read</div>
+        <div class="d">会话开始先读索引（MEMORY.md），需要哪条再读哪个文件。<span class="hi">文件被读进上下文的那一刻，记忆才"生效"。</span></div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:4vh" data-anim>
+      文件系统本来就是 Agent 工具箱里现成的家伙——所谓记忆系统，<span class="hi">就是给它立一套"什么值得存、存哪、怎么找回来"的规矩。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>存储选最笨的 · 文件</div>
+    <div>第 9 讲</div>
+  </div>
+</section>
+
+<!-- ========== S06 幕封 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 9 讲</div>
+    <div>06 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>思路讲完了</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>来看实现</h1>
+    <p class="lead" style="max-width:55vw" data-anim>一个目录、一份索引、四个函数。先看仓库长什么样，再看怎么入库、怎么出库。</p>
+  </div>
+  <div class="foot">
+    <div>实现部分</div>
+    <div>第 9 讲</div>
+  </div>
+</section>
+
+<!-- ========== S07 记忆放哪 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 9 讲</div>
+    <div>07 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>第一件事 · 定存放规矩</div>
+      <h2 class="h-md" data-anim>一个目录，一份索引</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim>project/
+├── .memory/                 <span class="cmt"># 记忆仓库</span>
+│   ├── MEMORY.md            <span class="cmt"># 索引：一行一条记忆</span>
+│   ├── user-preference-tabs.md
+│   ├── feedback-no-mocks.md
+│   └── project-auth-rewrite.md
+└── src/ ...
+
+<span class="cmt"># MEMORY.md 长这样——</span>
+<span class="out">- [user-preference-tabs](user-preference-tabs.md)
+    — User prefers tabs for indentation</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">一条记忆，一个文件</div>
+        <div class="d">文件名就是记忆名。改一条、删一条、看一条，都是单文件操作，互不牵连——<span class="hi">和第 2 讲"一个工具一个 handler"是同一种洁癖</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">索引是目录卡</div>
+        <div class="d">MEMORY.md 每行一个"文件名 + 一句话描述"。真正的仓库在文件里，索引只负责报菜名。</div>
+      </div>
+      <div class="callout" data-anim>
+        为什么不一个大 JSON 全塞一起？想想单文件的好处：git 能 diff、人能直接看、坏一个文件不连坐。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>.memory/ × MEMORY.md</div>
+    <div>第 9 讲</div>
+  </div>
+</section>
+
+<!-- ========== S08 怎么记·文件格式 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 9 讲</div>
+    <div>08 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>一条记忆长什么样</div>
+      <h2 class="h-md" data-anim>Markdown + frontmatter</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt">---</span>
+<span class="kw">name:</span> <span class="str">user-preference-tabs</span>
+<span class="kw">description:</span> <span class="str">User prefers tabs for indentation</span>
+<span class="kw">type:</span> <span class="str">user</span>
+<span class="cmt">---</span>
+
+User prefers using tabs, not spaces,
+for indentation.
+<span class="kw">**Why:**</span> Consistency with existing
+codebase conventions.
+<span class="kw">**How to apply:**</span> Always use tabs
+when writing or editing files.</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2vh; justify-content:center">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.6vh 1.6vw" data-anim>
+        <div style="border-top:1px solid currentColor; border-color:rgba(127,127,127,.35); padding-top:1vh">
+          <div style="font-family:var(--mono); font-size:max(11px,.85vw); font-weight:600; opacity:.9">user</div>
+          <div style="font-family:var(--sans-zh); font-size:max(12px,.95vw); opacity:.72; line-height:1.5; margin-top:.4vh">你是谁——"用 tab 不用空格"</div>
+        </div>
+        <div style="border-top:1px solid currentColor; border-color:rgba(127,127,127,.35); padding-top:1vh">
+          <div style="font-family:var(--mono); font-size:max(11px,.85vw); font-weight:600; opacity:.9">feedback</div>
+          <div style="font-family:var(--sans-zh); font-size:max(12px,.95vw); opacity:.72; line-height:1.5; margin-top:.4vh">怎么做事——"别 mock 数据库"</div>
+        </div>
+        <div style="border-top:1px solid currentColor; border-color:rgba(127,127,127,.35); padding-top:1vh">
+          <div style="font-family:var(--mono); font-size:max(11px,.85vw); font-weight:600; opacity:.9">project</div>
+          <div style="font-family:var(--sans-zh); font-size:max(12px,.95vw); opacity:.72; line-height:1.5; margin-top:.4vh">正在发生什么——"auth 重写是合规驱动"</div>
+        </div>
+        <div style="border-top:1px solid currentColor; border-color:rgba(127,127,127,.35); padding-top:1vh">
+          <div style="font-family:var(--mono); font-size:max(11px,.85vw); font-weight:600; opacity:.9">reference</div>
+          <div style="font-family:var(--sans-zh); font-size:max(12px,.95vw); opacity:.72; line-height:1.5; margin-top:.4vh">东西在哪找——"pipeline bug 跟踪在 Linear INGEST"</div>
+        </div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">frontmatter 是给机器看的</div>
+        <div class="d">name 进索引、description 给选择器挑、type 决定归类。正文才是记忆本体——Why 和 How to apply，<span class="hi">写给下次读它的那个自己</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        用 Markdown 不是为了好看：人和 Agent 都能直接读，git 还能 diff。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>四类记忆 · user / feedback / project / reference</div>
+    <div>第 9 讲</div>
+  </div>
+</section>
+
+<!-- ========== S09 写入代码 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 9 讲</div>
+    <div>09 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>仓库 · 入库</div>
+      <h2 class="h-md" data-anim>write_memory_file：写文件，顺手重建索引</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> write_memory_file(name, mem_type,
+                    description, body):
+    slug = name.lower().replace(<span class="str">" "</span>, <span class="str">"-"</span>)
+    filepath = MEMORY_DIR / f<span class="str">"{slug}.md"</span>
+    filepath.write_text(
+        f<span class="str">"---\nname: {name}\n"</span>
+        f<span class="str">"description: {description}\n"</span>
+        f<span class="str">"type: {mem_type}\n---\n\n{body}\n"</span>
+    )
+    _rebuild_index()  <span class="cmt"># ← 每次写入后重建 MEMORY.md</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">slug 就是文件名</div>
+        <div class="d">"User Preference Tabs" → user-preference-tabs.md。名字即路径，索引报菜名全靠它。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">_rebuild_index() 一行都不许省</div>
+        <div class="d">写完文件不重建索引，新记忆就成了"仓库里有、目录上没有"的死库存——下个会话读到的目录卡里没有它，<span class="hi">等于从来没记过</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        存储和索引绑成同一个动作，是这类系统最重要的纪律：<span class="hi">数据一变，目录卡立刻跟着变。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>写文件 × 重建索引 · 一个动作</div>
+    <div>第 9 讲</div>
+  </div>
+</section>
+
+<!-- ========== S10 怎么想起① ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 9 讲</div>
+    <div>10 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>仓库 · 出库第一步</div>
+      <h2 class="h-md" data-anim>索引常驻 SYSTEM prompt</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> build_system():
+    base = <span class="str">"你是一个编程助手……"</span>
+    index = (MEMORY_DIR
+             / <span class="str">"MEMORY.md"</span>).read_text()
+    <span class="kw">return</span> base + f<span class="str">"\n\n## 记忆索引\n{index}"</span>
+
+<span class="cmt"># 每个会话开始，SYSTEM 里就带着目录卡：</span>
+<span class="cmt"># 你知道有哪些记忆、每条讲什么——</span>
+<span class="cmt"># 但还没有任何一条的正文。</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">为什么只放索引，不放正文</div>
+        <div class="d">正文会膨胀，索引不会。目录卡永远轻，SYSTEM 保持小巧——<span class="hi">token 花在刀刃上</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">顺手赚了个 prompt cache</div>
+        <div class="d">索引只在轮末写入时才重建，同一轮内 SYSTEM 一字不变——前缀稳定，缓存就命中。<span class="hi">这就是为什么"重建"挂轮末而不挂每轮开头。</span></div>
+      </div>
+      <div class="callout" data-anim>
+        记住上下文口径：<span class="hi">索引被读进上下文的那一刻，它才"生效"</span>——不存在一个躲在后台默默"记得"的实体。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>目录卡常驻 · 正文不出库</div>
+    <div>第 9 讲</div>
+  </div>
+</section>
+
+<!-- ========== S11 怎么想起② ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 9 讲</div>
+    <div>11 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>出库第二步 · 按需借出</div>
+      <h2 class="h-md" data-anim>side-query：挑出本回合要的几条</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> select_relevant_memories(messages,
+                       max_items=<span class="str">5</span>):
+    files = list_memory_files()
+    catalog = <span class="str">"\n"</span>.join(
+        f<span class="str">"{i}: {f['name']} — {f['description']}"</span>
+        <span class="kw">for</span> i, f <span class="kw">in</span> enumerate(files))
+
+    response = client.messages.create(
+        model=MODEL, messages=[...], max_tokens=<span class="str">200</span>)
+    text = extract_text(response.content).strip()
+    indices = json.loads(
+        re.search(<span class="str">r'\[.*?\]'</span>, text).group())
+    <span class="kw">return</span> [files[i][<span class="str">"filename"</span>]
+            <span class="kw">for</span> i <span class="kw">in</span> indices
+            <span class="kw">if</span> <span class="str">0</span> &lt;= i &lt; len(files)]</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">流程三步</div>
+        <div class="d">把"最近对话 + 记忆目录卡"发给一次轻量 side-query → 返回选中的下标 → 读出正文，<span class="hi">临时注入当前 user turn</span>。不碰 SYSTEM，缓存不破。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">最多 5 条</div>
+        <div class="d">上限是开销护栏——挑太多，"想起"本身就成了上下文灾难。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">挑不动就降级</div>
+        <div class="d">side-query 挂了（API 错、JSON 解不开），退回拿 name + description 做关键词匹配——粗糙，但能用。</div>
+      </div>
+      <div class="callout" data-anim>
+        为什么用 LLM 挑而不是向量相似度？真实 CC 也这么干——进阶部分细说。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>索引选哪条 · 正文按需读</div>
+    <div>第 9 讲</div>
+  </div>
+</section>
+
+<!-- ========== S12 什么时候写 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 9 讲</div>
+    <div>12 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>最后一环 · 写入时机</div>
+      <h2 class="h-md" data-anim>每轮结束后，提取器扫一遍对话</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># agent_loop 里，挂载点就一处：</span>
+<span class="kw">if</span> response.stop_reason != <span class="str">"tool_use"</span>:
+    extract_memories(pre_compress)  <span class="cmt"># 从压缩前快照提取</span>
+    consolidate_memories()          <span class="cmt"># 检查要不要整理</span>
+    <span class="kw">return</span>
+
+<span class="cmt"># extract 的 prompt 很克制：</span>
+<span class="cmt"># "Extract user preferences, constraints,</span>
+<span class="cmt">#  or project facts. Return JSON array:</span>
+<span class="cmt">#  [{name, type, description, body}].</span>
+<span class="cmt">#  If nothing new or already covered,</span>
+<span class="cmt">#  return []."</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">为什么挂在轮末</div>
+        <div class="d">用户明说"记住"会触发，但更多偏好散落在闲聊里——"哦对了，我们别 mock 数据库"。<span class="hi">轮末提取，一句话都不漏。</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">为什么要 pre_compress 快照</div>
+        <div class="d">压缩会丢细节。从压缩前的原文里提取，细节才来得及入库——<span class="hi">s08 的丢，正好由 s09 捡回来</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">积多了要整理</div>
+        <div class="d">consolidate 在文件数到阈值（默认 10）时触发：去重、合并矛盾、淘汰过时。提取前还先报一遍已有记忆，避免重复写。</div>
+      </div>
+      <div class="callout" data-anim>
+        门槛是"稳定的偏好和事实"，不是"这轮聊过什么"——<span class="hi">提取器返回 [] 比乱记一通更好。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>轮末提取 · 阈值整理</div>
+    <div>第 9 讲</div>
+  </div>
+</section>
+
+<!-- ========== S13 变化清单 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 9 讲</div>
+    <div>13 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>冷静下来盘一盘</div>
+    <h2 class="h-xl" style="margin-bottom:2.5vh" data-anim>这一讲到底动了什么</h2>
+    <div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">记忆能力</div>
+        <div class="v" style="opacity:.55">无（偏好随摘要退化）</div>
+        <div class="v">存储 + 加载 + 提取 + 整理</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">新增函数</div>
+        <div class="v" style="opacity:.55">—</div>
+        <div class="v">write_memory_file · select_relevant_memories · extract_memories · consolidate_memories</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">存储</div>
+        <div class="v" style="opacity:.55">—</div>
+        <div class="v">.memory/ 目录 + MEMORY.md 索引</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">工具清单</div>
+        <div class="v" style="opacity:.55">9 个（含 todo_write / load_skill / compact）</div>
+        <div class="v">6 个（精简回来——记忆不占工具名额）</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">循环</div>
+        <div class="v" style="opacity:.55">每轮只做压缩</div>
+        <div class="v">注入记忆 + 压缩 + 轮末提取 + 定期整理</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3.5vh" data-anim>
+      记忆没有占一个工具名额——它走的是上下文注入，不是 tool_use。<span class="hi">能不占接口就不占，是好品味。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>s08 → s09</div>
+    <div>第 9 讲</div>
+  </div>
+</section>
+
+<!-- ========== S14 幕封·进阶 ========== -->
+<section class="slide hero light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 9 讲</div>
+    <div>14 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>教学版到这了</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>进阶</h1>
+    <p class="lead" style="max-width:55vw" data-anim>真实 Claude Code 的记忆系统比这厚得多。三页，看看同一套思路能铺多开。</p>
+  </div>
+  <div class="foot">
+    <div>进阶部分</div>
+    <div>第 9 讲</div>
+  </div>
+</section>
+
+<!-- ========== S15 CLAUDE.md 与 memory 目录 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 9 讲</div>
+    <div>15 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>真实 CC · 两条线</div>
+      <h2 class="h-md" data-anim>人写的约定，和 Agent 自己记的账</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># CLAUDE.md 的加载顺序（会话开始，逐层叠加）</span>
+<span class="out">1.</span> 企业策略  系统目录下的 CLAUDE.md
+<span class="out">2.</span> 用户全局  ~/.claude/CLAUDE.md
+<span class="out">3.</span> 项目根    ./CLAUDE.md
+<span class="out">4.</span> 项目本地  ./CLAUDE.local.md
+
+<span class="cmt"># memory 目录（Agent 自己积累的那条线）</span>
+~/.claude/projects/&lt;sanitized-git-root&gt;/memory/
+├── MEMORY.md     <span class="cmt"># 索引，上限 200 行 / 25KB</span>
+└── *.md          <span class="cmt"># 一条记忆一个文件</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">CLAUDE.md 是约定层</div>
+        <div class="d">人写、进 git、团队共享。写的是"这个项目怎么干活"——它是配置，不是记忆。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">memory/ 是积累层</div>
+        <div class="d">Agent 干活时自己写、自己整理，跟着用户走不进 git——<span class="hi">教学版 .memory/ 对应的就是这条线</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        两条线殊途同归——<span class="hi">都是在会话开始被读进上下文</span>。区别只在谁执笔：人写的是约定，Agent 写的是记忆。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>约定层 × 积累层</div>
+    <div>第 9 讲</div>
+  </div>
+</section>
+
+<!-- ========== S16 什么值得记 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 9 讲</div>
+    <div>16 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>记什么 · 不记什么</div>
+      <h2 class="h-md" data-anim>门槛是"以后还会用到"</h2>
+      <div style="margin-top:2.5vh" data-anim>
+        <div style="display:grid; grid-template-columns:7rem 1fr; gap:1vh 1.5vw; padding:1.4vh 0; border-top:1px solid rgba(127,127,127,.3)">
+          <div style="font-family:var(--mono); font-size:max(12px,.9vw); font-weight:600; opacity:.9">user</div>
+          <div style="font-size:max(13px,1.05vw); opacity:.8; line-height:1.5">你是谁——"用 tab 不用空格"</div>
+        </div>
+        <div style="display:grid; grid-template-columns:7rem 1fr; gap:1vh 1.5vw; padding:1.4vh 0; border-top:1px solid rgba(127,127,127,.3)">
+          <div style="font-family:var(--mono); font-size:max(12px,.9vw); font-weight:600; opacity:.9">feedback</div>
+          <div style="font-size:max(13px,1.05vw); opacity:.8; line-height:1.5">怎么做事——"别 mock 数据库"</div>
+        </div>
+        <div style="display:grid; grid-template-columns:7rem 1fr; gap:1vh 1.5vw; padding:1.4vh 0; border-top:1px solid rgba(127,127,127,.3)">
+          <div style="font-family:var(--mono); font-size:max(12px,.9vw); font-weight:600; opacity:.9">project</div>
+          <div style="font-size:max(13px,1.05vw); opacity:.8; line-height:1.5">正在发生什么——"auth 重写是合规驱动"</div>
+        </div>
+        <div style="display:grid; grid-template-columns:7rem 1fr; gap:1vh 1.5vw; padding:1.4vh 0; border-top:1px solid rgba(127,127,127,.3); border-bottom:1px solid rgba(127,127,127,.3)">
+          <div style="font-family:var(--mono); font-size:max(12px,.9vw); font-weight:600; opacity:.9">reference</div>
+          <div style="font-size:max(13px,1.05vw); opacity:.8; line-height:1.5">东西在哪找——"pipeline bug 跟踪在 Linear INGEST"</div>
+        </div>
+      </div>
+      <div class="callout" style="margin-top:2.5vh" data-anim>
+        判断口诀只有一句：<span class="hi">"换一个会话还成立吗？"成立，才值得写。</span>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">不该记 · 一次性的任务细节</div>
+        <div class="d">"这个 bug 是怎么修的"——修完就过时。留着只会污染索引，下次被挑中还误导。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">不该记 · 能从代码里查到的</div>
+        <div class="d">架构、接口、目录结构——文件系统里就有真相。抄进记忆，迟早过期成错的。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">不该记 · 会话内的临时状态</div>
+        <div class="d">"现在改到第几行了"——那是 s08 压缩摘要管的事，不是记忆管的。<span class="hi">两层别抢戏。</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>值得记的少 · 才挑得准</div>
+    <div>第 9 讲</div>
+  </div>
+</section>
+
+<!-- ========== S17 "想起"其实是注入 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 9 讲</div>
+    <div>17 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>修正一个直觉</div>
+    <h2 class="h-xl" style="margin-bottom:1.5vh" data-anim>"想起"不是检索，是注入</h2>
+    <div class="grid-2-6-6" style="margin-top:1vh">
+      <div class="codeblk" data-anim><span class="cmt"># 每次 user turn 开始，CC 异步做 memory prefetch：</span>
+<span class="cmt"># query.ts 启动 → 非阻塞收集，主流程不等人</span>
+
+<span class="cmt"># "想起一条记忆"的实际动作：</span>
+<span class="out">1.</span> memoryScan 扫 .md，排除 MEMORY.md，
+   上限 200 个，按 mtime 降序
+<span class="out">2.</span> 拿 name + description 列清单
+<span class="out">3.</span> 发给 Sonnet side-query 挑（最多 5 条）
+<span class="out">4.</span> 读出正文，注入当前上下文
+
+<span class="cmt"># 注入有预算：每文件 ≤ 200 行 / 4096 字节，</span>
+<span class="cmt"># 单 session 总预算 60KB</span></div>
+      <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
+        <div class="pillar" data-anim>
+          <div class="t" style="font-size:1.5vw">全程没有"回忆"这回事</div>
+          <div class="d">没有神秘通道，没有后台潜意识——就是一次文件读取，结果拼进上下文。教学版和真实 CC 在这点上完全一致。</div>
+        </div>
+        <div class="pillar" data-anim>
+          <div class="t" style="font-size:1.5vw">prefetch 不挡路</div>
+          <div class="d">每轮启动就异步开跑，等你把话说完，相关记忆多半已经在路上了——<span class="hi">延迟藏进了生成时间里</span>。</div>
+        </div>
+        <div class="callout" data-anim>
+          <span class="hi">记忆文件被读进上下文的那一刻，它才"生效"。</span>这句话值得记下来——后面每一讲都绕不开。
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>注入，而非检索</div>
+    <div>第 9 讲</div>
+  </div>
+</section>
+
+<!-- ========== S18 幕封·轮到你跑 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 9 讲</div>
+    <div>18 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>代码看完了</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>轮到你跑</h1>
+    <p class="lead" style="max-width:55vw" data-anim>先跑教学版 s09，看记忆怎么一轮一轮长出来；然后亲手教它一条项目约定，关掉重开考它。</p>
+  </div>
+  <div class="foot">
+    <div>动手环节</div>
+    <div>第 9 讲</div>
+  </div>
+</section>
+
+<!-- ========== S19 Try It ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 9 讲</div>
+    <div>19 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>跑教学版 s09</div>
+      <h2 class="h-md" data-anim>四个练习，看着记忆一点点长</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim>cd learn-claude-code
+python s09_memory/code.py
+
+<span class="cmt"># 建议分多轮输入：</span>
+<span class="cmt"># ① I prefer using tabs for indentation,</span>
+<span class="cmt">#    not spaces. Remember that.</span>
+<span class="cmt"># ② Create a Python file called test.py</span>
+<span class="cmt"># ③ What did I tell you about my</span>
+<span class="cmt">#    preferences?</span>
+<span class="cmt"># ④ I also prefer single quotes over</span>
+<span class="cmt">#    double quotes for strings.</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:1.6vh; justify-content:center">
+      <div class="rowline" data-anim style="grid-template-columns:9rem 1fr; border-color:rgba(127,127,127,.2); padding:1.4vh 0">
+        <div class="k" style="font-size:1.1vw">① 看提取</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">轮末有没有 [Memory: extracted N new memories]？.memory/ 下长出 .md 了吗？</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:9rem 1fr; border-color:rgba(127,127,127,.2); padding:1.4vh 0">
+        <div class="k" style="font-size:1.1vw">② 看生效</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">新写的 test.py 用了 tab 还是空格？——记忆被注入，而且真的影响了生成</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:9rem 1fr; border-color:rgba(127,127,127,.2); padding:1.4vh 0">
+        <div class="k" style="font-size:1.1vw">③ 看召回</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">它答得上"我的偏好是什么"吗？——索引常驻 + 按需读取两条路都在工作</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:9rem 1fr; border-color:rgba(127,127,127,.2); padding:1.4vh 0">
+        <div class="k" style="font-size:1.1vw">④ 看累积</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">MEMORY.md 是不是多了一行 single quotes？</div>
+      </div>
+      <div class="callout" data-anim>
+        最硬核的验证留在课后：<span class="hi">关掉进程，重开一轮，问它"我的缩进偏好是什么？"</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>四个练习 · 多轮输入</div>
+    <div>第 9 讲</div>
+  </div>
+</section>
+
+<!-- ========== S20 课堂动手 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 9 讲</div>
+    <div>20 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>课堂练习 · 现在轮到你了</div>
+      <h2 class="h-md" data-anim>教它一条项目约定，关掉重开</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 第一轮（教）：</span>
+<span class="out">你：</span>这个仓库的提交信息永远用中文，
+     格式是 "fix: 修了什么"
+
+<span class="cmt"># 看一眼轮末发生了什么，然后——</span>
+<span class="kw">$</span> cat .memory/MEMORY.md
+<span class="kw">$</span> ls .memory/
+
+<span class="cmt"># 第二轮（考）：Ctrl+C 退出，重新启动</span>
+<span class="out">你：</span>帮我提交这个改动
+<span class="cmt"># 看它怎么写 commit message</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">自查点一 · 落库了吗</div>
+        <div class="d">.memory/ 里有对应的 .md 文件吗？MEMORY.md 有新行吗？——没有就是提取器没触发，回去查 stop_reason 分支。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">自查点二 · 召回了吗</div>
+        <div class="d">新会话写 commit 时，它按约定来了吗？——来了，说明"索引注入 → side-query 挑选 → 正文注入"整条链路通了。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">自查点三 · 写得能读吗</div>
+        <div class="d">翻一眼记忆正文：Why 和 How to apply 说人话吗？<span class="hi">那是写给下次读它的那个自己看的，含糊不得。</span></div>
+      </div>
+      <div class="callout" data-anim>
+        加餐：故意给两条互相矛盾的约定，攒够 10 条触发 consolidate，看它怎么处理。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>教一轮 · 考一轮</div>
+    <div>第 9 讲</div>
+  </div>
+</section>
+
+<!-- ========== S21 Deep Dive ① ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 9 讲</div>
+    <div>21 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>Deep Dive · 源码其一</div>
+      <h2 class="h-md" data-anim>选记忆靠 LLM，提取靠 stop hook</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 选记忆：不是 embedding，是 Sonnet 本人</span>
+<span class="cmt"># memdir/findRelevantMemories.ts</span>
+<span class="out">1.</span> memoryScan.ts 扫 .md（排除 MEMORY.md），
+   上限 200 个，按 mtime 降序
+<span class="out">2.</span> name + description 列清单发给 Sonnet
+<span class="out">3.</span> 返回 { selected_memories: [...] }
+   最多 5 条，"不确定就不选"
+
+<span class="cmt"># 提取：stop hook 里 fire-and-forget</span>
+<span class="cmt"># query/stopHooks.ts:141-155</span>
+<span class="cmt"># extractMemories.ts:371-427</span>
+<span class="cmt"># forked agent：受限权限 · skipTranscript:</span>
+<span class="cmt"># true · maxTurns: 5</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">为什么不用向量库</div>
+        <div class="d">记忆就几百条，目录一屏读完——杀鸡用不着 embedding 索引。<span class="hi">CC 选了最直的路：让模型读目录自己挑。</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">forked agent 是隔离舱</div>
+        <div class="d">提取跑在子进程里：权限受限、不写 transcript、最多 5 个回合——<span class="hi">干脏活的和干正活的分开</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">还有重叠保护</div>
+        <div class="d">主 Agent 已经写过记忆文件时，提取自动跳过——同一件事不能记两遍。</div>
+      </div>
+      <div class="callout" data-anim>
+        教学版把 stop hook 简化成 stop_reason != "tool_use" 分支——位置不同，方向一致。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>源码：findRelevantMemories.ts · stopHooks.ts</div>
+    <div>第 9 讲</div>
+  </div>
+</section>
+
+<!-- ========== S22 Deep Dive ② ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 9 讲</div>
+    <div>22 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>Deep Dive · 源码其二</div>
+      <h2 class="h-md" data-anim>Dream：整理不是想干就干，四层门全过</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># services/autoDream/autoDream.ts</span>
+<span class="cmt"># CC 把"整理记忆"叫 Dream，门控很严：</span>
+
+<span class="out">①</span> 时间门控  距上次合并 ≥ 24 小时
+<span class="out">②</span> 扫描节流  别频繁扫文件系统
+<span class="out">③</span> 会话门控  改过 ≥ 5 个会话 transcript
+<span class="out">④</span> 锁门控    .consolidate-lock 没人拿着
+
+<span class="cmt"># 锁文件的 mtime 就是 lastConsolidatedAt；</span>
+<span class="cmt"># 进程崩了，锁 1 小时后自动过期</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2vh; justify-content:center">
+      <div data-anim>
+        <div class="code-cap" style="margin-bottom:.6vh">User Memory × Session Memory</div>
+        <div style="display:grid; grid-template-columns:6rem 1fr 1fr; gap:.8vh 1.2vw; padding:1.2vh 0; border-top:1px solid rgba(127,127,127,.3)">
+          <div style="font-family:var(--mono); font-size:max(11px,.82vw); opacity:.7">持久性</div>
+          <div style="font-size:max(12px,.95vw); opacity:.85">跨会话</div>
+          <div style="font-size:max(12px,.95vw); opacity:.85">单会话</div>
+        </div>
+        <div style="display:grid; grid-template-columns:6rem 1fr 1fr; gap:.8vh 1.2vw; padding:1.2vh 0; border-top:1px solid rgba(127,127,127,.3)">
+          <div style="font-family:var(--mono); font-size:max(11px,.82vw); opacity:.7">存储</div>
+          <div style="font-size:max(12px,.95vw); opacity:.85">memory/ 下多个 .md</div>
+          <div style="font-size:max(12px,.95vw); opacity:.85">session-memory/&lt;id&gt;/memory.md</div>
+        </div>
+        <div style="display:grid; grid-template-columns:6rem 1fr 1fr; gap:.8vh 1.2vw; padding:1.2vh 0; border-top:1px solid rgba(127,127,127,.3)">
+          <div style="font-family:var(--mono); font-size:max(11px,.82vw); opacity:.7">加载到</div>
+          <div style="font-size:max(12px,.95vw); opacity:.85">system prompt</div>
+          <div style="font-size:max(12px,.95vw); opacity:.85">compact 摘要</div>
+        </div>
+        <div style="display:grid; grid-template-columns:6rem 1fr 1fr; gap:.8vh 1.2vw; padding:1.2vh 0; border-top:1px solid rgba(127,127,127,.3); border-bottom:1px solid rgba(127,127,127,.3)">
+          <div style="font-family:var(--mono); font-size:max(11px,.82vw); opacity:.7">用途</div>
+          <div style="font-size:max(12px,.95vw); opacity:.85">跨会话的知识积累</div>
+          <div style="font-size:max(12px,.95vw); opacity:.85">跨压缩的上下文连续</div>
+        </div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">呼应 s08</div>
+        <div class="d">sessionMemoryCompact 阈值 10K / 5 / 40K：session memory 够厚（≥10K token、≥5 条消息、≤40K）就直接当压缩摘要用——<span class="hi">连 LLM 都省了</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        s08 管会话内续命，s09 管跨会话传家——<span class="hi">两层各司其职，合起来才是完整的记忆。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>源码：autoDream.ts · sessionMemoryCompact.ts</div>
+    <div>第 9 讲</div>
+  </div>
+</section>
+
+<!-- ========== S23 收尾金句 ========== -->
+<section class="slide hero light" data-animate="quote">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 9 讲</div>
+    <div>23 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:78vh">
+    <div class="kicker" data-anim>今天的课，一句话带走</div>
+    <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:4.4vw; line-height:1.25; letter-spacing:-.01em; max-width:80vw">
+      <span data-anim="line" style="display:block">记，是一次 write_file。</span>
+      <span data-anim="line" style="display:block">想起，是一次 read。</span>
+    </blockquote>
+    <div class="meta-row" data-anim style="max-width:80vw">
+      <span class="badge">教学版没做的：forked agent</span><span class="badge">Dream 四层门控</span><span class="badge">注入预算</span><span class="badge">team memory</span>
+    </div>
+    <p class="lead" style="max-width:60vw; opacity:.65" data-anim>
+      不过你可能也发现了：我们的 Agent 到现在还是单线程——跑一条命令就得干等它跑完。下一讲进入"并发"组，先解决"同时干"。
+    </p>
+  </div>
+  <div class="foot">
+    <div>下节课带好会记笔记的 Agent</div>
+    <div>第 9 讲</div>
+  </div>
+</section>
+
+<!-- ========== S24 作业 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 9 讲</div>
+    <div>24 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>最后留五个作业，大约 40 分钟</div>
+    <h2 class="h-xl" data-anim>作业</h2>
+    <div style="margin-top:3.5vh; display:flex; flex-direction:column">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">1</div>
+        <div class="v">【选择 · 送分题】新会话开始时，教学版放进 SYSTEM prompt 的是：全部记忆文件，还是只有 MEMORY.md 索引？说出你的理由。</div>
+        <div class="qtag">选择</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">2</div>
+        <div class="v">【简答】索引常驻 SYSTEM、正文按需注入——这套"分两步"的设计动机是什么？如果反过来把全部正文塞进 SYSTEM，会坏在哪两件事上？</div>
+        <div class="qtag">简答</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">3</div>
+        <div class="v">【简答】四类记忆（user / feedback / project / reference）各举一个你项目里的真实例子；再找一条"你差点记下来但其实不该记"的信息，说明它踩了哪条红线。</div>
+        <div class="qtag">简答</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">4</div>
+        <div class="v">【实操】跑通四个练习 + 课堂上那条 commit 约定实验。交三样截图：轮末的 [Memory: extracted N] 提示、.memory/ 目录内容、新会话里复述偏好的回复。</div>
+        <div class="qtag">实操</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">5</div>
+        <div class="v">【思考】s08 的压缩摘要和 s09 的记忆文件都在"保留信息"。各举一例：什么信息丢了可以靠摘要捡回来？什么必须写进记忆文件？这条边界你画在哪？</div>
+        <div class="qtag">思考</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3vh; max-width:70vw" data-anim>
+      卡住了就把报错贴到课程群，<span class="hi">别一个人闷半小时。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>五道题 · 约 40 分钟</div>
+    <div>第 9 讲</div>
+  </div>
+</section>
+
+<!-- ========== S25 结尾预告 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 9 讲</div>
+    <div>25 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:4.5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>下一讲 · s13</div>
+    <h1 class="h-hero" style="font-size:8vw" data-anim>一次干一件事，太慢了</h1>
+    <p class="lead" style="max-width:58vw" data-anim>
+      记忆解决了"记住"，但 Agent 还是单线程：跑一条命令就得干等。下一讲 s13 Background Tasks——进入"并发"组，让任务在后台跑，主线接着聊。
+    </p>
+  </div>
+  <div class="foot">
+    <div>s09 Memory · 完</div>
+    <div>— 50 分钟 —</div>
+  </div>
+</section>
+
+
+</div>
+
+<div id="nav"></div>
+
+<script>
+const VS = `attribute vec2 position;void main(){gl_Position=vec4(position,0.0,1.0);}`;
+
+const FS_DARK = `precision highp float;
+uniform vec2 u_resolution;uniform float u_time;uniform vec2 u_mouse;
+vec3 palette(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_resolution.xy;
+  vec2 p=uv*2.0-1.0;p.x*=u_resolution.x/u_resolution.y;
+  vec2 m=u_mouse*2.0-1.0;m.x*=u_resolution.x/u_resolution.y;
+  float md=length(p-m);
+  float mr=sin(md*15.0-u_time*4.0)*exp(-md*3.0);p+=mr*0.08;
+  vec2 p0=p;
+  for(float i=1.0;i<4.0;i++){
+    p.x+=0.1/i*sin(i*3.0*p.y+u_time*0.4)+0.05;
+    p.y+=0.1/i*cos(i*2.0*p.x+u_time*0.3)-0.05;
+  }
+  float r=length(p);float ang=atan(p.y,p.x);
+  vec3 a=vec3(0.12,0.12,0.13);
+  vec3 b=vec3(0.03,0.04,0.05);
+  vec3 c=vec3(1.0,1.0,1.0);
+  vec3 d=vec3(0.1,0.2,0.4);
+  vec3 col=palette(r*1.5+p0.x*0.5+u_time*0.1,a,b,c,d);
+  float disp=sin(r*25.0-u_time*1.5+ang*2.0)*0.5+0.5;
+  col+=vec3(disp*0.015,disp*0.01,disp*0.02);
+  float hi=pow(sin(p.x*4.0+p.y*3.0+u_time)*0.5+0.5,8.0);
+  col+=hi*0.08;
+  vec3 base=vec3(0.05,0.05,0.06);
+  col=mix(base,col,0.85);
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const FS_LIGHT = `precision highp float;
+uniform vec2 u_resolution;uniform float u_time;uniform vec2 u_mouse;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){
+  vec2 i=floor(p),f=fract(p);
+  float a=hash(i),b=hash(i+vec2(1,0));
+  float c=hash(i+vec2(0,1)),d=hash(i+vec2(1,1));
+  vec2 u=f*f*(3.0-2.0*f);
+  return mix(a,b,u.x)+(c-a)*u.y*(1.0-u.x)+(d-b)*u.x*u.y;
+}
+float fbm(vec2 p){
+  float v=0.0,a=0.5;
+  mat2 m=mat2(0.80,0.60,-0.60,0.80);
+  for(int i=0;i<5;i++){v+=a*noise(p);p=m*p*2.02;a*=0.5;}
+  return v;
+}
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_resolution.xy;
+  vec2 p=uv;p.x*=u_resolution.x/u_resolution.y;
+  vec2 m=u_mouse;m.x*=u_resolution.x/u_resolution.y;
+  vec2 md=p-m;float dl=length(md);
+  p+=normalize(md+vec2(0.0001))*exp(-dl*5.0)*0.03;
+  vec2 q=vec2(fbm(p*1.8+u_time*0.07),fbm(p*1.8+vec2(5.2,1.3)+u_time*0.06));
+  vec2 r=vec2(fbm(p*2.0+q*1.3+vec2(1.7,9.2)+u_time*0.05),
+              fbm(p*2.0+q*1.3+vec2(8.3,2.8)+u_time*0.04));
+  float f=fbm(p*2.2+r*1.5);
+  vec3 silverDark=vec3(0.86,0.85,0.84);
+  vec3 paper=vec3(0.955,0.945,0.925);
+  vec3 col=mix(silverDark,paper,f);
+  float ph=r.x*2.2+u_time*0.35;
+  col+=vec3(0.78,0.62,0.92)*sin(ph)*0.055;
+  col+=vec3(0.55,0.72,0.95)*sin(ph*0.8+2.0)*0.05;
+  float hl=smoothstep(0.48,0.92,f);
+  col+=hl*0.06;
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const mouse={x:0.5,y:0.5};
+addEventListener('mousemove',e=>{mouse.x=e.clientX/innerWidth;mouse.y=e.clientY/innerHeight});
+
+function bootGL(canvasId, fsSrc){
+  const canvas=document.getElementById(canvasId);
+  const gl=canvas.getContext('webgl',{alpha:false,antialias:true});
+  if(!gl) return ()=>false;
+  const mk=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);return sh};
+  const prog=gl.createProgram();
+  gl.attachShader(prog,mk(gl.VERTEX_SHADER,VS));
+  gl.attachShader(prog,mk(gl.FRAGMENT_SHADER,fsSrc));
+  gl.linkProgram(prog);gl.useProgram(prog);
+  const buf=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
+  const pos=gl.getAttribLocation(prog,'position');
+  gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+  const lRes=gl.getUniformLocation(prog,'u_resolution');
+  const lT=gl.getUniformLocation(prog,'u_time');
+  const lM=gl.getUniformLocation(prog,'u_mouse');
+  const resize=()=>{
+    const d=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=innerWidth*d;canvas.height=innerHeight*d;
+    gl.viewport(0,0,canvas.width,canvas.height);
+  };
+  addEventListener('resize',resize);resize();
+  return (tSec)=>{
+    gl.uniform2f(lRes,canvas.width,canvas.height);
+    gl.uniform1f(lT,tSec);
+    gl.uniform2f(lM,mouse.x,1-mouse.y);
+    gl.drawArrays(gl.TRIANGLES,0,6);
+    return true;
+  };
+}
+const drawDark=bootGL('bg-dark',FS_DARK);
+const drawLight=bootGL('bg-light',FS_LIGHT);
+const t0=Date.now();
+(function loop(){
+  const t=(Date.now()-t0)/1000;
+  drawDark(t);drawLight(t);
+  requestAnimationFrame(loop);
+})();
+
+const deck=document.getElementById('deck');
+const slides=deck.querySelectorAll('.slide');
+const nav=document.getElementById('nav');
+let idx=0,total=slides.length,lock=false;
+
+deck.style.width=(total*100)+'vw';
+
+slides.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.className='dot';b.dataset.i=i;b.setAttribute('aria-label','Page '+(i+1));
+  b.onclick=()=>go(i);
+  nav.appendChild(b);
+});
+
+function go(n){
+  if(lock)return;
+  idx=Math.max(0,Math.min(total-1,n));
+  deck.style.transform=`translateX(${-idx*100}vw)`;
+  nav.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
+  const el=slides[idx];
+  const th=el.dataset.theme || (el.classList.contains('light')?'light':(el.classList.contains('dark')?'dark':'dark'));
+  document.body.classList.toggle('light-bg',th==='light');
+  if(window.__playSlide) setTimeout(()=>window.__playSlide(idx), 450);
+  lock=true;setTimeout(()=>lock=false,700);
+}
+
+let overviewOn=false;
+const ov=document.createElement('div');
+ov.id='overview';
+ov.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(var(--ink-rgb),.92);backdrop-filter:blur(12px);display:none;overflow-y:auto;padding:4vh 4vw';
+document.body.appendChild(ov);
+
+function buildOverview(){
+  ov.innerHTML='';
+  const grid=document.createElement('div');
+  grid.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:2vh 1.6vw;max-width:90vw;margin:0 auto';
+  slides.forEach((s,i)=>{
+    const card=document.createElement('div');
+    card.style.cssText='cursor:pointer;border-radius:6px;overflow:hidden;border:2px solid '+(i===idx?'rgba(var(--paper-rgb),.8)':'rgba(var(--paper-rgb),.15)')+';transition:border-color .2s';
+    card.onmouseenter=()=>card.style.borderColor='rgba(var(--paper-rgb),.6)';
+    card.onmouseleave=()=>card.style.borderColor=i===idx?'rgba(var(--paper-rgb),.8)':'rgba(var(--paper-rgb),.15)';
+    const wrap=document.createElement('div');
+    wrap.style.cssText='width:100%;aspect-ratio:16/9;overflow:hidden;position:relative;pointer-events:none;background:'+(s.classList.contains('light')?'var(--paper)':'var(--ink)');
+    const clone=s.cloneNode(true);
+    clone.style.cssText='width:100vw;height:100vh;transform:scale('+(1/4.5)+');transform-origin:top left;position:absolute;top:0;left:0;pointer-events:none';
+    wrap.appendChild(clone);
+    const label=document.createElement('div');
+    label.style.cssText='padding:6px 10px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--paper);opacity:.7';
+    label.textContent=(i+1)+' / '+total;
+    card.appendChild(wrap);
+    card.appendChild(label);
+    card.onclick=()=>{toggleOverview();go(i)};
+    grid.appendChild(card);
+  });
+  ov.appendChild(grid);
+}
+
+function toggleOverview(){
+  overviewOn=!overviewOn;
+  if(overviewOn){buildOverview();ov.style.display='block';}
+  else{ov.style.display='none';}
+}
+
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();toggleOverview();return;}
+  if(overviewOn)return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '||e.key==='ArrowDown'){
+    if(window.__pipeAdvance && window.__pipeAdvance()) return;
+    go(idx+1);
+    return;
+  }
+  if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='ArrowUp')go(idx-1);
+  if(e.key==='Home')go(0);
+  if(e.key==='End')go(total-1);
+});
+
+let wheelTO=null,wheelAcc=0;
+addEventListener('wheel',e=>{
+  wheelAcc+=e.deltaY+e.deltaX;
+  if(Math.abs(wheelAcc)>50){
+    if(wheelAcc>0 && window.__pipeAdvance && window.__pipeAdvance()){
+      wheelAcc=0;
+    }else{
+      go(idx+(wheelAcc>0?1:-1));wheelAcc=0;
+    }
+  }
+  clearTimeout(wheelTO);wheelTO=setTimeout(()=>wheelAcc=0,150);
+},{passive:true});
+
+let tx=0,ty=0;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{
+  const dx=(e.changedTouches[0].clientX-tx);
+  const dy=(e.changedTouches[0].clientY-ty);
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){
+    if(dx<0 && window.__pipeAdvance && window.__pipeAdvance()) return;
+    go(idx+(dx<0?1:-1));
+  }
+},{passive:true});
+
+go(0);
+</script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>lucide.createIcons();</script>
+
+<script type="module">
+let motion;
+try {
+  motion = await import('./assets/motion.min.js');
+} catch(e1) {
+  try {
+    motion = await import('https://cdn.jsdelivr.net/npm/motion@11.11.17/+esm');
+  } catch(e2) {
+    console.warn('[motion] local + CDN both failed, disabling animations', e1, e2);
+    document.querySelectorAll('[data-anim]').forEach(el=>{el.style.opacity='1';el.style.transform='none'});
+    document.querySelectorAll('[data-animate="pipeline"] [data-anim]').forEach(el=>el.style.opacity='1');
+  }
+}
+
+if(motion){
+  const { animate, stagger } = motion;
+  document.body.classList.add('motion-ready');
+  const EASE = [.22, 1, .36, 1];
+  const slides = [...document.querySelectorAll('.slide')];
+  let pipeStep = -1;
+  let lastIdx = -1;
+
+  function resetAnims(slide){
+    slide.querySelectorAll('[data-anim]').forEach(el=>{
+      el.style.opacity='';
+      el.style.transform='';
+    });
+  }
+
+  function playSlide(i){
+    const slide = slides[i];
+    if(!slide) return;
+    lastIdx = i;
+    const recipe = slide.dataset.animate || (slide.classList.contains('hero') ? 'hero' : 'cascade');
+
+    if(recipe === 'pipeline'){
+      pipeStep = -1;
+      slide.querySelectorAll('[data-anim]').forEach(el=>{
+        el.style.opacity='0.15';
+        el.style.transform='none';
+      });
+      return;
+    }
+
+    resetAnims(slide);
+    const all = [...slide.querySelectorAll('[data-anim]')];
+    if(!all.length) return;
+
+    if(recipe === 'directional'){
+      const lefts  = all.filter(el=>el.dataset.anim==='left');
+      const divs   = all.filter(el=>el.dataset.anim==='divider');
+      const rights = all.filter(el=>el.dataset.anim==='right');
+      const others = all.filter(el=>!['left','right','divider'].includes(el.dataset.anim));
+      if(others.length) animate(others, {opacity:[0,1], y:[12,0]}, {duration:.6, delay:stagger(.1, {start:.15}), easing:EASE});
+      if(lefts.length)  animate(lefts,  {opacity:[0,1], x:[-24,0]}, {duration:.8, delay:.35, easing:EASE});
+      if(divs.length)   animate(divs,   {opacity:[0,.25]},          {duration:.5, delay:.9});
+      if(rights.length) animate(rights, {opacity:[0,1], x:[24,0]},  {duration:.8, delay:1.0, easing:EASE});
+      return;
+    }
+
+    if(recipe === 'quote'){
+      const lines = all.filter(el=>el.dataset.anim==='line');
+      const others = all.filter(el=>el.dataset.anim!=='line');
+      if(others.length) animate(others, {opacity:[0,1], y:[8,0]},    {duration:.6, delay:stagger(.12, {start:.2}), easing:EASE});
+      if(lines.length)  animate(lines,  {opacity:[.35,1], y:[10,0]}, {duration:.8, delay:stagger(.55, {start:.5}), easing:EASE});
+      return;
+    }
+
+    if(recipe === 'hero'){
+      animate(all, {opacity:[0,1], y:[14,0]}, {duration:.9, delay:stagger(.16, {start:.2}), easing:EASE});
+      return;
+    }
+
+    animate(all, {opacity:[0,1], y:[16,0]}, {duration:.75, delay:stagger(.1, {start:.15}), easing:EASE});
+  }
+
+  function pipeAdvance(){
+    const slide = slides[lastIdx];
+    if(!slide || slide.dataset.animate !== 'pipeline') return false;
+    const steps  = [...slide.querySelectorAll('[data-anim="step"]')];
+    const arrows = [...slide.querySelectorAll('[data-anim="arrow"]')];
+    if(pipeStep >= steps.length - 1) return false;
+    pipeStep++;
+    animate(steps[pipeStep], {opacity:[0.15,1], y:[8,0]}, {duration:.5, easing:EASE});
+    if(pipeStep > 0 && arrows[pipeStep-1]){
+      animate(arrows[pipeStep-1], {opacity:[0.15,.7]}, {duration:.3, delay:.15});
+    }
+    return true;
+  }
+
+  window.__playSlide = playSlide;
+  window.__pipeAdvance = pipeAdvance;
+
+  playSlide(0);
+}
+</script>
+</body>
+</html>

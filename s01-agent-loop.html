@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第1讲 · The Agent Loop：Agent 没有魔法，就是个循环 · Agent 开发课</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* ============ 主题色(靛蓝瓷 Indigo Porcelain) ============ */
+    --ink:#0a1f3d;
+    --ink-rgb:10,31,61;
+    --paper:#f1f3f5;
+    --paper-rgb:241,243,245;
+    --paper-tint:#e4e8ec;
+    --ink-tint:#152a4a;
+
+    /* ============ 字体(跨主题固定) ============ */
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
+    --serif-en:"Playfair Display","Source Serif 4",Georgia,serif;
+    --serif-body-en:"Source Serif 4",Georgia,serif;
+    --serif-zh:"Noto Serif SC",source-han-serif-sc,serif;
+    --sans-zh:"Noto Sans SC",source-han-sans-sc,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font-family:var(--sans-zh);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+
+  canvas.bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block;transition:opacity 1.2s ease}
+  canvas#bg-light{opacity:0}
+  canvas#bg-dark{opacity:1}
+  body.light-bg canvas#bg-light{opacity:1}
+  body.light-bg canvas#bg-dark{opacity:0}
+
+  #deck{position:fixed;inset:0;width:10000vw;height:100vh;display:flex;flex-wrap:nowrap;transition:transform .9s cubic-bezier(.77,0,.175,1);z-index:10;will-change:transform}
+  .slide{width:100vw;height:100vh;flex:0 0 100vw;position:relative;padding:6vh 6vw 10vh 6vw;display:flex;flex-direction:column;overflow:hidden}
+  .slide.light{color:var(--ink);background:var(--paper)}
+  .slide.dark{color:var(--paper);background:var(--ink)}
+
+  .slide::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;transition:background .7s ease}
+  .slide.light::before{background:rgba(var(--paper-rgb),.78);backdrop-filter:blur(3px)}
+  .slide.dark::before{background:rgba(var(--ink-rgb),.78);backdrop-filter:blur(3px)}
+  .slide.hero.light::before{background:rgba(var(--paper-rgb),.16);backdrop-filter:none}
+  .slide.hero.dark::before{background:rgba(var(--ink-rgb),.12);backdrop-filter:none}
+  .slide.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+  .slide.hero.light::after{background:linear-gradient(180deg,rgba(var(--paper-rgb),.28) 0%,rgba(var(--paper-rgb),0) 14%,rgba(var(--paper-rgb),0) 86%,rgba(var(--paper-rgb),.28) 100%)}
+  .slide.hero.dark::after{background:linear-gradient(180deg,rgba(var(--ink-rgb),.32) 0%,rgba(var(--ink-rgb),0) 14%,rgba(var(--ink-rgb),0) 86%,rgba(var(--ink-rgb),.32) 100%)}
+
+  .chrome{display:flex;justify-content:space-between;align-items:flex-start;font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.7}
+  .chrome .left,.chrome .right{display:flex;gap:2.4em;align-items:center}
+  .chrome .sep{width:40px;height:1px;background:currentColor;opacity:.4}
+  .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.55}
+  .foot .title{font-family:var(--serif-zh);font-weight:400;letter-spacing:.05em;text-transform:none;opacity:.75;font-size:13px}
+
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;padding:6px 14px;border:1px solid currentColor;opacity:.85}
+  .rule{width:100%;height:1px;background:currentColor;opacity:.25;margin:3vh 0}
+  .rule.v{width:1px;height:100%;margin:0}
+
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.6;margin-bottom:2.6vh}
+  .display{font-family:var(--serif-en);font-weight:700;font-size:11vw;line-height:.92;letter-spacing:-.025em}
+  .display-zh{font-family:var(--serif-zh);font-weight:700;font-size:7.8vw;line-height:1.04;letter-spacing:-.005em}
+  .h1-zh{font-family:var(--serif-zh);font-weight:700;font-size:4.6vw;line-height:1.12;letter-spacing:-.005em}
+  .h2-zh{font-family:var(--serif-zh);font-weight:600;font-size:3.2vw;line-height:1.2;letter-spacing:0}
+  .h3-zh{font-family:var(--serif-zh);font-weight:500;font-size:1.9vw;line-height:1.35}
+  .body-zh{font-family:var(--sans-zh);font-weight:400;font-size:max(15px,1.22vw);line-height:1.75;opacity:.82;letter-spacing:.01em}
+  .body-serif{font-family:var(--serif-zh);font-weight:400;font-size:max(15px,1.3vw);line-height:1.65;opacity:.88}
+  .lead{font-family:var(--serif-zh);font-weight:400;font-size:1.9vw;line-height:1.4;opacity:.85}
+  .meta{font-family:var(--mono);font-size:max(11px,.88vw);letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+  .big-num{font-family:var(--serif-en);font-weight:800;font-size:10vw;line-height:.85;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .mid-num{font-family:var(--serif-en);font-weight:700;font-size:5.5vw;line-height:.88;letter-spacing:-.02em;font-feature-settings:"tnum"}
+  .ghost{font-family:var(--serif-en);font-weight:900;font-size:34vw;line-height:.8;opacity:.06;letter-spacing:-.04em;position:absolute;font-feature-settings:"tnum"}
+  em{font-style:italic;font-family:var(--serif-en)}
+  .en{font-family:var(--serif-en);font-style:italic;font-weight:500}
+
+  .col{display:flex;flex-direction:column;gap:2.4vh}
+  .row{display:flex;align-items:center;gap:3vw}
+  .grid-6{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:4vw 6vw;flex:1;align-content:center;padding:2vh 0}
+  .grid-9{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3vh 4vw;flex:1;align-content:center}
+  .grid-4{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:4vh 6vw;flex:1;align-content:center}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:4vw;flex:1;align-content:center}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:4vw;flex:1;align-items:center}
+  .split-55{display:grid;grid-template-columns:55fr 45fr;gap:5vw;flex:1;align-items:stretch}
+  .fill{flex:1}
+  .center{align-items:center;justify-content:center;text-align:center}
+  .bottom-left{position:absolute;left:6vw;bottom:9vh;max-width:50vw}
+  .bottom-right{position:absolute;right:6vw;bottom:9vh;max-width:50vw;text-align:right}
+  .top-right{position:absolute;right:6vw;top:6vh;text-align:right}
+
+  .stat{display:flex;flex-direction:column;gap:1vh;align-items:flex-start}
+  .stat .n{font-family:var(--serif-en);font-weight:800;font-size:8vw;line-height:.88;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .stat .l{font-family:var(--sans-zh);font-size:max(13px,1.05vw);opacity:.7;margin-top:1vh;font-weight:400;line-height:1.5}
+  .stat .m{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.5;margin-bottom:.2vh}
+
+  .callout{padding:3vh 2.4vw;border-left:3px solid currentColor;position:relative;font-family:var(--serif-zh);font-size:max(15px,1.2vw);line-height:1.55;opacity:.92}
+  .slide.light .callout{background:rgba(var(--ink-rgb),.05)}
+  .slide.dark .callout{background:rgba(var(--paper-rgb),.06)}
+  .callout .cite{display:block;margin-top:1.6vh;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+  .callout .q-big{font-family:var(--serif-zh);font-weight:600;font-size:max(17px,1.6vw);line-height:1.42}
+
+  .plat{display:flex;flex-direction:column;justify-content:flex-end;padding:2vh 0;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35)}
+  .plat .name{font-family:var(--serif-zh);font-weight:700;font-size:1.8vw;margin-bottom:.6vh}
+  .plat .nb{font-family:var(--serif-en);font-weight:700;font-size:3.2vw;letter-spacing:-.02em;line-height:1;font-feature-settings:"tnum"}
+  .plat .sub{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.55;margin-top:.6vh}
+  .plat .fill{font-family:var(--sans-zh);font-weight:300;font-size:2.4vw;opacity:.28;letter-spacing:-.01em;line-height:1}
+
+  .rowline{display:grid;grid-template-columns:1fr 2fr 1fr;gap:2vw;padding:2.2vh 0;border-top:1px solid currentColor;align-items:center;border-color:rgba(127,127,127,.25)}
+  .rowline:last-child{border-bottom:1px solid currentColor;border-color:rgba(127,127,127,.25)}
+  .rowline .k{font-family:var(--serif-zh);font-weight:700;font-size:1.7vw}
+  .rowline .v{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.2vw);opacity:.85;line-height:1.55}
+  .rowline .m{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;justify-self:end}
+
+  .pillar{display:flex;flex-direction:column;gap:1.8vh}
+  .pillar .ic{font-family:var(--serif-en);font-style:italic;font-size:2.6vw;opacity:.45;font-weight:400}
+  .pillar .ic svg{width:2.8vw;height:2.8vw;stroke-width:1.2;opacity:.7}
+  .pillar .t{font-family:var(--serif-zh);font-weight:700;font-size:2.4vw;line-height:1.1}
+  .pillar .d{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.1vw);opacity:.76;line-height:1.6}
+
+  .sign{font-family:var(--serif-en);font-style:italic;font-weight:500;font-size:2vw;opacity:.7}
+  .hi{position:relative;display:inline}
+  .slide.dark .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--paper-rgb),.15);z-index:-1}
+  .slide.light .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--ink-rgb),.08);z-index:-1}
+
+  .ico{width:1em;height:1em;display:inline-block;vertical-align:-.12em;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+  .ico-lg,.ico-md,.ico-sm{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+  .ico-lg{width:2.6vw;height:2.6vw;stroke-width:1.2;display:inline-block}
+  .ico-md{width:1.8vw;height:1.8vw;stroke-width:1.3;display:inline-block;vertical-align:-.4em}
+  .ico-sm{width:1.1vw;height:1.1vw;stroke-width:1.4;display:inline-block;vertical-align:-.15em;opacity:.7}
+
+  .img-slot{border:1.5px dashed rgba(127,127,127,.4);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1vh;padding:2vh 2vw;font-family:var(--mono);font-size:10px;letter-spacing:.28em;text-transform:uppercase;opacity:.55;position:relative;aspect-ratio:16/9;width:100%;max-height:56vh;margin-inline:auto;box-sizing:border-box}
+  .img-slot::before{content:"";position:absolute;inset:8px;border:1px solid currentColor;opacity:.2}
+  .img-slot .plus{font-size:2vw;font-weight:300;opacity:.5;letter-spacing:0}
+  .img-slot .label{position:relative;z-index:2;text-align:center}
+  .img-slot.r-4x3{aspect-ratio:4/3}
+  .img-slot.r-3x2{aspect-ratio:3/2}
+  .img-slot.r-1x1{aspect-ratio:1/1}
+
+  .frame-img{overflow:hidden;position:relative;background:rgba(0,0,0,.04);box-sizing:border-box;width:100%;border-radius:4px}
+  .slide.dark .frame-img{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
+  .frame-img > img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+  .frame-img.fit-contain > img{object-fit:contain;object-position:center center}
+  .frame-img.r-16x9{aspect-ratio:16/9;max-height:64vh}
+  .frame-img.r-16x10{aspect-ratio:16/10;max-height:56vh}
+  .frame-img.r-4x3{aspect-ratio:4/3;max-height:56vh}
+  .frame-img.r-3x2{aspect-ratio:3/2;max-height:46vh}
+  .frame-img.r-3x4{aspect-ratio:3/4;max-height:60vh}
+  .frame-img.r-1x1{aspect-ratio:1/1;max-height:50vh}
+  .frame-img.h-16{height:16vh}
+  .frame-img.h-18{height:18vh}
+  .frame-img.h-22{height:22vh}
+  .frame-img.h-26{height:26vh}
+  .frame-img.h-28{height:28vh}
+  .frame-cap{display:flex;justify-content:space-between;align-items:baseline;gap:1vw;margin-top:.8vh;font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.72}
+  .frame-cap .pf{font-family:var(--serif-zh);font-weight:600;font-size:max(13px,1vw);letter-spacing:.04em;text-transform:none;opacity:.94}
+  .frame-cap .nb{font-family:var(--serif-en);font-style:italic;font-size:max(15px,1.2vw);letter-spacing:.02em;text-transform:none;opacity:.88}
+  .frame-cap .idx{font-family:var(--mono);opacity:.5}
+  figure.tile{display:flex;flex-direction:column;margin:0;min-width:0}
+  figure.tile > .frame-img{flex:0 0 auto}
+
+  #nav{position:fixed;left:50%;bottom:2.6vh;transform:translateX(-50%);z-index:30;display:flex;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  #nav .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:all .3s ease;border:0;padding:0}
+  #nav .dot:hover{background:rgba(255,255,255,.5);transform:scale(1.15)}
+  #nav .dot.active{background:rgba(255,255,255,.95);width:22px;border-radius:999px}
+  body.light-bg #nav{background:rgba(255,255,255,.25)}
+  body.light-bg #nav .dot{background:rgba(var(--ink-rgb),.25)}
+  body.light-bg #nav .dot.active{background:rgba(var(--ink-rgb),.9)}
+  #hint{position:fixed;bottom:3vh;right:3vw;z-index:30;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.4;mix-blend-mode:difference;color:#aaa}
+
+  .frame{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .frame.grid-2-7-5,
+  .frame.grid-2-6-6,
+  .frame.grid-2-8-4,
+  .frame.grid-3-3,
+  .frame.grid-6{display:grid}
+
+  .h-hero{font-family:var(--serif-zh);font-weight:900;font-size:10vw;line-height:.96;letter-spacing:-.02em}
+  .h-xl{font-family:var(--serif-zh);font-weight:700;font-size:6.2vw;line-height:1.08;letter-spacing:-.01em}
+  .h-sub{font-family:var(--serif-zh);font-weight:500;font-size:3.1vw;line-height:1.25;letter-spacing:0;opacity:.7}
+  .h-md{font-family:var(--serif-zh);font-weight:600;font-size:2.3vw;line-height:1.3}
+  .h-hero-en,.h-xl-en{font-family:var(--serif-en);letter-spacing:-.025em}
+
+  .lead{font-family:var(--serif-zh);font-weight:400;font-size:1.75vw;line-height:1.5;opacity:.86}
+
+  .meta-row{display:flex;gap:1.2em;align-items:baseline;flex-wrap:wrap;font-family:var(--mono);font-size:max(12px,.92vw);letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+
+  .stat-card{display:flex;flex-direction:column;gap:.8vh;align-items:flex-start;padding-top:1.6vh;border-top:1px solid currentColor;border-color:rgba(127,127,127,.3)}
+  .stat-card .stat-label{font-family:var(--mono);font-size:max(10px,.78vw);letter-spacing:.24em;text-transform:uppercase;opacity:.55}
+  .stat-card .stat-nb{font-family:var(--serif-en);font-weight:800;font-size:5.8vw;line-height:.9;letter-spacing:-.03em;font-feature-settings:"tnum";margin-top:.4vh}
+  .stat-card .stat-nb .stat-unit{font-family:var(--serif-zh);font-weight:500;font-size:.38em;letter-spacing:0;opacity:.72;margin-left:.14em}
+  .stat-card .stat-note{font-family:var(--sans-zh);font-weight:400;font-size:max(13px,1.05vw);line-height:1.5;opacity:.72;margin-top:.6vh}
+  .grid-4 .stat-card .stat-nb{font-size:5vw}
+  .grid-3 .stat-card .stat-nb{font-size:6.8vw}
+
+  .pipeline-section{margin-top:4.4vh;padding-top:2.8vh;border-top:1px dashed rgba(127,127,127,.32)}
+  .pipeline-section:first-of-type{border-top:0;padding-top:0;margin-top:3vh}
+  .pipeline-label{font-family:var(--mono);font-size:max(11px,.85vw);letter-spacing:.24em;text-transform:uppercase;opacity:.62;margin-bottom:2.2vh}
+  .pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:1.2vw}
+  .pipeline[data-cols="3"]{grid-template-columns:repeat(3,1fr)}
+  .pipeline[data-cols="4"]{grid-template-columns:repeat(4,1fr)}
+  .pipeline[data-cols="6"]{grid-template-columns:repeat(6,1fr)}
+  .step{display:flex;flex-direction:column;gap:.8vh;padding-top:1.4vh;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35)}
+  .step-nb{font-family:var(--serif-en);font-style:italic;font-weight:500;font-size:1.15vw;opacity:.45}
+  .step-title{font-family:var(--sans-zh);font-weight:700;font-size:1.55vw;letter-spacing:.01em;line-height:1.2}
+  .step-desc{font-family:var(--sans-zh);font-weight:400;font-size:max(12px,.95vw);line-height:1.45;opacity:.72}
+
+  .grid-2-7-5{display:grid;grid-template-columns:7fr 5fr;gap:3vw 4vh;align-items:start}
+  .grid-2-6-6{display:grid;grid-template-columns:1fr 1fr;gap:3vw 4vh;align-items:start}
+  .grid-2-8-4{display:grid;grid-template-columns:8fr 4fr;gap:3vw 4vh;align-items:start}
+  .grid-3-3{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);gap:2.4vh 2vw}
+
+  figure.frame-img{margin:0;display:flex;flex-direction:column;min-width:0}
+  .img-cap{display:block;margin-top:.8vh;font-family:var(--mono);font-size:max(10px,.8vw);letter-spacing:.22em;text-transform:uppercase;opacity:.6}
+  .callout-src{display:block;margin-top:1.6vh;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+
+  .chrome{font-family:var(--mono);font-size:max(11px,.78vw);letter-spacing:.2em;text-transform:uppercase;opacity:.62}
+  .foot{font-family:var(--mono);font-size:max(11px,.78vw);letter-spacing:.18em;text-transform:uppercase;opacity:.5}
+
+  /* ---------- 代码块（课程专用扩展） ---------- */
+  .codeblk{font-family:var(--mono);font-size:max(11px,.82vw);line-height:1.66;background:rgba(var(--ink-rgb),.045);border-left:3px solid currentColor;padding:2vh 1.5vw;border-radius:4px;white-space:pre;overflow:hidden;letter-spacing:0;text-transform:none}
+  .slide.dark .codeblk{background:rgba(var(--paper-rgb),.06)}
+  .codeblk .cmt{opacity:.42}
+  .codeblk .kw{font-weight:600}
+  .codeblk .str{opacity:.85}
+  .codeblk .out{opacity:.62}
+  .code-cap{font-family:var(--mono);font-size:max(10px,.78vw);letter-spacing:.2em;text-transform:uppercase;opacity:.5;margin-bottom:1vh}
+  .qtag{font-family:var(--mono);font-size:max(10px,.8vw);letter-spacing:.22em;text-transform:uppercase;opacity:.62;justify-self:end}
+  .badge{display:inline-block;font-family:var(--mono);font-size:max(11px,.85vw);letter-spacing:.2em;padding:.5vh 1.2vw;border:1px solid currentColor;opacity:.85}
+
+  @media (max-width:900px){
+    .display{font-size:16vw}
+    .display-zh{font-size:12vw}
+    .h1-zh{font-size:7vw}
+    .h-hero{font-size:14vw}
+    .h-xl{font-size:9vw}
+    .pipeline{grid-template-columns:repeat(2,1fr)}
+    .grid-2-7-5,.grid-2-6-6,.grid-2-8-4{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-dark" class="bg"></canvas>
+<canvas id="bg-light" class="bg"></canvas>
+<div id="hint">← → 翻页 · ESC 索引</div>
+
+<div id="deck">
+
+<!-- ========== S1 封面 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 1 讲</div>
+    <div>01 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>第 1 讲 · 50 分钟 · 全 20 讲的起点</div>
+    <h1 class="h-hero" data-anim>The Agent Loop</h1>
+    <h2 class="h-sub" data-anim>Agent 没有魔法，就是一个循环</h2>
+    <p class="lead" style="max-width:62vw" data-anim>
+      这门课要用 Python 从零写一个 Claude Code，一共二十讲。第一讲只干一件事：把最小的 Agent 循环搭起来——会调模型、看得懂 tool_use、能把工具结果喂回去。
+    </p>
+  </div>
+  <div class="foot">
+    <div>从一次 API 调用，到会干活的 Agent</div>
+    <div>第 1 讲</div>
+  </div>
+</section>
+
+<!-- ========== S2 课程地图 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 1 讲</div>
+    <div>02 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>开课之前，先看全景</div>
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>这门课一共二十讲</h2>
+    <p class="lead" style="margin-bottom:2.5vh" data-anim>目标只有一个：用 Python 从零写一个 Claude Code。每一讲给这个循环补一块能力——今天从最核心的循环本身开始。</p>
+    <div class="grid-2-6-6" style="gap:2vh 3vw">
+      <div data-anim>
+        <div class="code-cap">工具与执行</div>
+        <div class="codeblk" style="border-left-color:rgba(127,127,127,.4)">s01 The Agent Loop      <span class="kw">← 今天</span>
+s02 Tool Use            <span class="cmt">下一讲</span>
+s03 Permission
+s04 Hooks</div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:1.2vh; font-family:var(--mono); font-size:max(11px,.85vw); opacity:.75">
+        <div data-anim style="opacity:.9; font-weight:600">规划与协作</div>
+        <div data-anim>s05 TodoWrite · s06 Subagent · s07 Skills</div>
+        <div data-anim>s10 System Prompt · s11 Error Recovery</div>
+        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">记忆管理</div>
+        <div data-anim>s08 Context Compact · s09 Memory</div>
+        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">并发</div>
+        <div data-anim>s13 Background Tasks · s14 Cron Scheduler</div>
+        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">多智能体平台</div>
+        <div data-anim>s12 Task System · s15 Agent Teams</div>
+        <div data-anim>s16 Team Protocols · s17 Autonomous Agents</div>
+        <div data-anim>s18 Worktree Isolation · s19 MCP Tools · s20 综合实战</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3vh; max-width:70vw" data-anim>
+      第一讲的任务最重也最简单：<span class="hi">先把本讲的 code.py 跑通再往下。</span>后面十九讲，全在这个循环上盖楼。
+    </div>
+  </div>
+  <div class="foot">
+    <div>二十讲的第 1 讲</div>
+    <div>课程地图</div>
+  </div>
+</section>
+
+<!-- ========== S3 一次 API 调用不是 Agent ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 1 讲</div>
+    <div>03 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>先把话说透</div>
+      <h2 class="h-md" data-anim>一次 API 调用，不是 Agent</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="out">你：</span>看看我目录里有什么文件，
+       然后跑一下 xxx.py
+
+<span class="cmt"># 直接调一次 API，你能拿到的只有：</span>
+<span class="out">模型：</span>tool_use — bash
+       command: <span class="str">"ls"</span>
+
+<span class="cmt"># 然后呢？没了。</span>
+<span class="cmt"># 命令没人执行，结果没人看见，</span>
+<span class="cmt"># 第二条命令也不会出现。</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">模型只会生成内容</div>
+        <div class="d">API 给不了你"执行结果"，只给得了"下一步是什么"的文字和工具调用请求。命令要你自己跑，输出要你自己搬。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">于是你成了中间层</div>
+        <div class="d">跑命令、复制输出、贴回对话框、等下一条命令——每个来回都是你在搬运。一个任务十来条命令，你就搬十来次。</div>
+      </div>
+      <div class="callout" data-anim>
+        Agent 要做的事就一件：<span class="hi">把你从这个搬运循环里换下来。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>你现在是中间层</div>
+    <div>第 1 讲</div>
+  </div>
+</section>
+
+<!-- ========== S4 循环为什么必须存在 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 1 讲</div>
+    <div>04 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>差的那块拼图</div>
+      <h2 class="h-md" data-anim>while 循环 + stop_reason：让"下一步"真的发生</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 把"跑命令、贴结果"交给代码：</span>
+<span class="kw">while</span> <span class="kw">True</span>:
+    response = 调一次模型(messages)
+    <span class="kw">if</span> response.stop_reason != <span class="str">"tool_use"</span>:
+        <span class="kw">return</span>  <span class="cmt"># 这次生成里没有工具调用</span>
+    output = 执行工具(...)
+    messages.append(结果)  <span class="cmt"># 贴回去</span>
+
+<span class="cmt"># 循环只看一个信号：</span>
+<span class="cmt"># stop_reason == "tool_use" → 继续</span>
+<span class="cmt"># 其他值 → 停</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">为什么必须是循环</div>
+        <div class="d">API 本身无状态、单次：上一轮的工具结果不会自动进入下一轮。是循环把它追加进 messages 再喂回去——<span class="hi">对话的连续性是循环给的，不是 API 给的。</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">为什么必须看 stop_reason</div>
+        <div class="d">循环得知道什么时候停。stop_reason == "tool_use" 说明这次回复里带了工具调用、还有活；不是，说明这轮就是纯文字收尾。停不停，看生成结果里有没有 tool_use 块；真正执行停机的，是循环。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">分工一句话</div>
+        <div class="d">模型负责决策：用不用工具、用哪个；harness 负责执行：跑了就把结果喂回去。<span class="hi">两个角色，缺一不可。</span></div>
+      </div>
+      <div class="callout" data-anim>
+        整个 Agent 只有两个信号：继续，或者停。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>stop_reason 是唯一的刹车</div>
+    <div>第 1 讲</div>
+  </div>
+</section>
+
+<!-- ========== S5 解决思路 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 1 讲</div>
+    <div>05 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>解法朴素得让你想笑</div>
+    <h2 class="h-xl" style="margin-bottom:1.5vh" data-anim>最小循环，就三个动作</h2>
+    <div class="grid-2-6-6" style="margin-top:2vh">
+      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
+        <div class="ic">CALL</div>
+        <div class="t" style="font-size:1.7vw">调模型</div>
+        <div class="d">带上 messages 和工具清单，调一次 API。模型的全部输入，就是这份不断追加的消息列表。</div>
+      </div>
+      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
+        <div class="ic">CHECK</div>
+        <div class="t" style="font-size:1.7vw">看 tool_use</div>
+        <div class="d">扫一遍回复里的 block。有 tool_use 块，说明还有活要干；没有，这一轮就是收尾的答案。</div>
+      </div>
+      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
+        <div class="ic">FEED</div>
+        <div class="t" style="font-size:1.7vw">把结果喂回去</div>
+        <div class="d">执行工具，把输出包成 tool_result 追加进 messages，回到第一步。</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:4vh" data-anim>
+      三步首尾相接，就是 Agent 的全部骨架——<span class="hi">后面十九讲，都是往这三步的缝隙里塞东西。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>调模型 · 看块 · 喂回去</div>
+    <div>第 1 讲</div>
+  </div>
+</section>
+
+<!-- ========== S6 幕封：来看实现 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 1 讲</div>
+    <div>06 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>思路讲完了</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>来看实现</h1>
+    <p class="lead" style="max-width:55vw" data-anim>一个工具、一个 while 循环，agent() 函数只有约 30 行。整个文件 102 行，大半是工具定义和提示词。</p>
+  </div>
+  <div class="foot">
+    <div>实现部分</div>
+    <div>第 1 讲</div>
+  </div>
+</section>
+
+<!-- ========== S7 调模型与消息列表 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 1 讲</div>
+    <div>07 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>第 1 步 · 调模型</div>
+      <h2 class="h-md" data-anim>一条消息起家，越滚越长</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim>messages = [{<span class="str">"role"</span>: <span class="str">"user"</span>,
+             <span class="str">"content"</span>: query}]
+
+<span class="kw">while</span> <span class="kw">True</span>:
+    response = client.messages.create(
+        model=MODEL,
+        system=SYSTEM,
+        max_tokens=<span class="str">8000</span>,
+        tools=TOOLS,
+        messages=messages)
+
+    messages.append({<span class="str">"role"</span>: <span class="str">"assistant"</span>,
+                     <span class="str">"content"</span>: response.content})</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">messages 是 Agent 的全部记忆</div>
+        <div class="d">没有别的存储。每轮的模型回复、每个工具结果，都追加进这同一个列表——模型每一轮看到的，就是这整份历史。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">tools 就是那份菜单</div>
+        <div class="d">TOOLS 是一列工具定义：名字、说明、参数格式，随请求发给模型。<span class="hi">清单里有什么，生成就偏向什么</span>——下一讲会反复用到这句话。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">system 是身份和规矩</div>
+        <div class="d">一段固定文本，说明它是干什么的、该怎么用工具。每一轮都带，不进 messages，也不参与追加。</div>
+      </div>
+      <div class="callout" data-anim>
+        注意 append 的顺序：模型回复先进列表，再判断停不停——<span class="hi">历史不能丢，丢了下一轮就对不上。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>messages 就是记忆</div>
+    <div>第 1 讲</div>
+  </div>
+</section>
+
+<!-- ========== S8 tool_use block 结构 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 1 讲</div>
+    <div>08 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>第 2 步 · 看 tool_use</div>
+      <h2 class="h-md" data-anim>先认识一下 block</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 模型的回复 response.content 是个列表，</span>
+<span class="cmt"># 里面每一段叫一个 block，混着两种东西：</span>
+
+block = {
+    <span class="str">"type"</span>: <span class="str">"tool_use"</span>,   <span class="cmt"># 要调工具</span>
+    <span class="str">"name"</span>: <span class="str">"bash"</span>,       <span class="cmt"># 用哪个工具</span>
+    <span class="str">"id"</span>:   <span class="str">"toolu_9x2K"</span>, <span class="cmt"># 这次调用的编号</span>
+    <span class="str">"input"</span>: {              <span class="cmt"># ← 它带来的参数</span>
+        <span class="str">"command"</span>: <span class="str">"ls *.py"</span>
+    },
+}
+
+<span class="cmt"># 另一种 block 是 {"type": "text"}——</span>
+<span class="cmt"># 那是说给用户听的话，不是要执行的动作</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">input 是照着菜单生成的</div>
+        <div class="d">TOOLS 里 bash 声明了参数是 command 字符串，生成的 input 就是 {"command": "ls *.py"}——<span class="hi">菜单写得越清楚，参数越准。</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">id 是回执编号</div>
+        <div class="d">结果回填时必须带上 tool_use_id，模型才知道这个结果对应哪次调用——<span class="hi">一轮回合里有多个调用时，全靠它对号</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">text block 是给用户的</div>
+        <div class="d">stop_reason 不是 tool_use 的那轮，回复里往往只有 text block——那就是最终答案，取出来打印收工。</div>
+      </div>
+      <div class="callout" data-anim>
+        循环里那句 if block.type == "tool_use"——<span class="hi">筛的就是这两种 block。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>type × name × id × input</div>
+    <div>第 1 讲</div>
+  </div>
+</section>
+
+<!-- ========== S9 执行工具 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 1 讲</div>
+    <div>09 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>第 3 步 · 执行</div>
+      <h2 class="h-md" data-anim>run_bash：整个 Agent 唯一的肌肉</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">import</span> subprocess
+
+<span class="kw">def</span> run_bash(command):
+    result = subprocess.run(
+        command, shell=<span class="kw">True</span>,
+        capture_output=<span class="kw">True</span>, text=<span class="kw">True</span>)
+    <span class="kw">return</span> result.stdout <span class="kw">or</span> result.stderr
+
+<span class="cmt"># 循环里，执行就一行：</span>
+output = run_bash(**block.input)</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">三行，接一个真实的 shell</div>
+        <div class="d">subprocess.run 把命令丢给系统 shell，capture_output 把 stdout、stderr 都接住。<span class="hi">这是整个 Agent 唯一碰到真实世界的地方。</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">stdout 优先，stderr 兜底</div>
+        <div class="d">命令失败时往往 stdout 是空的、错误在 stderr——or 一下，保证回给模型的不是空字符串。空结果会让它失去下一步的判断依据。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">没有超时，没有过滤</div>
+        <div class="d">shell=True、不设 timeout、不做任何检查——命令跑多久它等多久。<span class="hi">第 3 讲权限和第 4 讲 Hooks，就是往这里加闸门</span>。先记住这个裸奔状态。</div>
+      </div>
+      <div class="callout" data-anim>
+        教学版就一个工具，是刻意的——今天的主角是循环，不是工具。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>shell=True · 无闸门</div>
+    <div>第 1 讲</div>
+  </div>
+</section>
+
+<!-- ========== S10 结果回填 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 1 讲</div>
+    <div>10 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>第 4 步 · 喂回去</div>
+      <h2 class="h-md" data-anim>tool_result：凭 tool_use_id 对号入座</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim>results = []
+<span class="kw">for</span> block <span class="kw">in</span> response.content:
+    <span class="kw">if</span> block.type != <span class="str">"tool_use"</span>:
+        <span class="kw">continue</span>
+    output = run_bash(**block.input)
+    results.append({
+        <span class="str">"type"</span>: <span class="str">"tool_result"</span>,
+        <span class="str">"tool_use_id"</span>: block.id,  <span class="cmt"># ← 编号对上</span>
+        <span class="str">"content"</span>: output,
+    })
+
+messages.append({<span class="str">"role"</span>: <span class="str">"user"</span>,
+                 <span class="str">"content"</span>: results})</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">工具结果走 user 通道</div>
+        <div class="d">API 规定 tool_result 必须装在 role=user 的消息里。执行的是我们写的 harness，但在消息流里，它以"用户"的身份把结果递回去。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">id 对不上就乱套</div>
+        <div class="d">一轮可能有多个 tool_use。每个结果带各自的 tool_use_id，输出才知道对应哪条命令——<span class="hi">少带或带错，这一轮请求直接报错</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">content 是模型唯一能看到的世界</div>
+        <div class="d">命令的真实输出长什么样，模型接触不到——它只能看到 content 里的字符串。<span class="hi">工具先如实，模型才能如实。</span></div>
+      </div>
+      <div class="callout" data-anim>
+        append 完这一条，回到循环开头——带着完整历史，再调一次模型。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>结果以 user 身份回场</div>
+    <div>第 1 讲</div>
+  </div>
+</section>
+
+<!-- ========== S11 stop_reason 分支 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 1 讲</div>
+    <div>11 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>第 5 步 · 停还是继续</div>
+      <h2 class="h-md" data-anim>循环只认一个信号</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># stop_reason 和我们有关的就两种：</span>
+
+<span class="cmt"># ① "tool_use"——回复里带了 tool_use 块，</span>
+<span class="cmt">#    还有活没干完：</span>
+<span class="cmt">#    执行工具 → 结果回填 → 下一轮</span>
+
+<span class="cmt"># ② 其他值（常见 "end_turn"）——</span>
+<span class="cmt">#    这轮是纯文字收尾：</span>
+<span class="kw">if</span> response.stop_reason != <span class="str">"tool_use"</span>:
+    <span class="kw">return</span> response.content[<span class="str">0</span>].text
+
+<span class="cmt"># 反过来想：如果明明没有工具可执行</span>
+<span class="cmt"># 却不退出——结果永远不变，</span>
+<span class="cmt"># 循环就在原地空转到天荒地老</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">停机权在生成结果里</div>
+        <div class="d">循环自己不判断"任务完没完成"——它只看这次回复里有没有 tool_use 块。任务结束的标志是：<span class="hi">第一次没有工具调用的那轮</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">return 就是交接</div>
+        <div class="d">把最后的 text block 交回去，打印给用户。从这一刻起 Agent 退场，messages 这份历史也随函数返回结束。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">教学版不做上限保护</div>
+        <div class="d">万一停不下来呢？真实系统有一排保险丝：轮次上限、token 预算……第 17 页讲。<span class="hi">教学版先让你看见最裸的形态。</span></div>
+      </div>
+      <div class="callout" data-anim>
+        while True 听着吓人，其实刹车很明确：tool_use 继续，否则停。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>tool_use 继续 · 否则停</div>
+    <div>第 1 讲</div>
+  </div>
+</section>
+
+<!-- ========== S12 完整循环 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 1 讲</div>
+    <div>12 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>拼起来</div>
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>完整的 agent()：约 30 行</h2>
+    <div class="codeblk" style="margin-top:1.5vh" data-anim><span class="kw">def</span> agent(query):
+    messages = [{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: query}]
+
+    <span class="kw">while</span> <span class="kw">True</span>:
+        response = client.messages.create(
+            model=MODEL, system=SYSTEM, max_tokens=<span class="str">8000</span>,
+            tools=TOOLS, messages=messages)
+
+        messages.append({<span class="str">"role"</span>: <span class="str">"assistant"</span>,
+                         <span class="str">"content"</span>: response.content})
+
+        <span class="kw">if</span> response.stop_reason != <span class="str">"tool_use"</span>:
+            <span class="kw">return</span> response.content[<span class="str">0</span>].text
+
+        results = []
+        <span class="kw">for</span> block <span class="kw">in</span> response.content:
+            <span class="kw">if</span> block.type != <span class="str">"tool_use"</span>:
+                <span class="kw">continue</span>
+            output = run_bash(**block.input)
+            results.append({<span class="str">"type"</span>: <span class="str">"tool_result"</span>,
+                            <span class="str">"tool_use_id"</span>: block.id,
+                            <span class="str">"content"</span>: output})
+
+        messages.append({<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: results})</div>
+    <div class="callout" style="margin-top:2.5vh; max-width:74vw" data-anim>
+      调模型、看 block、喂回去——三个动作，一个 while。<span class="hi">这就是 Agent 的全部骨架，后面十九讲都往这里盖楼。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>一个 while · 约 30 行</div>
+    <div>第 1 讲</div>
+  </div>
+</section>
+
+<!-- ========== S13 对比清单 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 1 讲</div>
+    <div>13 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>冷静下来盘一盘</div>
+    <h2 class="h-xl" style="margin-bottom:2.5vh" data-anim>一次 API 调用 vs 一个 Agent</h2>
+    <div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">交互轮数</div>
+        <div class="v" style="opacity:.55">一次请求，一次响应</div>
+        <div class="v">while 循环，直到没有 tool_use</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">谁执行命令</div>
+        <div class="v" style="opacity:.55">你——手动跑，再贴回对话框</div>
+        <div class="v">harness（我们的代码）——自动执行、自动回填</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">上下文怎么长</div>
+        <div class="v" style="opacity:.55">只有你手贴的那一两段</div>
+        <div class="v">完整 messages 历史，每轮自动追加</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">什么时候结束</div>
+        <div class="v" style="opacity:.55">响应一到就结束</div>
+        <div class="v">stop_reason 不再是 tool_use 才结束</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">你的角色</div>
+        <div class="v" style="opacity:.55">中间层 · 人肉搬运</div>
+        <div class="v">提需求的人</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3.5vh" data-anim>
+      从"调用"到"Agent"，差的不是模型——<span class="hi">是这层替你搬结果的循环。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>一字之差：循环</div>
+    <div>第 1 讲</div>
+  </div>
+</section>
+
+<!-- ========== S14 幕封：进阶 ========== -->
+<section class="slide hero light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 1 讲</div>
+    <div>14 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>教学版能跑通了</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>真实的它，比这复杂</h1>
+    <p class="lead" style="max-width:58vw" data-anim>真实 Claude Code 的 query.ts 有 1729 行。同一个循环，它多算了什么、多防了什么？三页讲完。</p>
+  </div>
+  <div class="foot">
+    <div>进阶话题</div>
+    <div>第 1 讲</div>
+  </div>
+</section>
+
+<!-- ========== S15 CC 不看 stop_reason ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 1 讲</div>
+    <div>15 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>进阶 · 判断依据</div>
+      <h2 class="h-md" data-anim>CC 不用 stop_reason 判断循环</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt">// 源码注释（query.ts:554-558）：</span>
+<span class="cmt">// "stop_reason === 'tool_use' is unreliable."</span>
+<span class="cmt">// "Set during streaming whenever</span>
+<span class="cmt">//  a tool_use block arrives."</span>
+
+<span class="cmt">// CC 的做法（query.ts:830-834）：</span>
+<span class="kw">let</span> needsFollowUp = <span class="kw">false</span>;
+<span class="cmt">// 流式接收期间，只要出现 tool_use 块，</span>
+<span class="cmt">// 就把它置为 true——</span>
+<span class="cmt">// 循环只看 needsFollowUp</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">为什么 stop_reason 不可靠</div>
+        <div class="d">教学版用非流式接口：响应完整到手，stop_reason 现成的。真实 CC 全程流式——回复一个块一个块到，<span class="hi">stop_reason 这个字段要到收尾才稳定，中途不能信</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">needsFollowUp 的逻辑</div>
+        <div class="d">更直接：流里见到 tool_use 块，就是要继续——见块即真，不用等收尾字段。真正的 stop_reason 由 QueryEngine 从 message_delta 里单独捕获，拿去做别的判断。</div>
+      </div>
+      <div class="callout" data-anim>
+        同一个判断，换了依据——<span class="hi">原因不是风格，是"流式"这个前提变了。</span>前提变，机制跟着变。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>needsFollowUp · 见块即真</div>
+    <div>第 1 讲</div>
+  </div>
+</section>
+
+<!-- ========== S16 State 十字段 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 1 讲</div>
+    <div>16 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>进阶 · 循环携带的状态</div>
+      <h2 class="h-md" data-anim>教学版 1 个变量，CC 10 个字段</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt">// query.ts 的 State 对象：</span>
+messages                     <span class="cmt">// ① 消息数组 → s01</span>
+toolUseContext               <span class="cmt">// ② 工具/权限上下文 → s02</span>
+autoCompactTracking          <span class="cmt">// ③ 压缩追踪 → s08</span>
+maxOutputTokensRecoveryCount <span class="cmt">// ④ token 恢复次数 → s11</span>
+hasAttemptedReactiveCompact  <span class="cmt">// ⑤ 是否已试压缩 → s08</span>
+maxOutputTokensOverride      <span class="cmt">// ⑥ 8K→64K → s11</span>
+pendingToolUseSummary        <span class="cmt">// ⑦ 后台摘要 → s08</span>
+stopHookActive               <span class="cmt">// ⑧ 停止钩子 → s04</span>
+turnCount                    <span class="cmt">// ⑨ 轮次计数 → s01</span>
+transition                   <span class="cmt">// ⑩ 上次继续原因 → s11</span>
+
+<span class="cmt">// taskBudgetRemaining 是 loop-local，</span>
+<span class="cmt">// 不在 State 上（query.ts:291）</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">教学版只用第 ① 个</div>
+        <div class="d">一个 messages 走天下。剩下九个字段，每个都连着后面某一讲——<span class="hi">这张表就是这门课的隐藏目录。</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">字段多，是因为要兜底</div>
+        <div class="d">压缩追踪防上下文爆、恢复计数防输出截断、钩子标记防停机被拦——每个字段背后，都是一种"循环跑着跑着出状况"的场景。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">turnCount 今天就能加</div>
+        <div class="d">轮次计数是十字段里最简单的——第 20 页课堂练习就加它，也是真实系统 maxTurns 检查的雏形。</div>
+      </div>
+      <div class="callout" data-anim>
+        不是 CC 爱写代码——是生产环境里，<span class="hi">循环会撞上每一堵墙，都需一块状态来记。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>10 个字段 · 9 个伏笔</div>
+    <div>第 1 讲</div>
+  </div>
+</section>
+
+<!-- ========== S17 出口与时机 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 1 讲</div>
+    <div>17 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>进阶 · 出口与时机</div>
+      <h2 class="h-md" data-anim>一条出口 vs 一排出口</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 教学版：1 条出口</span>
+stop_reason != <span class="str">"tool_use"</span> → <span class="kw">return</span>
+
+<span class="cmt"># CC：一排出口，各有对策</span>
+<span class="out">blocking limit</span>    <span class="cmt"># 花销超限</span>
+<span class="out">prompt too long</span>   <span class="cmt"># 上下文塞满</span>
+<span class="out">model error</span>       <span class="cmt"># 模型报错</span>
+<span class="out">abort</span>             <span class="cmt"># 用户中断</span>
+<span class="out">hook stop</span>         <span class="cmt"># 停止钩子拦截 → s04</span>
+<span class="out">max turns</span>         <span class="cmt"># 轮次用尽</span>
+<span class="out">token budget</span>      <span class="cmt"># 预算没花完 → 续跑</span>
+<span class="out">compact retry</span>     <span class="cmt"># 压缩后重试</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">一切顺利时，while True 就够</div>
+        <div class="d">生产循环要多想一层：这八条路径，每条要么恢复、要么体面退出——<span class="hi">裸 return 接不住这些场面。</span>下一页看具体对策。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">边生成边执行</div>
+        <div class="d">StreamingToolExecutor（query.ts:561）：模型还在往外蹦字，前面已经完整的 tool_use 就开跑了——<span class="hi">生成和执行重叠</span>，等回复读完，工具可能早做完了。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">循环外面还有护栏</div>
+        <div class="d">QueryEngine 在循环外另加费用超限、结构化输出校验失败等保护——循环管"接着走"，引擎管"该不该走"。</div>
+      </div>
+      <div class="callout" data-anim>
+        教学版不做这些——目标是概念清晰，不是性能极致。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>query.ts:561 · StreamingToolExecutor</div>
+    <div>第 1 讲</div>
+  </div>
+</section>
+
+<!-- ========== S18 幕封：轮到你跑 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 1 讲</div>
+    <div>18 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>代码看完了</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>轮到你跑</h1>
+    <p class="lead" style="max-width:55vw" data-anim>三个练习热身，然后我们亲手给循环装第一根保险丝。</p>
+  </div>
+  <div class="foot">
+    <div>动手环节</div>
+    <div>第 1 讲</div>
+  </div>
+</section>
+
+<!-- ========== S19 Try It ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 1 讲</div>
+    <div>19 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>跑教学版 s01</div>
+      <h2 class="h-md" data-anim>先装好，再跑三个练习</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim>pip install -r requirements.txt
+cp .env.example .env
+<span class="cmt"># 编辑 .env，填入：</span>
+<span class="cmt">#   ANTHROPIC_API_KEY=sk-...</span>
+<span class="cmt">#   MODEL_ID=...</span>
+
+cd learn-claude-code
+python s01_agent_loop/code.py
+
+<span class="cmt"># 三个练习提示词：</span>
+<span class="cmt"># ① Create a file called hello.py</span>
+<span class="cmt">#    that prints "Hello, World!"</span>
+<span class="cmt"># ② List all Python files in this directory</span>
+<span class="cmt"># ③ What is the current git branch?</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">① 看继续</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">建文件要 write 命令、还要验证——数一数模型被调了几次，每两次调用之间是不是夹了一次工具执行</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">② 看衔接</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">列出 .py 文件之后，它多半还要再跑一步数个数或看内容——上一轮的输出确实进了下一轮的上下文</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">③ 看收尾</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">查完 git 分支直接文字作答——最后一轮没有 tool_use，循环在这里退出</div>
+      </div>
+      <div class="callout" data-anim>
+        观察重点就一条：<span class="hi">它什么时候继续（有 tool_use），什么时候停（没有）。</span>另外提醒——这段代码会不加过滤地执行模型生成的 shell 命令，建议在临时目录里跑，权限系统是第 3 讲的事。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>官方 Try It · 三个练习</div>
+    <div>第 1 讲</div>
+  </div>
+</section>
+
+<!-- ========== S20 课堂练习 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 1 讲</div>
+    <div>20 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>课堂练习 · 现在轮到你了</div>
+      <h2 class="h-md" data-anim>给循环装第一根保险丝：max_turns</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># agent() 开头加一行：</span>
+turn_count = <span class="str">0</span>
+
+<span class="cmt"># while True 里，调完模型之后加三行：</span>
+turn_count += <span class="str">1</span>
+<span class="kw">if</span> turn_count &gt; <span class="str">25</span>:
+    <span class="kw">return</span> <span class="str">"达到轮次上限，强制停机"</span>
+
+<span class="cmt"># 顺手加一行仪表盘：</span>
+<span class="kw">print</span>(<span class="str">f"[turn {turn_count}] stop={response.stop_reason}"</span>)
+
+<span class="cmt"># 然后重跑练习 ①，盯着输出</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">边跑边自查</div>
+        <div class="d">上限 25 时，hello.py 那个练习用了几轮？把上限改成 1 再跑——工具结果还没来得及回填就停了，看看它交回什么。两种现象都记下来。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">你加的就是 CC 的第 ⑨ 个字段</div>
+        <div class="d">turnCount——上一页 State 表里的轮次计数。真实系统的 maxTurns 检查就是这三行的加强版：<span class="hi">你刚给裸奔的循环装了第一根保险丝。</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">那行 print 是最好的仪表盘</div>
+        <div class="d">stop_reason 每轮是什么、轮次怎么涨——循环的黑盒被打开了。以后调试任何 Agent，先看这类输出。</div>
+      </div>
+      <div class="callout" data-anim>
+        做完的同学加餐：把上限从"轮次"换成"累计 token 数"——每轮数一数，超了就停。思路一样，量纲换了。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>turn_count · 第一根保险丝</div>
+    <div>第 1 讲</div>
+  </div>
+</section>
+
+<!-- ========== S21 Deep Dive 上 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 1 讲</div>
+    <div>21 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>Deep Dive · 真实 Claude Code · 上</div>
+      <h2 class="h-md" data-anim>1729 行的 query.ts，核心还是那 30 行</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 骨架对照：</span>
+
+<span class="cmt"># 教学版（s01_agent_loop/code.py）</span>
+<span class="kw">while</span> <span class="kw">True</span>:
+    调模型 → 看 tool_use → 喂结果
+    <span class="kw">if</span> <span class="kw">not</span> tool_use: <span class="kw">return</span>
+
+<span class="cmt"># 真实 CC（src/query.ts，1729 行）</span>
+<span class="cmt"># 同一个骨架，外面多包了三层：</span>
+<span class="out">① 流式接收 + needsFollowUp 判断</span>
+<span class="out">② 10 字段 State，跟踪循环处境</span>
+<span class="out">③ 一排出口，各带恢复策略</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">行数涨在哪</div>
+        <div class="d">不在循环逻辑里——在"循环撞上现实"的处理里：流式、压缩、恢复、中断、预算。<span class="hi">骨架一眼能看穿，护栏占了九成篇幅。</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">读源码的方法</div>
+        <div class="d">别顺着读，抓三个锚点：<span class="hi">needsFollowUp（830-834 行）、State 对象、StreamingToolExecutor（561 行）</span>——三个锚点就是主线，其余全是分支。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">这门课的路线图</div>
+        <div class="d">State 的 10 个字段各连着一讲。我们不是在"教一个简化版"——<span class="hi">是沿着真实系统的骨架，一讲补一块。</span></div>
+      </div>
+      <div class="callout" data-anim>
+        一句话总结：1729 行的 query.ts，核心就是那 30 行 while True——<span class="hi">其余全是保护机制。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>源码：query.ts · 上</div>
+    <div>第 1 讲</div>
+  </div>
+</section>
+
+<!-- ========== S22 Deep Dive 下 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 1 讲</div>
+    <div>22 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>Deep Dive · 真实 Claude Code · 下</div>
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>每条意外路径，都有对策</h2>
+    <p class="lead" style="margin-bottom:2vh" data-anim>教学版撞上这些只有一句 traceback。CC 靠 State 里的字段，把每条路都接住：</p>
+    <div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 14rem 1fr">
+        <div class="k" style="font-size:1.15vw">上下文塞满</div>
+        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">响应式压缩后重试</div>
+        <div class="v" style="opacity:.75">hasAttemptedReactiveCompact 记录"试过没有" → s08</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 14rem 1fr">
+        <div class="k" style="font-size:1.15vw">输出被截断</div>
+        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">8K 升 64K 再试</div>
+        <div class="v" style="opacity:.75">maxOutputTokensOverride + RecoveryCount（上限 3 次） → s11</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 14rem 1fr">
+        <div class="k" style="font-size:1.15vw">模型报错</div>
+        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">按类型走恢复路径</div>
+        <div class="v" style="opacity:.75">transition 记录上次继续的原因，续着处理 → s11</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 14rem 1fr">
+        <div class="k" style="font-size:1.15vw">停机被拦</div>
+        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">Stop 钩子强制续跑</div>
+        <div class="v" style="opacity:.75">stopHookActive 标记钩子产生了阻塞 → s04</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 14rem 1fr">
+        <div class="k" style="font-size:1.15vw">轮次耗尽</div>
+        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">到点强制停</div>
+        <div class="v" style="opacity:.75">turnCount（和我们课堂练习同款） → s01</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3vh" data-anim>
+      对照我们那一个 if——<span class="hi">从"能跑"到"能上生产"，差的就是这一页。</span>这些字段后面各有一讲，会逐个拆开。
+    </div>
+  </div>
+  <div class="foot">
+    <div>源码：query.ts · 下</div>
+    <div>第 1 讲</div>
+  </div>
+</section>
+
+<!-- ========== S23 收尾金句 ========== -->
+<section class="slide hero light" data-animate="quote">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 1 讲</div>
+    <div>23 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:78vh">
+    <div class="kicker" data-anim>今天的课，一句话带走</div>
+    <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:4.4vw; line-height:1.25; letter-spacing:-.01em; max-width:80vw">
+      <span data-anim="line" style="display:block">Agent 没有魔法，</span>
+      <span data-anim="line" style="display:block">就是一个 while 循环。</span>
+    </blockquote>
+    <div class="meta-row" data-anim style="max-width:80vw">
+      <span class="badge">教学版没做的：流式响应</span><span class="badge">needsFollowUp</span><span class="badge">10 字段 State</span><span class="badge">一排出口</span>
+    </div>
+    <p class="lead" style="max-width:62vw; opacity:.65" data-anim>
+      不过你也看见裸奔的代价了：run_bash 什么都执行，循环没有上限。而且它现在只有一个工具——读文件要现编 cat，写文件要 echo 重定向，丑且易错。下一讲 s02 Tool Use，给模型五个真正的工具。
+    </p>
+  </div>
+  <div class="foot">
+    <div>下节课带好加完 max_turns 的代码</div>
+    <div>第 1 讲</div>
+  </div>
+</section>
+
+<!-- ========== S24 作业 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 1 讲</div>
+    <div>24 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>最后留五个作业，大约 40 分钟</div>
+    <h2 class="h-xl" data-anim>作业</h2>
+    <div style="margin-top:3.5vh; display:flex; flex-direction:column">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">1</div>
+        <div class="v">【选择 · 送分题】stop_reason == "tool_use" 时，循环接下来该做什么？A. 退出并打印文字 B. 执行工具、把结果包成 tool_result 回填、进入下一轮 C. 重新调用一次模型 D. 抛出异常</div>
+        <div class="qtag">选择</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">2</div>
+        <div class="v">【简答】工具结果为什么必须装在 role="user" 的消息里回填？如果 tool_use_id 忘了带或带错了，会发生什么？</div>
+        <div class="qtag">简答</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">3</div>
+        <div class="v">【简答】CC 为什么不用 stop_reason 判断循环，而用 needsFollowUp？在什么前提下 needsFollowUp 才是更对的选择？（提示：教学版和 CC 拿到的响应形式差在哪）</div>
+        <div class="qtag">简答</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">4</div>
+        <div class="v">【实操】跑通三个练习 + 装上 max_turns 保险丝。交作业看两样：三个练习各自用了几轮的终端截图；上限改成 1 时循环行为的截图——配一句话解释它为什么停在那。</div>
+        <div class="qtag">实操</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">5</div>
+        <div class="v">【思考】教学版的 while True 没有任何保护。列出至少两种"循环会出事"的具体场景，并对照 CC 的 State 字段，说说每种场景该由哪个字段来记。</div>
+        <div class="qtag">思考</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3vh; max-width:70vw" data-anim>
+      卡住了就把报错贴到课程群，<span class="hi">别一个人闷半小时。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>五道题 · 约 40 分钟</div>
+    <div>第 1 讲</div>
+  </div>
+</section>
+
+<!-- ========== S25 结尾预告 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 1 讲</div>
+    <div>25 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:4.5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>下一讲 · s02</div>
+    <h1 class="h-hero" style="font-size:8vw" data-anim>它现在只会一样东西：bash</h1>
+    <p class="lead" style="max-width:58vw" data-anim>
+      读文件要现编 cat，写文件要 echo 重定向，找文件要 find——办什么事都得先翻译成 shell，丑且易错。下一讲 Tool Use：给模型五个真正的工具，看它会不会一口气调好几个——而我们的循环，一行都不用改。
+    </p>
+  </div>
+  <div class="foot">
+    <div>s01 The Agent Loop · 完</div>
+    <div>— 50 分钟 —</div>
+  </div>
+</section>
+
+
+</div>
+
+<div id="nav"></div>
+
+<script>
+const VS = `attribute vec2 position;void main(){gl_Position=vec4(position,0.0,1.0);}`;
+
+const FS_DARK = `precision highp float;
+uniform vec2 u_resolution;uniform float u_time;uniform vec2 u_mouse;
+vec3 palette(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_resolution.xy;
+  vec2 p=uv*2.0-1.0;p.x*=u_resolution.x/u_resolution.y;
+  vec2 m=u_mouse*2.0-1.0;m.x*=u_resolution.x/u_resolution.y;
+  float md=length(p-m);
+  float mr=sin(md*15.0-u_time*4.0)*exp(-md*3.0);p+=mr*0.08;
+  vec2 p0=p;
+  for(float i=1.0;i<4.0;i++){
+    p.x+=0.1/i*sin(i*3.0*p.y+u_time*0.4)+0.05;
+    p.y+=0.1/i*cos(i*2.0*p.x+u_time*0.3)-0.05;
+  }
+  float r=length(p);float ang=atan(p.y,p.x);
+  vec3 a=vec3(0.12,0.12,0.13);
+  vec3 b=vec3(0.03,0.04,0.05);
+  vec3 c=vec3(1.0,1.0,1.0);
+  vec3 d=vec3(0.1,0.2,0.4);
+  vec3 col=palette(r*1.5+p0.x*0.5+u_time*0.1,a,b,c,d);
+  float disp=sin(r*25.0-u_time*1.5+ang*2.0)*0.5+0.5;
+  col+=vec3(disp*0.015,disp*0.01,disp*0.02);
+  float hi=pow(sin(p.x*4.0+p.y*3.0+u_time)*0.5+0.5,8.0);
+  col+=hi*0.08;
+  vec3 base=vec3(0.05,0.05,0.06);
+  col=mix(base,col,0.85);
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const FS_LIGHT = `precision highp float;
+uniform vec2 u_resolution;uniform float u_time;uniform vec2 u_mouse;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){
+  vec2 i=floor(p),f=fract(p);
+  float a=hash(i),b=hash(i+vec2(1,0));
+  float c=hash(i+vec2(0,1)),d=hash(i+vec2(1,1));
+  vec2 u=f*f*(3.0-2.0*f);
+  return mix(a,b,u.x)+(c-a)*u.y*(1.0-u.x)+(d-b)*u.x*u.y;
+}
+float fbm(vec2 p){
+  float v=0.0,a=0.5;
+  mat2 m=mat2(0.80,0.60,-0.60,0.80);
+  for(int i=0;i<5;i++){v+=a*noise(p);p=m*p*2.02;a*=0.5;}
+  return v;
+}
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_resolution.xy;
+  vec2 p=uv;p.x*=u_resolution.x/u_resolution.y;
+  vec2 m=u_mouse;m.x*=u_resolution.x/u_resolution.y;
+  vec2 md=p-m;float dl=length(md);
+  p+=normalize(md+vec2(0.0001))*exp(-dl*5.0)*0.03;
+  vec2 q=vec2(fbm(p*1.8+u_time*0.07),fbm(p*1.8+vec2(5.2,1.3)+u_time*0.06));
+  vec2 r=vec2(fbm(p*2.0+q*1.3+vec2(1.7,9.2)+u_time*0.05),
+              fbm(p*2.0+q*1.3+vec2(8.3,2.8)+u_time*0.04));
+  float f=fbm(p*2.2+r*1.5);
+  vec3 silverDark=vec3(0.86,0.85,0.84);
+  vec3 paper=vec3(0.955,0.945,0.925);
+  vec3 col=mix(silverDark,paper,f);
+  float ph=r.x*2.2+u_time*0.35;
+  col+=vec3(0.78,0.62,0.92)*sin(ph)*0.055;
+  col+=vec3(0.55,0.72,0.95)*sin(ph*0.8+2.0)*0.05;
+  float hl=smoothstep(0.48,0.92,f);
+  col+=hl*0.06;
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const mouse={x:0.5,y:0.5};
+addEventListener('mousemove',e=>{mouse.x=e.clientX/innerWidth;mouse.y=e.clientY/innerHeight});
+
+function bootGL(canvasId, fsSrc){
+  const canvas=document.getElementById(canvasId);
+  const gl=canvas.getContext('webgl',{alpha:false,antialias:true});
+  if(!gl) return ()=>false;
+  const mk=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);return sh};
+  const prog=gl.createProgram();
+  gl.attachShader(prog,mk(gl.VERTEX_SHADER,VS));
+  gl.attachShader(prog,mk(gl.FRAGMENT_SHADER,fsSrc));
+  gl.linkProgram(prog);gl.useProgram(prog);
+  const buf=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
+  const pos=gl.getAttribLocation(prog,'position');
+  gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+  const lRes=gl.getUniformLocation(prog,'u_resolution');
+  const lT=gl.getUniformLocation(prog,'u_time');
+  const lM=gl.getUniformLocation(prog,'u_mouse');
+  const resize=()=>{
+    const d=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=innerWidth*d;canvas.height=innerHeight*d;
+    gl.viewport(0,0,canvas.width,canvas.height);
+  };
+  addEventListener('resize',resize);resize();
+  return (tSec)=>{
+    gl.uniform2f(lRes,canvas.width,canvas.height);
+    gl.uniform1f(lT,tSec);
+    gl.uniform2f(lM,mouse.x,1-mouse.y);
+    gl.drawArrays(gl.TRIANGLES,0,6);
+    return true;
+  };
+}
+const drawDark=bootGL('bg-dark',FS_DARK);
+const drawLight=bootGL('bg-light',FS_LIGHT);
+const t0=Date.now();
+(function loop(){
+  const t=(Date.now()-t0)/1000;
+  drawDark(t);drawLight(t);
+  requestAnimationFrame(loop);
+})();
+
+const deck=document.getElementById('deck');
+const slides=deck.querySelectorAll('.slide');
+const nav=document.getElementById('nav');
+let idx=0,total=slides.length,lock=false;
+
+deck.style.width=(total*100)+'vw';
+
+slides.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.className='dot';b.dataset.i=i;b.setAttribute('aria-label','Page '+(i+1));
+  b.onclick=()=>go(i);
+  nav.appendChild(b);
+});
+
+function go(n){
+  if(lock)return;
+  idx=Math.max(0,Math.min(total-1,n));
+  deck.style.transform=`translateX(${-idx*100}vw)`;
+  nav.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
+  const el=slides[idx];
+  const th=el.dataset.theme || (el.classList.contains('light')?'light':(el.classList.contains('dark')?'dark':'dark'));
+  document.body.classList.toggle('light-bg',th==='light');
+  if(window.__playSlide) setTimeout(()=>window.__playSlide(idx), 450);
+  lock=true;setTimeout(()=>lock=false,700);
+}
+
+let overviewOn=false;
+const ov=document.createElement('div');
+ov.id='overview';
+ov.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(var(--ink-rgb),.92);backdrop-filter:blur(12px);display:none;overflow-y:auto;padding:4vh 4vw';
+document.body.appendChild(ov);
+
+function buildOverview(){
+  ov.innerHTML='';
+  const grid=document.createElement('div');
+  grid.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:2vh 1.6vw;max-width:90vw;margin:0 auto';
+  slides.forEach((s,i)=>{
+    const card=document.createElement('div');
+    card.style.cssText='cursor:pointer;border-radius:6px;overflow:hidden;border:2px solid '+(i===idx?'rgba(var(--paper-rgb),.8)':'rgba(var(--paper-rgb),.15)')+';transition:border-color .2s';
+    card.onmouseenter=()=>card.style.borderColor='rgba(var(--paper-rgb),.6)';
+    card.onmouseleave=()=>card.style.borderColor=i===idx?'rgba(var(--paper-rgb),.8)':'rgba(var(--paper-rgb),.15)';
+    const wrap=document.createElement('div');
+    wrap.style.cssText='width:100%;aspect-ratio:16/9;overflow:hidden;position:relative;pointer-events:none;background:'+(s.classList.contains('light')?'var(--paper)':'var(--ink)');
+    const clone=s.cloneNode(true);
+    clone.style.cssText='width:100vw;height:100vh;transform:scale('+(1/4.5)+');transform-origin:top left;position:absolute;top:0;left:0;pointer-events:none';
+    wrap.appendChild(clone);
+    const label=document.createElement('div');
+    label.style.cssText='padding:6px 10px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--paper);opacity:.7';
+    label.textContent=(i+1)+' / '+total;
+    card.appendChild(wrap);
+    card.appendChild(label);
+    card.onclick=()=>{toggleOverview();go(i)};
+    grid.appendChild(card);
+  });
+  ov.appendChild(grid);
+}
+
+function toggleOverview(){
+  overviewOn=!overviewOn;
+  if(overviewOn){buildOverview();ov.style.display='block';}
+  else{ov.style.display='none';}
+}
+
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();toggleOverview();return;}
+  if(overviewOn)return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '||e.key==='ArrowDown'){
+    if(window.__pipeAdvance && window.__pipeAdvance()) return;
+    go(idx+1);
+    return;
+  }
+  if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='ArrowUp')go(idx-1);
+  if(e.key==='Home')go(0);
+  if(e.key==='End')go(total-1);
+});
+
+let wheelTO=null,wheelAcc=0;
+addEventListener('wheel',e=>{
+  wheelAcc+=e.deltaY+e.deltaX;
+  if(Math.abs(wheelAcc)>50){
+    if(wheelAcc>0 && window.__pipeAdvance && window.__pipeAdvance()){
+      wheelAcc=0;
+    }else{
+      go(idx+(wheelAcc>0?1:-1));wheelAcc=0;
+    }
+  }
+  clearTimeout(wheelTO);wheelTO=setTimeout(()=>wheelAcc=0,150);
+},{passive:true});
+
+let tx=0,ty=0;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{
+  const dx=(e.changedTouches[0].clientX-tx);
+  const dy=(e.changedTouches[0].clientY-ty);
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){
+    if(dx<0 && window.__pipeAdvance && window.__pipeAdvance()) return;
+    go(idx+(dx<0?1:-1));
+  }
+},{passive:true});
+
+go(0);
+</script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>lucide.createIcons();</script>
+
+<script type="module">
+let motion;
+try {
+  motion = await import('./assets/motion.min.js');
+} catch(e1) {
+  try {
+    motion = await import('https://cdn.jsdelivr.net/npm/motion@11.11.17/+esm');
+  } catch(e2) {
+    console.warn('[motion] local + CDN both failed, disabling animations', e1, e2);
+    document.querySelectorAll('[data-anim]').forEach(el=>{el.style.opacity='1';el.style.transform='none'});
+    document.querySelectorAll('[data-animate="pipeline"] [data-anim]').forEach(el=>el.style.opacity='1');
+  }
+}
+
+if(motion){
+  const { animate, stagger } = motion;
+  document.body.classList.add('motion-ready');
+  const EASE = [.22, 1, .36, 1];
+  const slides = [...document.querySelectorAll('.slide')];
+  let pipeStep = -1;
+  let lastIdx = -1;
+
+  function resetAnims(slide){
+    slide.querySelectorAll('[data-anim]').forEach(el=>{
+      el.style.opacity='';
+      el.style.transform='';
+    });
+  }
+
+  function playSlide(i){
+    const slide = slides[i];
+    if(!slide) return;
+    lastIdx = i;
+    const recipe = slide.dataset.animate || (slide.classList.contains('hero') ? 'hero' : 'cascade');
+
+    if(recipe === 'pipeline'){
+      pipeStep = -1;
+      slide.querySelectorAll('[data-anim]').forEach(el=>{
+        el.style.opacity='0.15';
+        el.style.transform='none';
+      });
+      return;
+    }
+
+    resetAnims(slide);
+    const all = [...slide.querySelectorAll('[data-anim]')];
+    if(!all.length) return;
+
+    if(recipe === 'directional'){
+      const lefts  = all.filter(el=>el.dataset.anim==='left');
+      const divs   = all.filter(el=>el.dataset.anim==='divider');
+      const rights = all.filter(el=>el.dataset.anim==='right');
+      const others = all.filter(el=>!['left','right','divider'].includes(el.dataset.anim));
+      if(others.length) animate(others, {opacity:[0,1], y:[12,0]}, {duration:.6, delay:stagger(.1, {start:.15}), easing:EASE});
+      if(lefts.length)  animate(lefts,  {opacity:[0,1], x:[-24,0]}, {duration:.8, delay:.35, easing:EASE});
+      if(divs.length)   animate(divs,   {opacity:[0,.25]},          {duration:.5, delay:.9});
+      if(rights.length) animate(rights, {opacity:[0,1], x:[24,0]},  {duration:.8, delay:1.0, easing:EASE});
+      return;
+    }
+
+    if(recipe === 'quote'){
+      const lines = all.filter(el=>el.dataset.anim==='line');
+      const others = all.filter(el=>el.dataset.anim!=='line');
+      if(others.length) animate(others, {opacity:[0,1], y:[8,0]},    {duration:.6, delay:stagger(.12, {start:.2}), easing:EASE});
+      if(lines.length)  animate(lines,  {opacity:[.35,1], y:[10,0]}, {duration:.8, delay:stagger(.55, {start:.5}), easing:EASE});
+      return;
+    }
+
+    if(recipe === 'hero'){
+      animate(all, {opacity:[0,1], y:[14,0]}, {duration:.9, delay:stagger(.16, {start:.2}), easing:EASE});
+      return;
+    }
+
+    animate(all, {opacity:[0,1], y:[16,0]}, {duration:.75, delay:stagger(.1, {start:.15}), easing:EASE});
+  }
+
+  function pipeAdvance(){
+    const slide = slides[lastIdx];
+    if(!slide || slide.dataset.animate !== 'pipeline') return false;
+    const steps  = [...slide.querySelectorAll('[data-anim="step"]')];
+    const arrows = [...slide.querySelectorAll('[data-anim="arrow"]')];
+    if(pipeStep >= steps.length - 1) return false;
+    pipeStep++;
+    animate(steps[pipeStep], {opacity:[0.15,1], y:[8,0]}, {duration:.5, easing:EASE});
+    if(pipeStep > 0 && arrows[pipeStep-1]){
+      animate(arrows[pipeStep-1], {opacity:[0.15,.7]}, {duration:.3, delay:.15});
+    }
+    return true;
+  }
+
+  window.__playSlide = playSlide;
+  window.__pipeAdvance = pipeAdvance;
+
+  playSlide(0);
+}
+</script>
+</body>
+</html>

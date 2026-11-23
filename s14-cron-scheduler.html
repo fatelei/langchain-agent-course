@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第14讲 · Cron Scheduler：到点了，往循环里塞一句话 · Agent 开发课</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* ============ 主题色(靛蓝瓷 Indigo Porcelain) ============ */
+    --ink:#0a1f3d;
+    --ink-rgb:10,31,61;
+    --paper:#f1f3f5;
+    --paper-rgb:241,243,245;
+    --paper-tint:#e4e8ec;
+    --ink-tint:#152a4a;
+
+    /* ============ 字体(跨主题固定) ============ */
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
+    --serif-en:"Playfair Display","Source Serif 4",Georgia,serif;
+    --serif-body-en:"Source Serif 4",Georgia,serif;
+    --serif-zh:"Noto Serif SC",source-han-serif-sc,serif;
+    --sans-zh:"Noto Sans SC",source-han-sans-sc,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font-family:var(--sans-zh);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+
+  canvas.bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block;transition:opacity 1.2s ease}
+  canvas#bg-light{opacity:0}
+  canvas#bg-dark{opacity:1}
+  body.light-bg canvas#bg-light{opacity:1}
+  body.light-bg canvas#bg-dark{opacity:0}
+
+  #deck{position:fixed;inset:0;width:10000vw;height:100vh;display:flex;flex-wrap:nowrap;transition:transform .9s cubic-bezier(.77,0,.175,1);z-index:10;will-change:transform}
+  .slide{width:100vw;height:100vh;flex:0 0 100vw;position:relative;padding:6vh 6vw 10vh 6vw;display:flex;flex-direction:column;overflow:hidden}
+  .slide.light{color:var(--ink);background:var(--paper)}
+  .slide.dark{color:var(--paper);background:var(--ink)}
+
+  .slide::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;transition:background .7s ease}
+  .slide.light::before{background:rgba(var(--paper-rgb),.78);backdrop-filter:blur(3px)}
+  .slide.dark::before{background:rgba(var(--ink-rgb),.78);backdrop-filter:blur(3px)}
+  .slide.hero.light::before{background:rgba(var(--paper-rgb),.16);backdrop-filter:none}
+  .slide.hero.dark::before{background:rgba(var(--ink-rgb),.12);backdrop-filter:none}
+  .slide.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+  .slide.hero.light::after{background:linear-gradient(180deg,rgba(var(--paper-rgb),.28) 0%,rgba(var(--paper-rgb),0) 14%,rgba(var(--paper-rgb),0) 86%,rgba(var(--paper-rgb),.28) 100%)}
+  .slide.hero.dark::after{background:linear-gradient(180deg,rgba(var(--ink-rgb),.32) 0%,rgba(var(--ink-rgb),0) 14%,rgba(var(--ink-rgb),0) 86%,rgba(var(--ink-rgb),.32) 100%)}
+
+  .chrome{display:flex;justify-content:space-between;align-items:flex-start;font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.7}
+  .chrome .left,.chrome .right{display:flex;gap:2.4em;align-items:center}
+  .chrome .sep{width:40px;height:1px;background:currentColor;opacity:.4}
+  .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.55}
+  .foot .title{font-family:var(--serif-zh);font-weight:400;letter-spacing:.05em;text-transform:none;opacity:.75;font-size:13px}
+
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;padding:6px 14px;border:1px solid currentColor;opacity:.85}
+  .rule{width:100%;height:1px;background:currentColor;opacity:.25;margin:3vh 0}
+  .rule.v{width:1px;height:100%;margin:0}
+
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.6;margin-bottom:2.6vh}
+  .display{font-family:var(--serif-en);font-weight:700;font-size:11vw;line-height:.92;letter-spacing:-.025em}
+  .display-zh{font-family:var(--serif-zh);font-weight:700;font-size:7.8vw;line-height:1.04;letter-spacing:-.005em}
+  .h1-zh{font-family:var(--serif-zh);font-weight:700;font-size:4.6vw;line-height:1.12;letter-spacing:-.005em}
+  .h2-zh{font-family:var(--serif-zh);font-weight:600;font-size:3.2vw;line-height:1.2;letter-spacing:0}
+  .h3-zh{font-family:var(--serif-zh);font-weight:500;font-size:1.9vw;line-height:1.35}
+  .body-zh{font-family:var(--sans-zh);font-weight:400;font-size:max(15px,1.22vw);line-height:1.75;opacity:.82;letter-spacing:.01em}
+  .body-serif{font-family:var(--serif-zh);font-weight:400;font-size:max(15px,1.3vw);line-height:1.65;opacity:.88}
+  .lead{font-family:var(--serif-zh);font-weight:400;font-size:1.9vw;line-height:1.4;opacity:.85}
+  .meta{font-family:var(--mono);font-size:max(11px,.88vw);letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+  .big-num{font-family:var(--serif-en);font-weight:800;font-size:10vw;line-height:.85;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .mid-num{font-family:var(--serif-en);font-weight:700;font-size:5.5vw;line-height:.88;letter-spacing:-.02em;font-feature-settings:"tnum"}
+  .ghost{font-family:var(--serif-en);font-weight:900;font-size:34vw;line-height:.8;opacity:.06;letter-spacing:-.04em;position:absolute;font-feature-settings:"tnum"}
+  em{font-style:italic;font-family:var(--serif-en)}
+  .en{font-family:var(--serif-en);font-style:italic;font-weight:500}
+
+  .col{display:flex;flex-direction:column;gap:2.4vh}
+  .row{display:flex;align-items:center;gap:3vw}
+  .grid-6{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:4vw 6vw;flex:1;align-content:center;padding:2vh 0}
+  .grid-9{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3vh 4vw;flex:1;align-content:center}
+  .grid-4{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:4vh 6vw;flex:1;align-content:center}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:4vw;flex:1;align-content:center}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:4vw;flex:1;align-items:center}
+  .split-55{display:grid;grid-template-columns:55fr 45fr;gap:5vw;flex:1;align-items:stretch}
+  .fill{flex:1}
+  .center{align-items:center;justify-content:center;text-align:center}
+  .bottom-left{position:absolute;left:6vw;bottom:9vh;max-width:50vw}
+  .bottom-right{position:absolute;right:6vw;bottom:9vh;max-width:50vw;text-align:right}
+  .top-right{position:absolute;right:6vw;top:6vh;text-align:right}
+
+  .stat{display:flex;flex-direction:column;gap:1vh;align-items:flex-start}
+  .stat .n{font-family:var(--serif-en);font-weight:800;font-size:8vw;line-height:.88;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .stat .l{font-family:var(--sans-zh);font-size:max(13px,1.05vw);opacity:.7;margin-top:1vh;font-weight:400;line-height:1.5}
+  .stat .m{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.5;margin-bottom:.2vh}
+
+  .callout{padding:3vh 2.4vw;border-left:3px solid currentColor;position:relative;font-family:var(--serif-zh);font-size:max(15px,1.2vw);line-height:1.55;opacity:.92}
+  .slide.light .callout{background:rgba(var(--ink-rgb),.05)}
+  .slide.dark .callout{background:rgba(var(--paper-rgb),.06)}
+  .callout .cite{display:block;margin-top:1.6vh;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+  .callout .q-big{font-family:var(--serif-zh);font-weight:600;font-size:max(17px,1.6vw);line-height:1.42}
+
+  .plat{display:flex;flex-direction:column;justify-content:flex-end;padding:2vh 0;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35)}
+  .plat .name{font-family:var(--serif-zh);font-weight:700;font-size:1.8vw;margin-bottom:.6vh}
+  .plat .nb{font-family:var(--serif-en);font-weight:700;font-size:3.2vw;letter-spacing:-.02em;line-height:1;font-feature-settings:"tnum"}
+  .plat .sub{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.55;margin-top:.6vh}
+  .plat .fill{font-family:var(--sans-zh);font-weight:300;font-size:2.4vw;opacity:.28;letter-spacing:-.01em;line-height:1}
+
+  .rowline{display:grid;grid-template-columns:1fr 2fr 1fr;gap:2vw;padding:2.2vh 0;border-top:1px solid currentColor;align-items:center;border-color:rgba(127,127,127,.25)}
+  .rowline:last-child{border-bottom:1px solid currentColor;border-color:rgba(127,127,127,.25)}
+  .rowline .k{font-family:var(--serif-zh);font-weight:700;font-size:1.7vw}
+  .rowline .v{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.2vw);opacity:.85;line-height:1.55}
+  .rowline .m{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;justify-self:end}
+
+  .pillar{display:flex;flex-direction:column;gap:1.8vh}
+  .pillar .ic{font-family:var(--serif-en);font-style:italic;font-size:2.6vw;opacity:.45;font-weight:400}
+  .pillar .ic svg{width:2.8vw;height:2.8vw;stroke-width:1.2;opacity:.7}
+  .pillar .t{font-family:var(--serif-zh);font-weight:700;font-size:2.4vw;line-height:1.1}
+  .pillar .d{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.1vw);opacity:.76;line-height:1.6}
+
+  .sign{font-family:var(--serif-en);font-style:italic;font-weight:500;font-size:2vw;opacity:.7}
+  .hi{position:relative;display:inline}
+  .slide.dark .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--paper-rgb),.15);z-index:-1}
+  .slide.light .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--ink-rgb),.08);z-index:-1}
+
+  .ico{width:1em;height:1em;display:inline-block;vertical-align:-.12em;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+  .ico-lg,.ico-md,.ico-sm{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+  .ico-lg{width:2.6vw;height:2.6vw;stroke-width:1.2;display:inline-block}
+  .ico-md{width:1.8vw;height:1.8vw;stroke-width:1.3;display:inline-block;vertical-align:-.4em}
+  .ico-sm{width:1.1vw;height:1.1vw;stroke-width:1.4;display:inline-block;vertical-align:-.15em;opacity:.7}
+
+  .img-slot{border:1.5px dashed rgba(127,127,127,.4);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1vh;padding:2vh 2vw;font-family:var(--mono);font-size:10px;letter-spacing:.28em;text-transform:uppercase;opacity:.55;position:relative;aspect-ratio:16/9;width:100%;max-height:56vh;margin-inline:auto;box-sizing:border-box}
+  .img-slot::before{content:"";position:absolute;inset:8px;border:1px solid currentColor;opacity:.2}
+  .img-slot .plus{font-size:2vw;font-weight:300;opacity:.5;letter-spacing:0}
+  .img-slot .label{position:relative;z-index:2;text-align:center}
+  .img-slot.r-4x3{aspect-ratio:4/3}
+  .img-slot.r-3x2{aspect-ratio:3/2}
+  .img-slot.r-1x1{aspect-ratio:1/1}
+
+  .frame-img{overflow:hidden;position:relative;background:rgba(0,0,0,.04);box-sizing:border-box;width:100%;border-radius:4px}
+  .slide.dark .frame-img{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
+  .frame-img > img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+  .frame-img.fit-contain > img{object-fit:contain;object-position:center center}
+  .frame-img.r-16x9{aspect-ratio:16/9;max-height:64vh}
+  .frame-img.r-16x10{aspect-ratio:16/10;max-height:56vh}
+  .frame-img.r-4x3{aspect-ratio:4/3;max-height:56vh}
+  .frame-img.r-3x2{aspect-ratio:3/2;max-height:46vh}
+  .frame-img.r-3x4{aspect-ratio:3/4;max-height:60vh}
+  .frame-img.r-1x1{aspect-ratio:1/1;max-height:50vh}
+  .frame-img.h-16{height:16vh}
+  .frame-img.h-18{height:18vh}
+  .frame-img.h-22{height:22vh}
+  .frame-img.h-26{height:26vh}
+  .frame-img.h-28{height:28vh}
+  .frame-cap{display:flex;justify-content:space-between;align-items:baseline;gap:1vw;margin-top:.8vh;font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.72}
+  .frame-cap .pf{font-family:var(--serif-zh);font-weight:600;font-size:max(13px,1vw);letter-spacing:.04em;text-transform:none;opacity:.94}
+  .frame-cap .nb{font-family:var(--serif-en);font-style:italic;font-size:max(15px,1.2vw);letter-spacing:.02em;text-transform:none;opacity:.88}
+  .frame-cap .idx{font-family:var(--mono);opacity:.5}
+  figure.tile{display:flex;flex-direction:column;margin:0;min-width:0}
+  figure.tile > .frame-img{flex:0 0 auto}
+
+  #nav{position:fixed;left:50%;bottom:2.6vh;transform:translateX(-50%);z-index:30;display:flex;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  #nav .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:all .3s ease;border:0;padding:0}
+  #nav .dot:hover{background:rgba(255,255,255,.5);transform:scale(1.15)}
+  #nav .dot.active{background:rgba(255,255,255,.95);width:22px;border-radius:999px}
+  body.light-bg #nav{background:rgba(255,255,255,.25)}
+  body.light-bg #nav .dot{background:rgba(var(--ink-rgb),.25)}
+  body.light-bg #nav .dot.active{background:rgba(var(--ink-rgb),.9)}
+  #hint{position:fixed;bottom:3vh;right:3vw;z-index:30;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.4;mix-blend-mode:difference;color:#aaa}
+
+  .frame{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .frame.grid-2-7-5,
+  .frame.grid-2-6-6,
+  .frame.grid-2-8-4,
+  .frame.grid-3-3,
+  .frame.grid-6{display:grid}
+
+  .h-hero{font-family:var(--serif-zh);font-weight:900;font-size:10vw;line-height:.96;letter-spacing:-.02em}
+  .h-xl{font-family:var(--serif-zh);font-weight:700;font-size:6.2vw;line-height:1.08;letter-spacing:-.01em}
+  .h-sub{font-family:var(--serif-zh);font-weight:500;font-size:3.1vw;line-height:1.25;letter-spacing:0;opacity:.7}
+  .h-md{font-family:var(--serif-zh);font-weight:600;font-size:2.3vw;line-height:1.3}
+  .h-hero-en,.h-xl-en{font-family:var(--serif-en);letter-spacing:-.025em}
+
+  .lead{font-family:var(--serif-zh);font-weight:400;font-size:1.75vw;line-height:1.5;opacity:.86}
+
+  .meta-row{display:flex;gap:1.2em;align-items:baseline;flex-wrap:wrap;font-family:var(--mono);font-size:max(12px,.92vw);letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+
+  .stat-card{display:flex;flex-direction:column;gap:.8vh;align-items:flex-start;padding-top:1.6vh;border-top:1px solid currentColor;border-color:rgba(127,127,127,.3)}
+  .stat-card .stat-label{font-family:var(--mono);font-size:max(10px,.78vw);letter-spacing:.24em;text-transform:uppercase;opacity:.55}
+  .stat-card .stat-nb{font-family:var(--serif-en);font-weight:800;font-size:5.8vw;line-height:.9;letter-spacing:-.03em;font-feature-settings:"tnum";margin-top:.4vh}
+  .stat-card .stat-nb .stat-unit{font-family:var(--serif-zh);font-weight:500;font-size:.38em;letter-spacing:0;opacity:.72;margin-left:.14em}
+  .stat-card .stat-note{font-family:var(--sans-zh);font-weight:400;font-size:max(13px,1.05vw);line-height:1.5;opacity:.72;margin-top:.6vh}
+  .grid-4 .stat-card .stat-nb{font-size:5vw}
+  .grid-3 .stat-card .stat-nb{font-size:6.8vw}
+
+  .pipeline-section{margin-top:4.4vh;padding-top:2.8vh;border-top:1px dashed rgba(127,127,127,.32)}
+  .pipeline-section:first-of-type{border-top:0;padding-top:0;margin-top:3vh}
+  .pipeline-label{font-family:var(--mono);font-size:max(11px,.85vw);letter-spacing:.24em;text-transform:uppercase;opacity:.62;margin-bottom:2.2vh}
+  .pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:1.2vw}
+  .pipeline[data-cols="3"]{grid-template-columns:repeat(3,1fr)}
+  .pipeline[data-cols="4"]{grid-template-columns:repeat(4,1fr)}
+  .pipeline[data-cols="6"]{grid-template-columns:repeat(6,1fr)}
+  .step{display:flex;flex-direction:column;gap:.8vh;padding-top:1.4vh;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35)}
+  .step-nb{font-family:var(--serif-en);font-style:italic;font-weight:500;font-size:1.15vw;opacity:.45}
+  .step-title{font-family:var(--sans-zh);font-weight:700;font-size:1.55vw;letter-spacing:.01em;line-height:1.2}
+  .step-desc{font-family:var(--sans-zh);font-weight:400;font-size:max(12px,.95vw);line-height:1.45;opacity:.72}
+
+  .grid-2-7-5{display:grid;grid-template-columns:7fr 5fr;gap:3vw 4vh;align-items:start}
+  .grid-2-6-6{display:grid;grid-template-columns:1fr 1fr;gap:3vw 4vh;align-items:start}
+  .grid-2-8-4{display:grid;grid-template-columns:8fr 4fr;gap:3vw 4vh;align-items:start}
+  .grid-3-3{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);gap:2.4vh 2vw}
+
+  figure.frame-img{margin:0;display:flex;flex-direction:column;min-width:0}
+  .img-cap{display:block;margin-top:.8vh;font-family:var(--mono);font-size:max(10px,.8vw);letter-spacing:.22em;text-transform:uppercase;opacity:.6}
+  .callout-src{display:block;margin-top:1.6vh;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+
+  .chrome{font-family:var(--mono);font-size:max(11px,.78vw);letter-spacing:.2em;text-transform:uppercase;opacity:.62}
+  .foot{font-family:var(--mono);font-size:max(11px,.78vw);letter-spacing:.18em;text-transform:uppercase;opacity:.5}
+
+  /* ---------- 代码块（课程专用扩展） ---------- */
+  .codeblk{font-family:var(--mono);font-size:max(11px,.82vw);line-height:1.66;background:rgba(var(--ink-rgb),.045);border-left:3px solid currentColor;padding:2vh 1.5vw;border-radius:4px;white-space:pre;overflow:hidden;letter-spacing:0;text-transform:none}
+  .slide.dark .codeblk{background:rgba(var(--paper-rgb),.06)}
+  .codeblk .cmt{opacity:.42}
+  .codeblk .kw{font-weight:600}
+  .codeblk .str{opacity:.85}
+  .codeblk .out{opacity:.62}
+  .code-cap{font-family:var(--mono);font-size:max(10px,.78vw);letter-spacing:.2em;text-transform:uppercase;opacity:.5;margin-bottom:1vh}
+  .qtag{font-family:var(--mono);font-size:max(10px,.8vw);letter-spacing:.22em;text-transform:uppercase;opacity:.62;justify-self:end}
+  .badge{display:inline-block;font-family:var(--mono);font-size:max(11px,.85vw);letter-spacing:.2em;padding:.5vh 1.2vw;border:1px solid currentColor;opacity:.85}
+
+  @media (max-width:900px){
+    .display{font-size:16vw}
+    .display-zh{font-size:12vw}
+    .h1-zh{font-size:7vw}
+    .h-hero{font-size:14vw}
+    .h-xl{font-size:9vw}
+    .pipeline{grid-template-columns:repeat(2,1fr)}
+    .grid-2-7-5,.grid-2-6-6,.grid-2-8-4{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-dark" class="bg"></canvas>
+<canvas id="bg-light" class="bg"></canvas>
+<div id="hint">← → 翻页 · ESC 索引</div>
+
+<div id="deck">
+
+<!-- ========== S1 封面 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 14 讲</div>
+    <div>01 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>第 14 讲 · 50 分钟</div>
+    <h1 class="h-hero" data-anim>Cron Scheduler</h1>
+    <h2 class="h-sub" data-anim>到点了，往循环里塞一句话</h2>
+    <p class="lead" style="max-width:62vw" data-anim>
+      第 13 讲给 Agent 装上了后台任务，可后台任务的生命撑死一个会话——人不在，活就停。今天解决另一件事：让 Agent 在没人理它的时候，自己醒来干活。
+    </p>
+  </div>
+  <div class="foot">
+    <div>接着第 13 讲的代码往下走</div>
+    <div>第 14 讲</div>
+  </div>
+</section>
+
+<!-- ========== S2 课程地图 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 14 讲</div>
+    <div>02 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>先看看我们走到哪了</div>
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>这门课一共二十讲</h2>
+    <p class="lead" style="margin-bottom:2.5vh" data-anim>上一讲我们把慢活丢进了后台线程，但发起还得靠人敲一句话。今天补上另一半：一张时间表，让 Agent 到点自己醒。</p>
+    <div class="grid-2-6-6" style="gap:2vh 3vw">
+      <div data-anim>
+        <div class="code-cap">并发</div>
+        <div class="codeblk" style="border-left-color:rgba(127,127,127,.4)">s13 Background Tasks    <span class="cmt">已学</span>
+s14 Cron Scheduler      <span class="kw">← 今天</span>
+s12 Task System         <span class="cmt">下一讲</span></div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:1.2vh; font-family:var(--mono); font-size:max(11px,.85vw); opacity:.75">
+        <div data-anim style="opacity:.9; font-weight:600">工具与执行</div>
+        <div data-anim>s01 The Agent Loop · s02 Tool Use · s03 Permission · s04 Hooks</div>
+        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">规划与协作</div>
+        <div data-anim>s05 TodoWrite · s06 Subagent · s07 Skills</div>
+        <div data-anim>s10 System Prompt · s11 Error Recovery</div>
+        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">记忆管理</div>
+        <div data-anim>s08 Context Compact · s09 Memory</div>
+        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">多智能体平台</div>
+        <div data-anim>s12 Task System · s15 Agent Teams</div>
+        <div data-anim>s16 Team Protocols · s17 Autonomous Agents</div>
+        <div data-anim>s18 Worktree Isolation · s19 MCP Tools · s20 综合实战</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3vh; max-width:70vw" data-anim>
+      老规矩，代码接着上一讲写——<span class="hi">先把 s13 的 code.py 跑通再往下。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>二十讲的第 14 讲</div>
+    <div>课程地图</div>
+  </div>
+</section>
+
+<!-- ========== S3 上一讲回顾 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 14 讲</div>
+    <div>03 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>s13 结束时的状态</div>
+      <h2 class="h-md" data-anim>活能丢后台了，但发起还得靠你</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="out">你：</span>后台跑一下完整测试套件
+<span class="cmt"># 后台线程干活，主循环接着接你的话</span>
+<span class="cmt"># 结果进 background_results，跑完再汇报</span>
+
+<span class="out">你：</span>帮我盯着部署，每半小时看一眼
+<span class="cmt"># …… "每半小时"，谁看表？</span>
+<span class="cmt"># 你得每半小时亲手敲一次</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">s13 交出的答案</div>
+        <div class="d">慢活不用守着：后台线程跑，主循环不被卡住，你随时能说下一句话。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">但它有个前提：得有人发起</div>
+        <div class="d">你不敲那句 prompt，循环就静止。上下文里没有新输入进来，它连"现在几点"都无从知道。</div>
+      </div>
+      <div class="callout" data-anim>
+        后台解决的是"怎么跑"，没解决"什么时候跑"。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>上讲 · s13 Background Tasks</div>
+    <div>第 14 讲</div>
+  </div>
+</section>
+
+<!-- ========== S4 问题引入 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 14 讲</div>
+    <div>04 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>一类一直没法交出去的活</div>
+      <h2 class="h-md" data-anim>"每天早上九点查一次 CI"——到点才发生</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="out">你：</span>每天早上九点检查一次 CI
+<span class="out">你：</span>每周整理一次依赖
+<span class="out">你：</span>每 30 分钟看一眼部署状态
+
+<span class="cmt"># 共同点：不是"现在干"，是"到点干"</span>
+<span class="cmt"># 你不提它就不动，你忘了它就漏了</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">严格说，模型不会"自己定闹钟"</div>
+        <div class="d">时间对它不是感知，是输入：上下文里没有新东西进来，循环就一动不动——它连"现在几点"都无从谈起。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">这类活等不得，也催不得</div>
+        <div class="d">等不得——不能守着终端干等九点；催不得——时候未到，提前问一百遍也没用。唯一靠谱的办法，是有一只跟人无关的钟。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">真正看表的是 harness</div>
+        <div class="d">一个独立于循环的调度线程，每秒比对时间表，到点了就把那句 prompt 放进队列。到点后是<span class="hi">那句话进了上下文，循环才动</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        我们平时说"Agent 自己醒了"，是省事的比喻——<span class="hi">是调度器把一句话塞回了上下文，循环才动</span>。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>到点才发生的活</div>
+    <div>第 14 讲</div>
+  </div>
+</section>
+
+<!-- ========== S5 解决思路 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 14 讲</div>
+    <div>05 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>解法朴素得让你想笑</div>
+    <h2 class="h-xl" style="margin-bottom:1.5vh" data-anim>一张时间表，一个到点叫醒的机制</h2>
+    <div class="grid-2-6-6" style="margin-top:2vh">
+      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
+        <div class="ic">TIMETABLE</div>
+        <div class="t" style="font-size:1.7vw">时间表 · 注册时写死的</div>
+        <div class="d">一个 CronJob：cron 表达式说"什么时候"，一句 prompt 说"干什么"。注册的那一刻，全部信息就齐了。</div>
+      </div>
+      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
+        <div class="ic">WAKER</div>
+        <div class="t" style="font-size:1.7vw">叫醒机制 · 替你看表的</div>
+        <div class="d">一个 daemon 线程每秒看表，匹配上就入队；循环空闲时领走，走一遍第 1 讲的完整循环。</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:4vh" data-anim>
+      到点之后干的事，没有任何新机制——<span class="hi">就是把一句 prompt 塞回循环，剩下的全是前十三讲的老东西。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>时间表 + 叫醒机制</div>
+    <div>第 14 讲</div>
+  </div>
+</section>
+
+<!-- ========== S6 幕封：来看实现 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 14 讲</div>
+    <div>06 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>思路讲完了</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>来看实现</h1>
+    <p class="lead" style="max-width:55vw" data-anim>一个数据结构、一个匹配函数、两个线程，代码接着第 13 讲写。先看表怎么写，再看闹钟怎么响。</p>
+  </div>
+  <div class="foot">
+    <div>实现部分</div>
+    <div>第 14 讲</div>
+  </div>
+</section>
+
+<!-- ========== S7 CronJob 数据结构 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 14 讲</div>
+    <div>07 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>先写时间表</div>
+      <h2 class="h-md" data-anim>一条定时任务长什么样</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">@dataclass</span>
+<span class="kw">class</span> CronJob:
+    id: <span class="kw">str</span>
+    cron: <span class="kw">str</span>        <span class="cmt"># "0 9 * * *" — 什么时候</span>
+    prompt: <span class="kw">str</span>      <span class="cmt"># 到点后注入的那句话</span>
+    recurring: <span class="kw">bool</span>  <span class="cmt"># True=周期 · False=一次性</span>
+    durable: <span class="kw">bool</span>    <span class="cmt"># True=写磁盘，重启还在</span>
+
+<span class="cmt"># 注册表就是一本字典：</span>
+scheduled_jobs[job.id] = job</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">五个字段，一个不多余</div>
+        <div class="d">cron 说"什么时候"，prompt 说"干什么"，recurring 管响完删不删，durable 管重启在不在。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">prompt 是注册时写死的</div>
+        <div class="d">到点后模型收到什么，不取决于当时谁在场——<span class="hi">你在睡觉，它收到的也是这句话</span>。这才叫"没人也能干"。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">id 别看就一串字符</div>
+        <div class="d">list 和 cancel 全靠它点名——所以注册完的第一件事，就是把 id 报给模型。</div>
+      </div>
+      <div class="callout" data-anim>
+        一条任务 = 时刻 + 那句话 + 两个开关——<span class="hi">时间表的全部家当就这五个字段。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>CronJob · 五个字段</div>
+    <div>第 14 讲</div>
+  </div>
+</section>
+
+<!-- ========== S8 cron 表达式 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 14 讲</div>
+    <div>08 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>时间表的语言</div>
+      <h2 class="h-md" data-anim>五段式：分 时 日 月 星期</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># Unix 用了 50 年的写法</span>
+
+ *    *   *   *   *     <span class="cmt">每分钟</span>
+ 0    9   *   *   *     <span class="cmt">每天 9:00</span>
+ */5   *   *   *   *     <span class="cmt">每 5 分钟</span>
+ 0    9   *   *  1-5    <span class="cmt">工作日 9:00</span>
+
+<span class="cmt"># 单字段五种写法：*  */N  N  N-M  N,M</span>
+<span class="cmt"># （真实 CC 还多认一种：N-M/S 带步进）</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">五个位置各管一摊</div>
+        <div class="d">分钟、小时、日、月、星期——每一段都在回答一个问题：<span class="hi">"现在是不是我？"</span>五段全点头，这一分钟才算数。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">写 cron 是模型的活</div>
+        <div class="d">你说"每天九点查 CI"，它负责翻成 0 9 * * *——人话进、表达式出，这一步就发生在工具调用的参数里。</div>
+      </div>
+      <div class="callout" data-anim>
+        表达式就是任务的全部时间语义——<span class="hi">写错一位，闹钟永远不响，或者响个不停。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>五段式 · 分 时 日 月 星期</div>
+    <div>第 14 讲</div>
+  </div>
+</section>
+
+<!-- ========== S9 cron_matches ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 14 讲</div>
+    <div>09 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>怎么判断"现在该不该跑"</div>
+      <h2 class="h-md" data-anim>cron_matches：一个纯函数</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> cron_matches(cron_expr, dt):
+    fields = cron_expr.strip().split()
+    <span class="kw">if</span> len(fields) != <span class="str">5</span>:
+        <span class="kw">return</span> <span class="kw">False</span>
+    minute, hour, dom, month, dow = fields
+    dow_val = (dt.weekday() + <span class="str">1</span>) % <span class="str">7</span>  <span class="cmt"># 周日=0</span>
+
+    <span class="kw">if not</span> (_field(minute, dt.minute)
+            <span class="kw">and</span> _field(hour,   dt.hour)
+            <span class="kw">and</span> _field(month,  dt.month)):
+        <span class="kw">return</span> <span class="kw">False</span>   <span class="cmt"># 这三段必须全中</span>
+
+    dom_ok = _field(dom, dt.day)
+    dow_ok = _field(dow, dow_val)
+    <span class="kw">if</span> dom == <span class="str">"*"</span>: <span class="kw">return</span> dow_ok
+    <span class="kw">if</span> dow == <span class="str">"*"</span>: <span class="kw">return</span> dom_ok
+    <span class="kw">return</span> dom_ok <span class="kw">or</span> dow_ok</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">最反直觉的一条：日和星期是 OR</div>
+        <div class="d">两个都受限时，占一头就算——"每月 1 号、逢周一跑"，1 号跑、周一也跑。这是 Unix cron 五十年传下来的规矩，vixie cron 文档专门提醒过。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">周日是 0 还是 1</div>
+        <div class="d">Python 的 weekday() 周一是 0，cron 的传统是周日 0——那一行 % 7，就是在两套习惯之间搭桥。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">不翻任何状态</div>
+        <div class="d">cron_matches(表达式, 现在的钟)——进去一个时刻，出来一个布尔值，<span class="hi">该不该跑是算出来的，不是记出来的</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        _field 只干一件事：判断"5 这个值命不命中 */5"——五种写法，五行代码的事。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>cron_matches · 纯函数</div>
+    <div>第 14 讲</div>
+  </div>
+</section>
+
+<!-- ========== S10 调度线程 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 14 讲</div>
+    <div>10 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>叫醒机制本体</div>
+      <h2 class="h-md" data-anim>调度线程：每秒看一次表</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> cron_scheduler_loop():
+    <span class="kw">while True</span>:
+        time.sleep(<span class="str">1</span>)
+        now = datetime.now()
+        marker = now.strftime(<span class="str">"%Y-%m-%d %H:%M"</span>)
+        <span class="kw">with</span> cron_lock:
+            <span class="kw">for</span> job <span class="kw">in</span> list(scheduled_jobs.values()):
+                <span class="kw">try</span>:
+                    <span class="kw">if</span> cron_matches(job.cron, now):
+                        <span class="kw">if</span> _last_fired.get(job.id) != marker:
+                            cron_queue.append(job)
+                            _last_fired[job.id] = marker
+                        <span class="kw">if not</span> job.recurring:
+                            scheduled_jobs.pop(job.id)
+                <span class="kw">except</span> Exception <span class="kw">as</span> e:
+                    print(f<span class="str">"[cron error] {job.id}: {e}"</span>)</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">daemon 线程，跟主循环彻底解耦</div>
+        <div class="d">agent 卡在跑工具、等模型，调度线程照样每秒看表——谁也不挡谁。真实 CC 的 CHECK_INTERVAL_MS = 1000，同一个意思。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">marker 压掉 59 次空响</div>
+        <div class="d">每分钟 60 次轮询全命中，拿"年-月-日 时:分"当指纹，<span class="hi">同一分钟只放一个进队列</span>——按秒存指纹会跨分钟漏，按分钟存刚好。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">try/except 只包单个任务</div>
+        <div class="d">一个坏任务抛异常，别的照跑——<span class="hi">调度器不能被一个烂摊子拖死</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        一次性任务响完即删——<span class="hi">闹钟响过就拆，不留空壳。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>每秒看表 · daemon</div>
+    <div>第 14 讲</div>
+  </div>
+</section>
+
+<!-- ========== S11 到点之后 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 14 讲</div>
+    <div>11 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>闹钟响了，然后呢</div>
+      <h2 class="h-md" data-anim>队列交付，注入，走完整循环</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> queue_processor_loop():
+    <span class="kw">while True</span>:
+        time.sleep(<span class="str">0.2</span>)
+        <span class="kw">if not</span> has_cron_queue():
+            <span class="kw">continue</span>
+        <span class="kw">if not</span> agent_lock.acquire(blocking=<span class="kw">False</span>):
+            <span class="kw">continue</span>    <span class="cmt"># 忙着呢，下一轮再说</span>
+        <span class="kw">try</span>:
+            <span class="kw">if</span> has_cron_queue():
+                run_agent_turn_locked()
+        <span class="kw">finally</span>:
+            agent_lock.release()
+
+<span class="cmt"># agent_loop 里，消费队列就这三行：</span>
+fired = consume_cron_queue()
+<span class="kw">for</span> job <span class="kw">in</span> fired:
+    messages.append({<span class="str">"role"</span>: <span class="str">"user"</span>,
+      <span class="str">"content"</span>: f<span class="str">"[Scheduled] {job.prompt}"</span>})</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">生产、交付、消费三班倒</div>
+        <div class="d">调度线程生产，queue processor 交付，agent_loop 消费——中间只有一条 cron_queue，<span class="hi">谁也不直接调用谁</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">agent_lock 判"忙不忙"</div>
+        <div class="d">循环在跑就抢不到锁，抢不到就 0.2 秒后再来——<span class="hi">绝不打断正在干的活</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">注入的就是一条普通 user 消息</div>
+        <div class="d">[Scheduled] 打头。模型看到它，跟看到你敲的一句话没有任何区别——接下来就是熟悉的完整循环：想、调工具、回填、再想。</div>
+      </div>
+      <div class="callout" data-anim>
+        到点之后没有新机制——<span class="hi">一句 prompt 进上下文，循环就动了。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>队列交付 · 完整循环</div>
+    <div>第 14 讲</div>
+  </div>
+</section>
+
+<!-- ========== S12 任务的增删查 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 14 讲</div>
+    <div>12 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>模型怎么管这张表</div>
+      <h2 class="h-md" data-anim>三个工具：注册、列出、删除</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> schedule_job(cron, prompt,
+                 recurring=<span class="kw">True</span>, durable=<span class="kw">True</span>):
+    err = validate_cron(cron)
+    <span class="kw">if</span> err:
+        <span class="kw">return</span> err   <span class="cmt"># 坏表达式进不了注册表</span>
+    job = CronJob(gen_id(), cron, prompt, ...)
+    scheduled_jobs[job.id] = job
+    <span class="kw">if</span> durable:
+        save_durable_jobs()  <span class="cmt"># 抄一份在磁盘上</span>
+
+<span class="cmt"># 暴露给模型的三个工具：</span>
+<span class="cmt"># schedule_cron — 注册（就是上面这个）</span>
+<span class="cmt"># list_crons    — 列出全部任务</span>
+<span class="cmt"># cancel_cron   — 按 id 删</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">菜单加通讯录，还是第 2 讲那套</div>
+        <div class="d">加就 schedule_cron，看就 list_crons，不要了就 cancel_cron——工具分发零新概念。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">校验挡在门口</div>
+        <div class="d">段数不对、字段写了 "abc"，直接打回。加载 durable 任务时也跳过非法表达式——<span class="hi">一个坏任务不能拖垮启动</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">durable 的本质</div>
+        <div class="d">把注册表抄一份到 .scheduled_tasks.json；重启后 load_durable_jobs 抄回来——<span class="hi">闹钟重新上弦</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        四块积木齐了：CronJob、cron_matches、调度线程、队列交付——下一步把它们串成完整的一天。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>增 · 查 · 删</div>
+    <div>第 14 讲</div>
+  </div>
+</section>
+
+<!-- ========== S13 变化清单 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 14 讲</div>
+    <div>13 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>冷静下来盘一盘</div>
+    <h2 class="h-xl" style="margin-bottom:2.5vh" data-anim>这一讲到底动了什么</h2>
+    <div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">触发方式</div>
+        <div class="v" style="opacity:.55">你敲一句，跑一句</div>
+        <div class="v">调度线程到点自动入队</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">任务载体</div>
+        <div class="v" style="opacity:.55">当场发起，不留底</div>
+        <div class="v">CronJob：cron · prompt · recurring · durable</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">队列</div>
+        <div class="v" style="opacity:.55">background_results</div>
+        <div class="v">+ cron_queue（生产 · 交付 · 消费三班倒）</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">线程</div>
+        <div class="v" style="opacity:.55">后台执行线程</div>
+        <div class="v">+ 调度 daemon（1s 轮询）+ queue processor</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">工具数</div>
+        <div class="v" style="opacity:.55">8 个</div>
+        <div class="v">11 个（+schedule_cron · list_crons · cancel_cron）</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">agent_loop</div>
+        <div class="v" style="opacity:.55">只消费你敲的消息</div>
+        <div class="v">[Scheduled] 一视同仁——循环本体没改</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3.5vh" data-anim>
+      触发从"人推"换成"表推"，执行端一行没动——<span class="hi">调度与执行解耦，说的就是这张表。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>s13 → s14</div>
+    <div>第 14 讲</div>
+  </div>
+</section>
+
+<!-- ========== S14 幕封：进阶 ========== -->
+<section class="slide hero light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 14 讲</div>
+    <div>14 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>教学版到这就跑通了 · 真实 CC 往下还有</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>进阶</h1>
+    <p class="lead" style="max-width:55vw" data-anim>多开几个会话谁来响？进程关了闹钟还在吗？同一分钟五十个任务齐到点怎么办？三个语义，全是真实 CC 给出的答案。</p>
+  </div>
+  <div class="foot">
+    <div>真实 CC 的定时任务</div>
+    <div>第 14 讲</div>
+  </div>
+</section>
+
+<!-- ========== S15 durable vs 会话级 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 14 讲</div>
+    <div>15 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>语义一 · 任务存在哪</div>
+      <h2 class="h-md" data-anim>durable 写文件，session-only 活在内存</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># durable：任务定义写进磁盘</span>
+<span class="cmt"># .claude/scheduled_tasks.json</span>
+{ <span class="str">"tasks"</span>: [
+  { <span class="str">"id"</span>: <span class="str">"abc12345"</span>,
+    <span class="str">"cron"</span>: <span class="str">"0 9 * * *"</span>,
+    <span class="str">"prompt"</span>: <span class="str">"check CI"</span> } ] }
+
+<span class="cmt"># session-only：只活在内存</span>
+STATE.sessionCronTasks  <span class="cmt"># 进程一关就没了</span>
+
+<span class="cmt"># .scheduled_tasks.lock：多开几个 CC，</span>
+<span class="cmt"># 谁持锁谁触发文件任务 —— 防重复响</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">durable 存的是"定义"，不是"调度器"</div>
+        <div class="d">进程关了，json 还在；但看表的线程跟着进程一起停。下次启动 load 回来，闹钟重新上弦。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">想要"应用关了也照跑"？那不归 Agent 管</div>
+        <div class="d">交给系统 crontab 或 systemd timer。<span class="hi">CC 的定时任务是陪 Agent 在线的，不是顶替操作系统</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">锁文件防的是重复触发</div>
+        <div class="d">三个终端三个 CC，同一个 durable 任务只该响一次——持锁的触发，其余各管各的会话任务。教学版单进程单调度器，天然不打架。</div>
+      </div>
+      <div class="callout" data-anim>
+        一句话记住：json 记账，线程看表——<span class="hi">账在人在，线程停了账也只是账</span>。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>存哪 · 谁恢复</div>
+    <div>第 14 讲</div>
+  </div>
+</section>
+
+<!-- ========== S16 5 段与 7 段 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 14 讲</div>
+    <div>16 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>语义二 · 表达式的方言</div>
+      <h2 class="h-md" data-anim>5 段和 7 段，差的是分秒位</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># CC 与 Unix cron：标准 5 段</span>
+<span class="cmt">#   分   时   日   月   星期</span>
+  */10    *    *    *    *    <span class="cmt">每 10 分钟</span>
+
+<span class="cmt"># 另一些平台的 7 段式（Quartz 系）：</span>
+<span class="cmt">#   秒  分  时  日  月  星期  年</span>
+   0  */5   *    *    *    *   *   <span class="cmt">每 5 分钟</span>
+
+<span class="cmt"># 差别就两位：最左多一个"秒"，</span>
+<span class="cmt"># 最右多一个"年"</span>
+
+<span class="cmt"># CC 每秒醒一次看表，但表达式最细</span>
+<span class="cmt"># 只到分钟 —— 秒是检查频率，不是单位</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">用几段，看谁在解析</div>
+        <div class="d">crontab 和 CC 用 5 段；不少云函数定时器、Quartz 系调度器用 7 段。两边方言不一致，<span class="hi">再准的表也是哑的</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">检查频率 ≠ 表达式粒度</div>
+        <div class="d">调度线程每 1000ms 醒一次，但表达式最细只到分钟——同一分钟醒 60 次，靠去重保证只触发一次。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">不支持的别乱写</div>
+        <div class="d">L（月末）、W（最近工作日）、? 这些 Quartz 花活，CC 的解析器不认；时区一律用本地，不做换算。</div>
+      </div>
+      <div class="callout" data-anim>
+        表达式是写的人和解析的人之间的一份契约——<span class="hi">方言对不上，闹钟永远不响。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>5 段 × 7 段</div>
+    <div>第 14 讲</div>
+  </div>
+</section>
+
+<!-- ========== S17 过期与防惊群 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 14 讲</div>
+    <div>17 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>语义三 · 大批量的纪律</div>
+      <h2 class="h-md" data-anim>会过期、有上限、要错峰</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># ① 自动过期</span>
+<span class="cmt"># 周期任务 7 天后过期（可配置，上限 30 天），</span>
+<span class="cmt"># 最后一次触发后自动删除 —— 不留僵尸闹钟</span>
+
+<span class="cmt"># ② 数量上限</span>
+MAX_JOBS = <span class="str">50</span>  <span class="cmt"># 超了报错：先 cancel 再建</span>
+
+<span class="cmt"># ③ 防惊群：30 个任务同一分钟齐到点</span>
+<span class="cmt"># 每个延迟 ≤ 间隔的 10%（上限 15 分钟）</span>
+<span class="cmt"># 延迟量 = 按任务 id 的确定性哈希</span>
+
+<span class="cmt"># ④ 一次性任务踩在 :00 / :30 整点时，</span>
+<span class="cmt"># 最多提前 90 秒触发</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">7 天过期是产品决定，不是技术限制</div>
+        <div class="d">默认你不该拥有永久闹钟——两个月前注册的"每天查 CI"，今天多半没人认了。过期回收，注册表才不会越攒越脏。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">防惊群赚的是稳定</div>
+        <div class="d">30 个任务同一秒齐响，就是 30 个并发 turn——按 id 哈希错峰，<span class="hi">人人迟到一点，谁都不挤</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">确定性哈希值得品</div>
+        <div class="d">不是随机数——重启后错峰顺序一模一样，<span class="hi">行为可预测、可复现、可调试</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        连"提前 90 秒"都有讲究：整点踩得太死，大家全挤在 :00——早一点点，正好错开。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>过期 · 上限 · 抖动</div>
+    <div>第 14 讲</div>
+  </div>
+</section>
+
+<!-- ========== S18 幕封：轮到你跑 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 14 讲</div>
+    <div>18 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>代码看完了</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>轮到你跑</h1>
+    <p class="lead" style="max-width:55vw" data-anim>四个练习热身，然后注册一个每分钟响的闹钟，手离开键盘，亲眼看着它自己动。</p>
+  </div>
+  <div class="foot">
+    <div>动手环节</div>
+    <div>第 14 讲</div>
+  </div>
+</section>
+
+<!-- ========== S19 Try It ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 14 讲</div>
+    <div>19 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>跑教学版 s14</div>
+      <h2 class="h-md" data-anim>四个练习，各看一样东西</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim>cd learn-claude-code
+python s14_cron_scheduler/code.py
+
+<span class="cmt"># 四个练习 prompt：</span>
+<span class="cmt"># ① Schedule a task to print the</span>
+<span class="cmt">#    current date every 2 minutes</span>
+<span class="cmt"># ② List all cron jobs</span>
+<span class="cmt"># ③ Create a one-shot reminder in</span>
+<span class="cmt">#    1 minute to check the build status</span>
+<span class="cmt"># ④ Cancel the recurring job and</span>
+<span class="cmt">#    verify with list_crons</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">① 看翻译</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">你只说了 "every 2 minutes"，注册表里躺着的却是 */2 * * * *——人话进，表达式出</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">② 看清单</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">id、cron、prompt 逐条对上——这就是注册表本表</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">③ 看一次性</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">1 分钟后的 reminder 响一次就没了——recurring=False 触发即删</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">④ 看闭环</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">cancel 之后 list 确认空了——增、查、删走完一圈</div>
+      </div>
+      <div class="callout" data-anim>
+        盯着终端看：不输入任何 prompt，到点它自己冒出 [Scheduled]——<span class="hi">那就是调度线程在工作。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>四个练习</div>
+    <div>第 14 讲</div>
+  </div>
+</section>
+
+<!-- ========== S20 课堂动手 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 14 讲</div>
+    <div>20 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>课堂练习 · 现在轮到你了</div>
+      <h2 class="h-md" data-anim>注册一个每分钟跑的任务，然后什么都不做</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 现在对 Agent 说：</span>
+<span class="out">你：</span>schedule a task to run "date"
+       every minute
+
+<span class="cmt"># 然后手离开键盘，等 60 秒</span>
+
+<span class="cmt"># 预期时间线：</span>
+<span class="cmt">#  0s   schedule_cron 返回 job id</span>
+<span class="cmt">#  ~60s 调度线程命中 * * * * *</span>
+<span class="cmt">#       → cron_queue → 空闲 → 自动执行</span>
+<span class="cmt">#  ~61s 终端冒出 [Scheduled] date</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">这 60 秒你做了什么？什么都没做</div>
+        <div class="d">没敲 prompt、没碰循环——看表的、入队的、领任务的，<span class="hi">全是后台线程在接力</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">对号入座</div>
+        <div class="d">盯着输出说得出：哪一行是调度线程干的、哪一行是 queue processor 干的、哪一行是 agent loop 干的——今天就算学会了。</div>
+      </div>
+      <div class="callout" data-anim>
+        玩够了自己收尾：cancel_cron 删掉它，list_crons 确认——<span class="hi">别留一个每分钟响的闹钟吵一下午。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>等 60 秒 · 手离开键盘</div>
+    <div>第 14 讲</div>
+  </div>
+</section>
+
+<!-- ========== S21 Deep Dive 一 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 14 讲</div>
+    <div>21 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>Deep Dive · 真实源码（一）</div>
+      <h2 class="h-md" data-anim>三个工具，三道开关</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 三个工具（CronCreateTool.ts）</span>
+CronCreate   <span class="cmt"># 注册，上限 MAX_JOBS = 50</span>
+CronDelete   <span class="cmt"># 按 id 删</span>
+CronList     <span class="cmt"># 列出</span>
+
+<span class="cmt"># 能不能用，要过三道开关：</span>
+<span class="cmt"># ① 编译期 feature('AGENT_TRIGGERS')</span>
+<span class="cmt"># ② 灰度   GrowthBook tengu_kairos_cron</span>
+<span class="cmt"># ③ 本地   CLAUDE_CODE_DISABLE_CRON</span>
+
+<span class="cmt"># cronScheduler.ts</span>
+CHECK_INTERVAL_MS = <span class="str">1000</span>  <span class="cmt"># 每秒看表</span>
+<span class="cmt"># chokidar 盯着 scheduled_tasks.json，</span>
+<span class="cmt"># 手改文件也热加载</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">工具不存在，模型就不会"想要"它</div>
+        <div class="d">三道开关全关时，菜单里压根没有 CronCreate。灰度发布连工具清单一起控制——<span class="hi">第 2 讲"菜单决定生成"的又一处实证</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">环境变量是用户的最后一道闸</div>
+        <div class="d">不想让任何会话注册闹钟，export 一个变量就够——比灰度开关更硬，说了算的是你。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">连文件都有人盯</div>
+        <div class="d">chokidar 监视 json——你手动改了文件，调度器热加载。配置不是只读一次的死数据。</div>
+      </div>
+      <div class="callout" data-anim>
+        一个"注册闹钟"，真实系统拆出六个文件：cron.ts、cronTasks.ts、cronTasksLock.ts、useScheduledTasks.ts……<span class="hi">139 行只干"盯文件"这一件事</span>。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>源码：CronCreateTool.ts</div>
+    <div>第 14 讲</div>
+  </div>
+</section>
+
+<!-- ========== S22 Deep Dive 二 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 14 讲</div>
+    <div>22 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>Deep Dive · 真实源码（二）</div>
+      <h2 class="h-md" data-anim>到点不直接跑，先入队</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 触发时，先排进通知队列：</span>
+enqueuePendingNotification(...)
+  priority: <span class="str">'later'</span>       <span class="cmt"># 排队优先级</span>
+  workload: WORKLOAD_CRON   <span class="cmt"># 身份标记</span>
+
+<span class="cmt"># 什么时候消化队列（useQueueProcessor.ts）</span>
+<span class="cmt">#   无进行中 query + 无阻塞 UI + 队列非空</span>
+
+<span class="cmt"># 消化时按优先级交给 handlePromptSubmit()</span>
+<span class="cmt"># （queueProcessor.ts）—— 跟你敲回车</span>
+<span class="cmt"># 走的是同一个入口</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">workload 标记干什么用</div>
+        <div class="d">系统紧张时，cron 出身的活按更低 QoS 排队——到点叫醒重要，但<span class="hi">不该跟你正在等的事抢路</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">'later' 是给谁让路</div>
+        <div class="d">用户刚敲的 prompt 永远排在定时任务前面——<span class="hi">人优先于表，这个顺序写死在队列里</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">跟教学版是同一个思想</div>
+        <div class="d">教学版 agent_lock 判空闲，CC 多看了 UI 状态和优先级——"现在能不能跑"这个判断，越真实越细。</div>
+      </div>
+      <div class="callout" data-anim>
+        到点只解决"发起"。跑起来之后，<span class="hi">第 1 讲的循环、第 13 讲的后台，全都接得上</span>。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>源码：useQueueProcessor.ts</div>
+    <div>第 14 讲</div>
+  </div>
+</section>
+
+<!-- ========== S23 收尾金句 ========== -->
+<section class="slide hero light" data-animate="quote">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 14 讲</div>
+    <div>23 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:78vh">
+    <div class="kicker" data-anim>今天的课，一句话带走</div>
+    <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:4.4vw; line-height:1.25; letter-spacing:-.01em; max-width:80vw">
+      <span data-anim="line" style="display:block">定时任务，</span>
+      <span data-anim="line" style="display:block">就是到点往循环里塞一句话。</span>
+    </blockquote>
+    <div class="meta-row" data-anim style="max-width:80vw">
+      <span class="badge">教学版没做的：锁文件</span><span class="badge">防惊群抖动</span><span class="badge">自动过期</span><span class="badge">多 session 协调</span>
+    </div>
+    <p class="lead" style="max-width:60vw; opacity:.65" data-anim>
+      不过"什么时候跑"到今天才真正讲完——s13 是"现在就跑"，s14 是"到点再跑"，都还是单干的活。活一多，谁先谁后、谁等谁、谁别打扰谁？下一讲 s12 Task System，给 Agent 一个正经的任务清单。
+    </p>
+  </div>
+  <div class="foot">
+    <div>下节课带好会自己醒的 Agent</div>
+    <div>第 14 讲</div>
+  </div>
+</section>
+
+<!-- ========== S24 作业 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 14 讲</div>
+    <div>24 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>最后留五个作业，大约 40 分钟</div>
+    <h2 class="h-xl" data-anim>作业</h2>
+    <div style="margin-top:3.5vh; display:flex; flex-direction:column">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">1</div>
+        <div class="v">【选择 · 送分题】进程重启之后，durable 定时任务为什么还能继续触发？关键在哪一步：是 json 里有定义，还是调度线程没死？</div>
+        <div class="qtag">选择</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">2</div>
+        <div class="v">【简答】cron_matches 里，"日"和"星期"同时受限时为什么取 OR 而不是 AND？举一个用 AND 会永远不触发的具体表达式。</div>
+        <div class="qtag">简答</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">3</div>
+        <div class="v">【简答】调度线程每秒轮询一次，9:00 这个分钟里同一个任务会被命中 60 次。minute_marker 是怎么把 60 次压成 1 次的？如果去掉它、命中就 append，会发生什么？</div>
+        <div class="qtag">简答</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">4</div>
+        <div class="v">【实操】跑通四个练习 + 注册一个每分钟任务观察触发。交作业看两样：到点自动触发时的终端截图（要能看到 [Scheduled]）；cancel 之后 list_crons 确认为空的截图。</div>
+        <div class="qtag">实操</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">5</div>
+        <div class="v">【思考】durable 任务的定义存在 json 里，但看表的线程跟着进程走。哪些活适合交给 Agent 的定时任务，哪些该交给系统 crontab？用"谁在看表"这个标准把边界讲清楚。</div>
+        <div class="qtag">思考</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3vh; max-width:70vw" data-anim>
+      卡住了就把报错贴到课程群，<span class="hi">别一个人闷半小时。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>五道题 · 约 40 分钟</div>
+    <div>第 14 讲</div>
+  </div>
+</section>
+
+<!-- ========== S25 结尾预告 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 14 讲</div>
+    <div>25 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:4.5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>下一讲 · s12</div>
+    <h1 class="h-hero" style="font-size:8vw" data-anim>活和活之间，谁等谁</h1>
+    <p class="lead" style="max-width:58vw" data-anim>
+      后台任务解决"现在就跑"，定时任务解决"到点再跑"——都是单干的活。接下来 Task System：活和活之间怎么排队、怎么依赖、怎么不被互相打断。给 Agent 一个正经的任务清单。
+    </p>
+  </div>
+  <div class="foot">
+    <div>s14 Cron Scheduler · 完</div>
+    <div>— 50 分钟 —</div>
+  </div>
+</section>
+
+
+</div>
+
+<div id="nav"></div>
+
+<script>
+const VS = `attribute vec2 position;void main(){gl_Position=vec4(position,0.0,1.0);}`;
+
+const FS_DARK = `precision highp float;
+uniform vec2 u_resolution;uniform float u_time;uniform vec2 u_mouse;
+vec3 palette(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_resolution.xy;
+  vec2 p=uv*2.0-1.0;p.x*=u_resolution.x/u_resolution.y;
+  vec2 m=u_mouse*2.0-1.0;m.x*=u_resolution.x/u_resolution.y;
+  float md=length(p-m);
+  float mr=sin(md*15.0-u_time*4.0)*exp(-md*3.0);p+=mr*0.08;
+  vec2 p0=p;
+  for(float i=1.0;i<4.0;i++){
+    p.x+=0.1/i*sin(i*3.0*p.y+u_time*0.4)+0.05;
+    p.y+=0.1/i*cos(i*2.0*p.x+u_time*0.3)-0.05;
+  }
+  float r=length(p);float ang=atan(p.y,p.x);
+  vec3 a=vec3(0.12,0.12,0.13);
+  vec3 b=vec3(0.03,0.04,0.05);
+  vec3 c=vec3(1.0,1.0,1.0);
+  vec3 d=vec3(0.1,0.2,0.4);
+  vec3 col=palette(r*1.5+p0.x*0.5+u_time*0.1,a,b,c,d);
+  float disp=sin(r*25.0-u_time*1.5+ang*2.0)*0.5+0.5;
+  col+=vec3(disp*0.015,disp*0.01,disp*0.02);
+  float hi=pow(sin(p.x*4.0+p.y*3.0+u_time)*0.5+0.5,8.0);
+  col+=hi*0.08;
+  vec3 base=vec3(0.05,0.05,0.06);
+  col=mix(base,col,0.85);
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const FS_LIGHT = `precision highp float;
+uniform vec2 u_resolution;uniform float u_time;uniform vec2 u_mouse;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){
+  vec2 i=floor(p),f=fract(p);
+  float a=hash(i),b=hash(i+vec2(1,0));
+  float c=hash(i+vec2(0,1)),d=hash(i+vec2(1,1));
+  vec2 u=f*f*(3.0-2.0*f);
+  return mix(a,b,u.x)+(c-a)*u.y*(1.0-u.x)+(d-b)*u.x*u.y;
+}
+float fbm(vec2 p){
+  float v=0.0,a=0.5;
+  mat2 m=mat2(0.80,0.60,-0.60,0.80);
+  for(int i=0;i<5;i++){v+=a*noise(p);p=m*p*2.02;a*=0.5;}
+  return v;
+}
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_resolution.xy;
+  vec2 p=uv;p.x*=u_resolution.x/u_resolution.y;
+  vec2 m=u_mouse;m.x*=u_resolution.x/u_resolution.y;
+  vec2 md=p-m;float dl=length(md);
+  p+=normalize(md+vec2(0.0001))*exp(-dl*5.0)*0.03;
+  vec2 q=vec2(fbm(p*1.8+u_time*0.07),fbm(p*1.8+vec2(5.2,1.3)+u_time*0.06));
+  vec2 r=vec2(fbm(p*2.0+q*1.3+vec2(1.7,9.2)+u_time*0.05),
+              fbm(p*2.0+q*1.3+vec2(8.3,2.8)+u_time*0.04));
+  float f=fbm(p*2.2+r*1.5);
+  vec3 silverDark=vec3(0.86,0.85,0.84);
+  vec3 paper=vec3(0.955,0.945,0.925);
+  vec3 col=mix(silverDark,paper,f);
+  float ph=r.x*2.2+u_time*0.35;
+  col+=vec3(0.78,0.62,0.92)*sin(ph)*0.055;
+  col+=vec3(0.55,0.72,0.95)*sin(ph*0.8+2.0)*0.05;
+  float hl=smoothstep(0.48,0.92,f);
+  col+=hl*0.06;
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const mouse={x:0.5,y:0.5};
+addEventListener('mousemove',e=>{mouse.x=e.clientX/innerWidth;mouse.y=e.clientY/innerHeight});
+
+function bootGL(canvasId, fsSrc){
+  const canvas=document.getElementById(canvasId);
+  const gl=canvas.getContext('webgl',{alpha:false,antialias:true});
+  if(!gl) return ()=>false;
+  const mk=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);return sh};
+  const prog=gl.createProgram();
+  gl.attachShader(prog,mk(gl.VERTEX_SHADER,VS));
+  gl.attachShader(prog,mk(gl.FRAGMENT_SHADER,fsSrc));
+  gl.linkProgram(prog);gl.useProgram(prog);
+  const buf=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
+  const pos=gl.getAttribLocation(prog,'position');
+  gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+  const lRes=gl.getUniformLocation(prog,'u_resolution');
+  const lT=gl.getUniformLocation(prog,'u_time');
+  const lM=gl.getUniformLocation(prog,'u_mouse');
+  const resize=()=>{
+    const d=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=innerWidth*d;canvas.height=innerHeight*d;
+    gl.viewport(0,0,canvas.width,canvas.height);
+  };
+  addEventListener('resize',resize);resize();
+  return (tSec)=>{
+    gl.uniform2f(lRes,canvas.width,canvas.height);
+    gl.uniform1f(lT,tSec);
+    gl.uniform2f(lM,mouse.x,1-mouse.y);
+    gl.drawArrays(gl.TRIANGLES,0,6);
+    return true;
+  };
+}
+const drawDark=bootGL('bg-dark',FS_DARK);
+const drawLight=bootGL('bg-light',FS_LIGHT);
+const t0=Date.now();
+(function loop(){
+  const t=(Date.now()-t0)/1000;
+  drawDark(t);drawLight(t);
+  requestAnimationFrame(loop);
+})();
+
+const deck=document.getElementById('deck');
+const slides=deck.querySelectorAll('.slide');
+const nav=document.getElementById('nav');
+let idx=0,total=slides.length,lock=false;
+
+deck.style.width=(total*100)+'vw';
+
+slides.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.className='dot';b.dataset.i=i;b.setAttribute('aria-label','Page '+(i+1));
+  b.onclick=()=>go(i);
+  nav.appendChild(b);
+});
+
+function go(n){
+  if(lock)return;
+  idx=Math.max(0,Math.min(total-1,n));
+  deck.style.transform=`translateX(${-idx*100}vw)`;
+  nav.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
+  const el=slides[idx];
+  const th=el.dataset.theme || (el.classList.contains('light')?'light':(el.classList.contains('dark')?'dark':'dark'));
+  document.body.classList.toggle('light-bg',th==='light');
+  if(window.__playSlide) setTimeout(()=>window.__playSlide(idx), 450);
+  lock=true;setTimeout(()=>lock=false,700);
+}
+
+let overviewOn=false;
+const ov=document.createElement('div');
+ov.id='overview';
+ov.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(var(--ink-rgb),.92);backdrop-filter:blur(12px);display:none;overflow-y:auto;padding:4vh 4vw';
+document.body.appendChild(ov);
+
+function buildOverview(){
+  ov.innerHTML='';
+  const grid=document.createElement('div');
+  grid.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:2vh 1.6vw;max-width:90vw;margin:0 auto';
+  slides.forEach((s,i)=>{
+    const card=document.createElement('div');
+    card.style.cssText='cursor:pointer;border-radius:6px;overflow:hidden;border:2px solid '+(i===idx?'rgba(var(--paper-rgb),.8)':'rgba(var(--paper-rgb),.15)')+';transition:border-color .2s';
+    card.onmouseenter=()=>card.style.borderColor='rgba(var(--paper-rgb),.6)';
+    card.onmouseleave=()=>card.style.borderColor=i===idx?'rgba(var(--paper-rgb),.8)':'rgba(var(--paper-rgb),.15)';
+    const wrap=document.createElement('div');
+    wrap.style.cssText='width:100%;aspect-ratio:16/9;overflow:hidden;position:relative;pointer-events:none;background:'+(s.classList.contains('light')?'var(--paper)':'var(--ink)');
+    const clone=s.cloneNode(true);
+    clone.style.cssText='width:100vw;height:100vh;transform:scale('+(1/4.5)+');transform-origin:top left;position:absolute;top:0;left:0;pointer-events:none';
+    wrap.appendChild(clone);
+    const label=document.createElement('div');
+    label.style.cssText='padding:6px 10px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--paper);opacity:.7';
+    label.textContent=(i+1)+' / '+total;
+    card.appendChild(wrap);
+    card.appendChild(label);
+    card.onclick=()=>{toggleOverview();go(i)};
+    grid.appendChild(card);
+  });
+  ov.appendChild(grid);
+}
+
+function toggleOverview(){
+  overviewOn=!overviewOn;
+  if(overviewOn){buildOverview();ov.style.display='block';}
+  else{ov.style.display='none';}
+}
+
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();toggleOverview();return;}
+  if(overviewOn)return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '||e.key==='ArrowDown'){
+    if(window.__pipeAdvance && window.__pipeAdvance()) return;
+    go(idx+1);
+    return;
+  }
+  if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='ArrowUp')go(idx-1);
+  if(e.key==='Home')go(0);
+  if(e.key==='End')go(total-1);
+});
+
+let wheelTO=null,wheelAcc=0;
+addEventListener('wheel',e=>{
+  wheelAcc+=e.deltaY+e.deltaX;
+  if(Math.abs(wheelAcc)>50){
+    if(wheelAcc>0 && window.__pipeAdvance && window.__pipeAdvance()){
+      wheelAcc=0;
+    }else{
+      go(idx+(wheelAcc>0?1:-1));wheelAcc=0;
+    }
+  }
+  clearTimeout(wheelTO);wheelTO=setTimeout(()=>wheelAcc=0,150);
+},{passive:true});
+
+let tx=0,ty=0;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{
+  const dx=(e.changedTouches[0].clientX-tx);
+  const dy=(e.changedTouches[0].clientY-ty);
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){
+    if(dx<0 && window.__pipeAdvance && window.__pipeAdvance()) return;
+    go(idx+(dx<0?1:-1));
+  }
+},{passive:true});
+
+go(0);
+</script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>lucide.createIcons();</script>
+
+<script type="module">
+let motion;
+try {
+  motion = await import('./assets/motion.min.js');
+} catch(e1) {
+  try {
+    motion = await import('https://cdn.jsdelivr.net/npm/motion@11.11.17/+esm');
+  } catch(e2) {
+    console.warn('[motion] local + CDN both failed, disabling animations', e1, e2);
+    document.querySelectorAll('[data-anim]').forEach(el=>{el.style.opacity='1';el.style.transform='none'});
+    document.querySelectorAll('[data-animate="pipeline"] [data-anim]').forEach(el=>el.style.opacity='1');
+  }
+}
+
+if(motion){
+  const { animate, stagger } = motion;
+  document.body.classList.add('motion-ready');
+  const EASE = [.22, 1, .36, 1];
+  const slides = [...document.querySelectorAll('.slide')];
+  let pipeStep = -1;
+  let lastIdx = -1;
+
+  function resetAnims(slide){
+    slide.querySelectorAll('[data-anim]').forEach(el=>{
+      el.style.opacity='';
+      el.style.transform='';
+    });
+  }
+
+  function playSlide(i){
+    const slide = slides[i];
+    if(!slide) return;
+    lastIdx = i;
+    const recipe = slide.dataset.animate || (slide.classList.contains('hero') ? 'hero' : 'cascade');
+
+    if(recipe === 'pipeline'){
+      pipeStep = -1;
+      slide.querySelectorAll('[data-anim]').forEach(el=>{
+        el.style.opacity='0.15';
+        el.style.transform='none';
+      });
+      return;
+    }
+
+    resetAnims(slide);
+    const all = [...slide.querySelectorAll('[data-anim]')];
+    if(!all.length) return;
+
+    if(recipe === 'directional'){
+      const lefts  = all.filter(el=>el.dataset.anim==='left');
+      const divs   = all.filter(el=>el.dataset.anim==='divider');
+      const rights = all.filter(el=>el.dataset.anim==='right');
+      const others = all.filter(el=>!['left','right','divider'].includes(el.dataset.anim));
+      if(others.length) animate(others, {opacity:[0,1], y:[12,0]}, {duration:.6, delay:stagger(.1, {start:.15}), easing:EASE});
+      if(lefts.length)  animate(lefts,  {opacity:[0,1], x:[-24,0]}, {duration:.8, delay:.35, easing:EASE});
+      if(divs.length)   animate(divs,   {opacity:[0,.25]},          {duration:.5, delay:.9});
+      if(rights.length) animate(rights, {opacity:[0,1], x:[24,0]},  {duration:.8, delay:1.0, easing:EASE});
+      return;
+    }
+
+    if(recipe === 'quote'){
+      const lines = all.filter(el=>el.dataset.anim==='line');
+      const others = all.filter(el=>el.dataset.anim!=='line');
+      if(others.length) animate(others, {opacity:[0,1], y:[8,0]},    {duration:.6, delay:stagger(.12, {start:.2}), easing:EASE});
+      if(lines.length)  animate(lines,  {opacity:[.35,1], y:[10,0]}, {duration:.8, delay:stagger(.55, {start:.5}), easing:EASE});
+      return;
+    }
+
+    if(recipe === 'hero'){
+      animate(all, {opacity:[0,1], y:[14,0]}, {duration:.9, delay:stagger(.16, {start:.2}), easing:EASE});
+      return;
+    }
+
+    animate(all, {opacity:[0,1], y:[16,0]}, {duration:.75, delay:stagger(.1, {start:.15}), easing:EASE});
+  }
+
+  function pipeAdvance(){
+    const slide = slides[lastIdx];
+    if(!slide || slide.dataset.animate !== 'pipeline') return false;
+    const steps  = [...slide.querySelectorAll('[data-anim="step"]')];
+    const arrows = [...slide.querySelectorAll('[data-anim="arrow"]')];
+    if(pipeStep >= steps.length - 1) return false;
+    pipeStep++;
+    animate(steps[pipeStep], {opacity:[0.15,1], y:[8,0]}, {duration:.5, easing:EASE});
+    if(pipeStep > 0 && arrows[pipeStep-1]){
+      animate(arrows[pipeStep-1], {opacity:[0.15,.7]}, {duration:.3, delay:.15});
+    }
+    return true;
+  }
+
+  window.__playSlide = playSlide;
+  window.__pipeAdvance = pipeAdvance;
+
+  playSlide(0);
+}
+</script>
+</body>
+</html>

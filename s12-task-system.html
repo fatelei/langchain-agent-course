@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第12讲 · Task System：活和活之间，谁等谁 · Agent 开发课</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* ============ 主题色(靛蓝瓷 Indigo Porcelain) ============ */
+    --ink:#0a1f3d;
+    --ink-rgb:10,31,61;
+    --paper:#f1f3f5;
+    --paper-rgb:241,243,245;
+    --paper-tint:#e4e8ec;
+    --ink-tint:#152a4a;
+
+    /* ============ 字体(跨主题固定) ============ */
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
+    --serif-en:"Playfair Display","Source Serif 4",Georgia,serif;
+    --serif-body-en:"Source Serif 4",Georgia,serif;
+    --serif-zh:"Noto Serif SC",source-han-serif-sc,serif;
+    --sans-zh:"Noto Sans SC",source-han-sans-sc,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font-family:var(--sans-zh);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+
+  canvas.bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block;transition:opacity 1.2s ease}
+  canvas#bg-light{opacity:0}
+  canvas#bg-dark{opacity:1}
+  body.light-bg canvas#bg-light{opacity:1}
+  body.light-bg canvas#bg-dark{opacity:0}
+
+  #deck{position:fixed;inset:0;width:10000vw;height:100vh;display:flex;flex-wrap:nowrap;transition:transform .9s cubic-bezier(.77,0,.175,1);z-index:10;will-change:transform}
+  .slide{width:100vw;height:100vh;flex:0 0 100vw;position:relative;padding:6vh 6vw 10vh 6vw;display:flex;flex-direction:column;overflow:hidden}
+  .slide.light{color:var(--ink);background:var(--paper)}
+  .slide.dark{color:var(--paper);background:var(--ink)}
+
+  .slide::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;transition:background .7s ease}
+  .slide.light::before{background:rgba(var(--paper-rgb),.78);backdrop-filter:blur(3px)}
+  .slide.dark::before{background:rgba(var(--ink-rgb),.78);backdrop-filter:blur(3px)}
+  .slide.hero.light::before{background:rgba(var(--paper-rgb),.16);backdrop-filter:none}
+  .slide.hero.dark::before{background:rgba(var(--ink-rgb),.12);backdrop-filter:none}
+  .slide.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+  .slide.hero.light::after{background:linear-gradient(180deg,rgba(var(--paper-rgb),.28) 0%,rgba(var(--paper-rgb),0) 14%,rgba(var(--paper-rgb),0) 86%,rgba(var(--paper-rgb),.28) 100%)}
+  .slide.hero.dark::after{background:linear-gradient(180deg,rgba(var(--ink-rgb),.32) 0%,rgba(var(--ink-rgb),0) 14%,rgba(var(--ink-rgb),0) 86%,rgba(var(--ink-rgb),.32) 100%)}
+
+  .chrome{display:flex;justify-content:space-between;align-items:flex-start;font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.7}
+  .chrome .left,.chrome .right{display:flex;gap:2.4em;align-items:center}
+  .chrome .sep{width:40px;height:1px;background:currentColor;opacity:.4}
+  .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.55}
+  .foot .title{font-family:var(--serif-zh);font-weight:400;letter-spacing:.05em;text-transform:none;opacity:.75;font-size:13px}
+
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;padding:6px 14px;border:1px solid currentColor;opacity:.85}
+  .rule{width:100%;height:1px;background:currentColor;opacity:.25;margin:3vh 0}
+  .rule.v{width:1px;height:100%;margin:0}
+
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.6;margin-bottom:2.6vh}
+  .display{font-family:var(--serif-en);font-weight:700;font-size:11vw;line-height:.92;letter-spacing:-.025em}
+  .display-zh{font-family:var(--serif-zh);font-weight:700;font-size:7.8vw;line-height:1.04;letter-spacing:-.005em}
+  .h1-zh{font-family:var(--serif-zh);font-weight:700;font-size:4.6vw;line-height:1.12;letter-spacing:-.005em}
+  .h2-zh{font-family:var(--serif-zh);font-weight:600;font-size:3.2vw;line-height:1.2;letter-spacing:0}
+  .h3-zh{font-family:var(--serif-zh);font-weight:500;font-size:1.9vw;line-height:1.35}
+  .body-zh{font-family:var(--sans-zh);font-weight:400;font-size:max(15px,1.22vw);line-height:1.75;opacity:.82;letter-spacing:.01em}
+  .body-serif{font-family:var(--serif-zh);font-weight:400;font-size:max(15px,1.3vw);line-height:1.65;opacity:.88}
+  .lead{font-family:var(--serif-zh);font-weight:400;font-size:1.9vw;line-height:1.4;opacity:.85}
+  .meta{font-family:var(--mono);font-size:max(11px,.88vw);letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+  .big-num{font-family:var(--serif-en);font-weight:800;font-size:10vw;line-height:.85;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .mid-num{font-family:var(--serif-en);font-weight:700;font-size:5.5vw;line-height:.88;letter-spacing:-.02em;font-feature-settings:"tnum"}
+  .ghost{font-family:var(--serif-en);font-weight:900;font-size:34vw;line-height:.8;opacity:.06;letter-spacing:-.04em;position:absolute;font-feature-settings:"tnum"}
+  em{font-style:italic;font-family:var(--serif-en)}
+  .en{font-family:var(--serif-en);font-style:italic;font-weight:500}
+
+  .col{display:flex;flex-direction:column;gap:2.4vh}
+  .row{display:flex;align-items:center;gap:3vw}
+  .grid-6{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:4vw 6vw;flex:1;align-content:center;padding:2vh 0}
+  .grid-9{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3vh 4vw;flex:1;align-content:center}
+  .grid-4{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:4vh 6vw;flex:1;align-content:center}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:4vw;flex:1;align-content:center}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:4vw;flex:1;align-items:center}
+  .split-55{display:grid;grid-template-columns:55fr 45fr;gap:5vw;flex:1;align-items:stretch}
+  .fill{flex:1}
+  .center{align-items:center;justify-content:center;text-align:center}
+  .bottom-left{position:absolute;left:6vw;bottom:9vh;max-width:50vw}
+  .bottom-right{position:absolute;right:6vw;bottom:9vh;max-width:50vw;text-align:right}
+  .top-right{position:absolute;right:6vw;top:6vh;text-align:right}
+
+  .stat{display:flex;flex-direction:column;gap:1vh;align-items:flex-start}
+  .stat .n{font-family:var(--serif-en);font-weight:800;font-size:8vw;line-height:.88;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .stat .l{font-family:var(--sans-zh);font-size:max(13px,1.05vw);opacity:.7;margin-top:1vh;font-weight:400;line-height:1.5}
+  .stat .m{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.5;margin-bottom:.2vh}
+
+  .callout{padding:3vh 2.4vw;border-left:3px solid currentColor;position:relative;font-family:var(--serif-zh);font-size:max(15px,1.2vw);line-height:1.55;opacity:.92}
+  .slide.light .callout{background:rgba(var(--ink-rgb),.05)}
+  .slide.dark .callout{background:rgba(var(--paper-rgb),.06)}
+  .callout .cite{display:block;margin-top:1.6vh;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+  .callout .q-big{font-family:var(--serif-zh);font-weight:600;font-size:max(17px,1.6vw);line-height:1.42}
+
+  .plat{display:flex;flex-direction:column;justify-content:flex-end;padding:2vh 0;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35)}
+  .plat .name{font-family:var(--serif-zh);font-weight:700;font-size:1.8vw;margin-bottom:.6vh}
+  .plat .nb{font-family:var(--serif-en);font-weight:700;font-size:3.2vw;letter-spacing:-.02em;line-height:1;font-feature-settings:"tnum"}
+  .plat .sub{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.55;margin-top:.6vh}
+  .plat .fill{font-family:var(--sans-zh);font-weight:300;font-size:2.4vw;opacity:.28;letter-spacing:-.01em;line-height:1}
+
+  .rowline{display:grid;grid-template-columns:1fr 2fr 1fr;gap:2vw;padding:2.2vh 0;border-top:1px solid currentColor;align-items:center;border-color:rgba(127,127,127,.25)}
+  .rowline:last-child{border-bottom:1px solid currentColor;border-color:rgba(127,127,127,.25)}
+  .rowline .k{font-family:var(--serif-zh);font-weight:700;font-size:1.7vw}
+  .rowline .v{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.2vw);opacity:.85;line-height:1.55}
+  .rowline .m{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;justify-self:end}
+
+  .pillar{display:flex;flex-direction:column;gap:1.8vh}
+  .pillar .ic{font-family:var(--serif-en);font-style:italic;font-size:2.6vw;opacity:.45;font-weight:400}
+  .pillar .ic svg{width:2.8vw;height:2.8vw;stroke-width:1.2;opacity:.7}
+  .pillar .t{font-family:var(--serif-zh);font-weight:700;font-size:2.4vw;line-height:1.1}
+  .pillar .d{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.1vw);opacity:.76;line-height:1.6}
+
+  .sign{font-family:var(--serif-en);font-style:italic;font-weight:500;font-size:2vw;opacity:.7}
+  .hi{position:relative;display:inline}
+  .slide.dark .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--paper-rgb),.15);z-index:-1}
+  .slide.light .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--ink-rgb),.08);z-index:-1}
+
+  .ico{width:1em;height:1em;display:inline-block;vertical-align:-.12em;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+  .ico-lg,.ico-md,.ico-sm{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+  .ico-lg{width:2.6vw;height:2.6vw;stroke-width:1.2;display:inline-block}
+  .ico-md{width:1.8vw;height:1.8vw;stroke-width:1.3;display:inline-block;vertical-align:-.4em}
+  .ico-sm{width:1.1vw;height:1.1vw;stroke-width:1.4;display:inline-block;vertical-align:-.15em;opacity:.7}
+
+  .img-slot{border:1.5px dashed rgba(127,127,127,.4);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1vh;padding:2vh 2vw;font-family:var(--mono);font-size:10px;letter-spacing:.28em;text-transform:uppercase;opacity:.55;position:relative;aspect-ratio:16/9;width:100%;max-height:56vh;margin-inline:auto;box-sizing:border-box}
+  .img-slot::before{content:"";position:absolute;inset:8px;border:1px solid currentColor;opacity:.2}
+  .img-slot .plus{font-size:2vw;font-weight:300;opacity:.5;letter-spacing:0}
+  .img-slot .label{position:relative;z-index:2;text-align:center}
+  .img-slot.r-4x3{aspect-ratio:4/3}
+  .img-slot.r-3x2{aspect-ratio:3/2}
+  .img-slot.r-1x1{aspect-ratio:1/1}
+
+  .frame-img{overflow:hidden;position:relative;background:rgba(0,0,0,.04);box-sizing:border-box;width:100%;border-radius:4px}
+  .slide.dark .frame-img{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
+  .frame-img > img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+  .frame-img.fit-contain > img{object-fit:contain;object-position:center center}
+  .frame-img.r-16x9{aspect-ratio:16/9;max-height:64vh}
+  .frame-img.r-16x10{aspect-ratio:16/10;max-height:56vh}
+  .frame-img.r-4x3{aspect-ratio:4/3;max-height:56vh}
+  .frame-img.r-3x2{aspect-ratio:3/2;max-height:46vh}
+  .frame-img.r-3x4{aspect-ratio:3/4;max-height:60vh}
+  .frame-img.r-1x1{aspect-ratio:1/1;max-height:50vh}
+  .frame-img.h-16{height:16vh}
+  .frame-img.h-18{height:18vh}
+  .frame-img.h-22{height:22vh}
+  .frame-img.h-26{height:26vh}
+  .frame-img.h-28{height:28vh}
+  .frame-cap{display:flex;justify-content:space-between;align-items:baseline;gap:1vw;margin-top:.8vh;font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.72}
+  .frame-cap .pf{font-family:var(--serif-zh);font-weight:600;font-size:max(13px,1vw);letter-spacing:.04em;text-transform:none;opacity:.94}
+  .frame-cap .nb{font-family:var(--serif-en);font-style:italic;font-size:max(15px,1.2vw);letter-spacing:.02em;text-transform:none;opacity:.88}
+  .frame-cap .idx{font-family:var(--mono);opacity:.5}
+  figure.tile{display:flex;flex-direction:column;margin:0;min-width:0}
+  figure.tile > .frame-img{flex:0 0 auto}
+
+  #nav{position:fixed;left:50%;bottom:2.6vh;transform:translateX(-50%);z-index:30;display:flex;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  #nav .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:all .3s ease;border:0;padding:0}
+  #nav .dot:hover{background:rgba(255,255,255,.5);transform:scale(1.15)}
+  #nav .dot.active{background:rgba(255,255,255,.95);width:22px;border-radius:999px}
+  body.light-bg #nav{background:rgba(255,255,255,.25)}
+  body.light-bg #nav .dot{background:rgba(var(--ink-rgb),.25)}
+  body.light-bg #nav .dot.active{background:rgba(var(--ink-rgb),.9)}
+  #hint{position:fixed;bottom:3vh;right:3vw;z-index:30;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.4;mix-blend-mode:difference;color:#aaa}
+
+  .frame{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .frame.grid-2-7-5,
+  .frame.grid-2-6-6,
+  .frame.grid-2-8-4,
+  .frame.grid-3-3,
+  .frame.grid-6{display:grid}
+
+  .h-hero{font-family:var(--serif-zh);font-weight:900;font-size:10vw;line-height:.96;letter-spacing:-.02em}
+  .h-xl{font-family:var(--serif-zh);font-weight:700;font-size:6.2vw;line-height:1.08;letter-spacing:-.01em}
+  .h-sub{font-family:var(--serif-zh);font-weight:500;font-size:3.1vw;line-height:1.25;letter-spacing:0;opacity:.7}
+  .h-md{font-family:var(--serif-zh);font-weight:600;font-size:2.3vw;line-height:1.3}
+  .h-hero-en,.h-xl-en{font-family:var(--serif-en);letter-spacing:-.025em}
+
+  .lead{font-family:var(--serif-zh);font-weight:400;font-size:1.75vw;line-height:1.5;opacity:.86}
+
+  .meta-row{display:flex;gap:1.2em;align-items:baseline;flex-wrap:wrap;font-family:var(--mono);font-size:max(12px,.92vw);letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+
+  .stat-card{display:flex;flex-direction:column;gap:.8vh;align-items:flex-start;padding-top:1.6vh;border-top:1px solid currentColor;border-color:rgba(127,127,127,.3)}
+  .stat-card .stat-label{font-family:var(--mono);font-size:max(10px,.78vw);letter-spacing:.24em;text-transform:uppercase;opacity:.55}
+  .stat-card .stat-nb{font-family:var(--serif-en);font-weight:800;font-size:5.8vw;line-height:.9;letter-spacing:-.03em;font-feature-settings:"tnum";margin-top:.4vh}
+  .stat-card .stat-nb .stat-unit{font-family:var(--serif-zh);font-weight:500;font-size:.38em;letter-spacing:0;opacity:.72;margin-left:.14em}
+  .stat-card .stat-note{font-family:var(--sans-zh);font-weight:400;font-size:max(13px,1.05vw);line-height:1.5;opacity:.72;margin-top:.6vh}
+  .grid-4 .stat-card .stat-nb{font-size:5vw}
+  .grid-3 .stat-card .stat-nb{font-size:6.8vw}
+
+  .pipeline-section{margin-top:4.4vh;padding-top:2.8vh;border-top:1px dashed rgba(127,127,127,.32)}
+  .pipeline-section:first-of-type{border-top:0;padding-top:0;margin-top:3vh}
+  .pipeline-label{font-family:var(--mono);font-size:max(11px,.85vw);letter-spacing:.24em;text-transform:uppercase;opacity:.62;margin-bottom:2.2vh}
+  .pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:1.2vw}
+  .pipeline[data-cols="3"]{grid-template-columns:repeat(3,1fr)}
+  .pipeline[data-cols="4"]{grid-template-columns:repeat(4,1fr)}
+  .pipeline[data-cols="6"]{grid-template-columns:repeat(6,1fr)}
+  .step{display:flex;flex-direction:column;gap:.8vh;padding-top:1.4vh;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35)}
+  .step-nb{font-family:var(--serif-en);font-style:italic;font-weight:500;font-size:1.15vw;opacity:.45}
+  .step-title{font-family:var(--sans-zh);font-weight:700;font-size:1.55vw;letter-spacing:.01em;line-height:1.2}
+  .step-desc{font-family:var(--sans-zh);font-weight:400;font-size:max(12px,.95vw);line-height:1.45;opacity:.72}
+
+  .grid-2-7-5{display:grid;grid-template-columns:7fr 5fr;gap:3vw 4vh;align-items:start}
+  .grid-2-6-6{display:grid;grid-template-columns:1fr 1fr;gap:3vw 4vh;align-items:start}
+  .grid-2-8-4{display:grid;grid-template-columns:8fr 4fr;gap:3vw 4vh;align-items:start}
+  .grid-3-3{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);gap:2.4vh 2vw}
+
+  figure.frame-img{margin:0;display:flex;flex-direction:column;min-width:0}
+  .img-cap{display:block;margin-top:.8vh;font-family:var(--mono);font-size:max(10px,.8vw);letter-spacing:.22em;text-transform:uppercase;opacity:.6}
+  .callout-src{display:block;margin-top:1.6vh;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+
+  .chrome{font-family:var(--mono);font-size:max(11px,.78vw);letter-spacing:.2em;text-transform:uppercase;opacity:.62}
+  .foot{font-family:var(--mono);font-size:max(11px,.78vw);letter-spacing:.18em;text-transform:uppercase;opacity:.5}
+
+  /* ---------- 代码块（课程专用扩展） ---------- */
+  .codeblk{font-family:var(--mono);font-size:max(11px,.82vw);line-height:1.66;background:rgba(var(--ink-rgb),.045);border-left:3px solid currentColor;padding:2vh 1.5vw;border-radius:4px;white-space:pre;overflow:hidden;letter-spacing:0;text-transform:none}
+  .slide.dark .codeblk{background:rgba(var(--paper-rgb),.06)}
+  .codeblk .cmt{opacity:.42}
+  .codeblk .kw{font-weight:600}
+  .codeblk .str{opacity:.85}
+  .codeblk .out{opacity:.62}
+  .code-cap{font-family:var(--mono);font-size:max(10px,.78vw);letter-spacing:.2em;text-transform:uppercase;opacity:.5;margin-bottom:1vh}
+  .qtag{font-family:var(--mono);font-size:max(10px,.8vw);letter-spacing:.22em;text-transform:uppercase;opacity:.62;justify-self:end}
+  .badge{display:inline-block;font-family:var(--mono);font-size:max(11px,.85vw);letter-spacing:.2em;padding:.5vh 1.2vw;border:1px solid currentColor;opacity:.85}
+
+  @media (max-width:900px){
+    .display{font-size:16vw}
+    .display-zh{font-size:12vw}
+    .h1-zh{font-size:7vw}
+    .h-hero{font-size:14vw}
+    .h-xl{font-size:9vw}
+    .pipeline{grid-template-columns:repeat(2,1fr)}
+    .grid-2-7-5,.grid-2-6-6,.grid-2-8-4{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-dark" class="bg"></canvas>
+<canvas id="bg-light" class="bg"></canvas>
+<div id="hint">← → 翻页 · ESC 索引</div>
+
+<div id="deck">
+
+<!-- ========== S1 封面 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 12 讲</div>
+    <div>01 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>第 12 讲 · 50 分钟</div>
+    <h1 class="h-hero" data-anim>Task System</h1>
+    <h2 class="h-sub" data-anim>活和活之间，谁等谁</h2>
+    <p class="lead" style="max-width:64vw" data-anim>
+      第 13、14 讲的后台和定时，解决了"什么时候跑"。今天解决另一半：一堆活摆在一起，谁先动、谁得等、谁挡着谁——把便签升级成一张任务图。
+    </p>
+  </div>
+  <div class="foot">
+    <div>接着第 14 讲的代码往下走</div>
+    <div>第 12 讲</div>
+  </div>
+</section>
+
+<!-- ========== S2 课程地图 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 12 讲</div>
+    <div>02 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>先看看我们走到哪了</div>
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>这门课一共二十讲</h2>
+    <p class="lead" style="margin-bottom:2.5vh" data-anim>上一讲装上了定时触发器，Agent 到点就醒。"什么时候跑"有答案了，今天进最后一组——多智能体平台，第一站：把活排好队。</p>
+    <div class="grid-2-6-6" style="gap:2vh 3vw">
+      <div data-anim>
+        <div class="code-cap">前四组 · 全部学完</div>
+        <div class="codeblk" style="border-left-color:rgba(127,127,127,.4)"><span class="cmt"># 工具与执行</span>
+s01 The Agent Loop       <span class="cmt">已学</span>
+s02 Tool Use             <span class="cmt">已学</span>
+s03 Permission           <span class="cmt">已学</span>
+s04 Hooks                <span class="cmt">已学</span>
+
+<span class="cmt"># 规划与协作</span>
+s05 TodoWrite            <span class="cmt">已学</span>
+s06 Subagent             <span class="cmt">已学</span>
+s07 Skills               <span class="cmt">已学</span>
+s10 System Prompt        <span class="cmt">已学</span>
+s11 Error Recovery       <span class="cmt">已学</span>
+
+<span class="cmt"># 记忆管理</span>
+s08 Context Compact      <span class="cmt">已学</span>
+s09 Memory               <span class="cmt">已学</span></div>
+      </div>
+      <div data-anim>
+        <div class="code-cap">并发 + 多智能体平台</div>
+        <div class="codeblk" style="border-left-color:rgba(127,127,127,.4)"><span class="cmt"># 并发</span>
+s13 Background Tasks     <span class="cmt">已学</span>
+s14 Cron Scheduler       <span class="cmt">已学</span>
+
+<span class="cmt"># 多智能体平台</span>
+s12 Task System          <span class="kw">← 今天</span>
+s15 Agent Teams          <span class="cmt">下一讲</span>
+s16 Team Protocols
+s17 Autonomous Agents
+s18 Worktree Isolation
+s19 MCP Tools
+s20 Comprehensive Agent Turn</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:2.5vh; max-width:74vw" data-anim>
+      第 2 讲那张并发安全表的最后一行还记得吗？TaskCreate——"各写各的任务文件，不冲突"。那句注释今天兑现：<span class="hi">把任务文件打开，看看里面到底是什么。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>二十讲的第 12 讲</div>
+    <div>课程地图</div>
+  </div>
+</section>
+
+<!-- ========== S3 上一讲回顾 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 12 讲</div>
+    <div>03 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>s14 收工时的状态</div>
+      <h2 class="h-md" data-anim>"什么时候跑"，已经有答案了</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 五讲下来，这个 Agent 已经会：</span>
+<span class="cmt">#   到点就跑     ← cron 触发器</span>
+<span class="cmt">#   慢活放后台   ← 后台任务 + 完成通知</span>
+<span class="cmt">#   崩了自己爬   ← 错误恢复</span>
+<span class="cmt">#   关了能接上   ← 压缩 + 记忆</span>
+
+<span class="cmt"># 但有一件事，一直没人管：</span>
+<span class="cmt">#   一堆活摆在一起——</span>
+<span class="cmt">#   谁先？谁后？谁挡着谁？</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">时机解决了，顺序没有</div>
+        <div class="d">后台和定时回答的是"什么时候跑"——几点触发、跑多久不打断主线。至于一堆活里先跑哪个、后跑哪个，前面十几讲一直默认"按清单顺序来"。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">按顺序来，本来就靠不住</div>
+        <div class="d">活和活之间有天然的前后：表没建，接口写了也白写。这个"前后"藏在哪里、谁来把关，今天之前，答案是"没有"。</div>
+      </div>
+      <div class="callout" data-anim>
+        今天进入最后一组：<span class="hi">多智能体平台</span>。第一站，先把活排好队。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>上讲 · s14 Cron Scheduler</div>
+    <div>第 12 讲</div>
+  </div>
+</section>
+
+<!-- ========== S4 问题引入 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 12 讲</div>
+    <div>04 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>问题引入</div>
+      <h2 class="h-md" data-anim>s05 的便签，是一条线上的事</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="out">你：</span>搭个数据库，再写 API，再加测试
+
+<span class="cmt"># s05 的 TodoWrite 会这样记：</span>
+[<span class="out">x</span>] 1. 设计 schema
+[ ] 2. 写 API endpoints
+[ ] 3. 补测试
+
+<span class="cmt"># 然后按清单埋头干：</span>
+<span class="cmt"># 写到 ②，发现 ① 的表根本没建；</span>
+<span class="cmt"># 回头补表，接口签名跟着变；</span>
+<span class="cmt"># 写到 ③，对着改了两轮的 API 重写。</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">便签不编码顺序</div>
+        <div class="d">清单只有"写下来的先后"，没有"谁必须等谁"。② 依赖 ① 建好的表——这层关系在便签里根本不存在，全靠 Agent 现场撞上才知道。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">会话一关，计划就没了</div>
+        <div class="d">TodoWrite 活在会话状态里。上下文一压缩、会话一重启，清单跟着蒸发——第 8、9 讲好不容易让 Agent 能"接上"，接上的却只有记忆，没有这张单子。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">也没有"谁干"</div>
+        <div class="d">一条清单默认全是一个人干。要分工，先得有"这个活归谁、干到哪一步了"的说法。</div>
+      </div>
+      <div class="callout" data-anim>
+        便签够用，前提是：<span class="hi">一个人、一条线、一口气干完</span>。三个条件一破，就需要真正的任务系统。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>一条线，不够了</div>
+    <div>第 12 讲</div>
+  </div>
+</section>
+
+<!-- ========== S5 解决思路 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 12 讲</div>
+    <div>05 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>解法还是朴素</div>
+    <h2 class="h-xl" style="margin-bottom:2.5vh" data-anim>把便签升级成任务图</h2>
+    <div class="grid-3">
+      <div class="pillar" data-anim style="padding:3vh 1.6vw; border-left:3px solid currentColor">
+        <div class="ic">DEPENDS</div>
+        <div class="t" style="font-size:1.7vw">有依赖</div>
+        <div class="d">每个任务带一串 blockedBy——前置任务的 id。活和活之间的顺序，从"清单上的位置"变成"数据里的边"。</div>
+      </div>
+      <div class="pillar" data-anim style="padding:3vh 1.6vw; border-left:3px solid currentColor">
+        <div class="ic">STATE</div>
+        <div class="t" style="font-size:1.7vw">有状态</div>
+        <div class="d">pending / in_progress / completed 三态，外面加一道闸门：前置没全 completed，后面的领不走。</div>
+      </div>
+      <div class="pillar" data-anim style="padding:3vh 1.6vw; border-left:3px solid currentColor">
+        <div class="ic">PERSIST</div>
+        <div class="t" style="font-size:1.7vw">可持久化</div>
+        <div class="d">一个任务一个 JSON 文件，全落进 .tasks/ 目录。会话关了图还在，下次开场 List 一把就捡回来。</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:4vh" data-anim>
+      谁能干谁认领（owner），干完顺手解锁下游——<span class="hi">多 Agent 分工的地基，全在这三句话里。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>有依赖 · 有状态 · 可持久化</div>
+    <div>第 12 讲</div>
+  </div>
+</section>
+
+<!-- ========== S6 幕封：来看实现 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 12 讲</div>
+    <div>06 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>思路讲完了</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>来看实现</h1>
+    <p class="lead" style="max-width:55vw" data-anim>六个字段、五个工具、一个 .tasks/ 目录。先看任务长什么样，再看闸门怎么拦人。</p>
+  </div>
+  <div class="foot">
+    <div>实现部分</div>
+    <div>第 12 讲</div>
+  </div>
+</section>
+
+<!-- ========== S7 任务数据结构 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 12 讲</div>
+    <div>07 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>先看任务长什么样</div>
+      <h2 class="h-md" data-anim>六个字段，撑起一张图</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">@dataclass</span>
+<span class="kw">class</span> Task:
+    id: <span class="kw">str</span>              <span class="cmt"># task_1737..._a3f2</span>
+    subject: <span class="kw">str</span>        <span class="cmt"># 一句话标题</span>
+    description: <span class="kw">str</span>    <span class="cmt"># 干活的细节说明</span>
+    status: <span class="kw">str</span>         <span class="cmt"># pending | in_progress | completed</span>
+    owner: <span class="kw">str</span> | <span class="kw">None</span>   <span class="cmt"># 谁认领的</span>
+    blockedBy: list[<span class="kw">str</span>]   <span class="cmt"># 前置任务 id 列表</span>
+
+<span class="kw">def</span> create_task(subject, description=<span class="str">""</span>,
+                blockedBy=<span class="kw">None</span>) -&gt; Task:
+    task = Task(
+        id=f<span class="str">"task_{int(time.time())}_{random_hex(4)}"</span>,
+        subject=subject, description=description,
+        status=<span class="str">"pending"</span>, owner=<span class="kw">None</span>,
+        blockedBy=blockedBy or [])
+    save_task(task)   <span class="cmt"># 创建即落盘</span>
+    <span class="kw">return</span> task</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">每个字段管一件事</div>
+        <div class="d">id 定位任务，status 说干到哪了，blockedBy 编码顺序，owner 说归谁——subject 和 description 是给人（和上下文）看的说明文。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">blockedBy 是数据，不是逻辑</div>
+        <div class="d">依赖不是代码里的 if，是数据里的边——<span class="hi">加一条依赖，改数据就行，不用改逻辑</span>。id 用时间戳加随机 hex，简单但够用；真实 CC 用递增整数加高水位标记，进阶细讲。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">owner 是留给队友的</div>
+        <div class="d">单 Agent 场景自己填 "agent"；等下一讲队友进场，它是认领凭证——<span class="hi">今天先把位置留出来</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        注意最后那行 save_task——<span class="hi">任务一创建就写进文件</span>，不是等干完才写。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>六个字段</div>
+    <div>第 12 讲</div>
+  </div>
+</section>
+
+<!-- ========== S8 建任务图 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 12 讲</div>
+    <div>08 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>接线</div>
+      <h2 class="h-md" data-anim>四行 create_task，立一张 DAG</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim>schema = create_task(<span class="str">"设计数据库 schema"</span>)
+
+endpoints = create_task(
+    <span class="str">"写 API endpoints"</span>,
+    blockedBy=[schema.id])
+
+tests = create_task(
+    <span class="str">"补测试"</span>,
+    blockedBy=[endpoints.id])
+
+docs = create_task(
+    <span class="str">"写文档"</span>,
+    blockedBy=[schema.id])
+
+<span class="cmt"># 立起来的是一张 DAG：</span>
+<span class="cmt"># schema ──→ endpoints ──→ tests</span>
+<span class="cmt">#    └──────→ docs</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">依赖在创建时一次接好</div>
+        <div class="d">blockedBy 接的是 create_task 返回的 id——先建前置、再建后继，线就接上了。建图这个动作本身，也是靠工具完成的。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">顺序对不对，画出来一目了然</div>
+        <div class="d">endpoints 和 docs 都只等 schema；tests 等 endpoints。谁堵着谁，从"藏在脑子里的规矩"变成了<span class="hi">看得见的一张图</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">教学版没做环检测</div>
+        <div class="d">A 等 B、B 等 A 这种死结，教学版不拦——<span class="hi">建图的人得自己讲规矩</span>。作业第 5 题让你亲手构造一个环，感受一下它怎么卡死。</div>
+      </div>
+      <div class="callout" data-anim>
+        盖房子不能先盖屋顶再打地基——<span class="hi">依赖图就是把这句话写成数据。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>blockedBy 接线</div>
+    <div>第 12 讲</div>
+  </div>
+</section>
+
+<!-- ========== S9 can_start 阻塞判定 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 12 讲</div>
+    <div>09 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>闸门本体</div>
+      <h2 class="h-md" data-anim>can_start：全系统的排程核心</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> can_start(task_id: <span class="kw">str</span>) -&gt; <span class="kw">bool</span>:
+    task = load_task(task_id)
+    <span class="kw">for</span> dep_id <span class="kw">in</span> task.blockedBy:
+        <span class="kw">if not</span> _task_path(dep_id).exists():
+            <span class="kw">return</span> <span class="kw">False</span>  <span class="cmt"># 依赖不存在 = 阻塞</span>
+        dep = load_task(dep_id)
+        <span class="kw">if</span> dep.status != <span class="str">"completed"</span>:
+            <span class="kw">return</span> <span class="kw">False</span>
+    <span class="kw">return</span> <span class="kw">True</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">判定只看一件事</div>
+        <div class="d">所有前置 completed 了吗？不看时间、不看优先级、不看谁顺眼——<span class="hi">blockedBy 全绿才放行</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">不存在的依赖也是阻塞</div>
+        <div class="d">引用错 id 时不崩溃、不跳过，如实返回 False。老规矩：<span class="hi">工具先如实，模型才能如实</span>——引用错了就该被拦下，而不是硬着头皮开工。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">不到二十行，管全场</div>
+        <div class="d">谁能干、谁得等，全由这一个函数说了算。它是认领的前置条件，也是完成时的解锁依据——一扇门，两个方向都用它。</div>
+      </div>
+      <div class="callout" data-anim>
+        上下文口径看这里：list_tasks 的结果进了上下文，<span class="hi">生成才知道下一步能领哪个活、哪些活碰都不能碰</span>。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>can_start · 一道闸门</div>
+    <div>第 12 讲</div>
+  </div>
+</section>
+
+<!-- ========== S10 claim_task 认领 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 12 讲</div>
+    <div>10 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>认领</div>
+      <h2 class="h-md" data-anim>claim_task：过两道闸门才领得走</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> claim_task(task_id, owner=<span class="str">"agent"</span>) -&gt; <span class="kw">str</span>:
+    task = load_task(task_id)
+
+    <span class="cmt"># 闸门一：只有 pending 能领</span>
+    <span class="kw">if</span> task.status != <span class="str">"pending"</span>:
+        <span class="kw">return</span> f<span class="str">"Task {task_id} is {task.status}, cannot claim"</span>
+
+    <span class="cmt"># 闸门二：前置没干完，不开工</span>
+    <span class="kw">if not</span> can_start(task_id):
+        deps = [d <span class="kw">for</span> d <span class="kw">in</span> task.blockedBy
+                <span class="kw">if</span> load_task(d).status != <span class="str">"completed"</span>]
+        <span class="kw">return</span> f<span class="str">"Blocked by: {deps}"</span>
+
+    task.owner = owner
+    task.status = <span class="str">"in_progress"</span>
+    save_task(task)
+    <span class="kw">return</span> f<span class="str">"Claimed {task_id} ({task.subject})"</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">先查状态，再查依赖</div>
+        <div class="d">不是 pending 拒领；前置没全完成拒开工。两道都过了，才动文件——<span class="hi">顺序不能反</span>，先过依赖关再发现被别人领了，白忙。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">回执永远是一句话</div>
+        <div class="d">领成了，说领成了什么；领不成，说被谁挡着——<span class="hi">"Blocked by: [...]"本身就是排程信息</span>，模型看了就知道先去干谁。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">教学版把认领和开工合成一步</div>
+        <div class="d">set owner + in_progress 一口气。真实 CC 的 claimTask 只抢 owner，状态流转归 TaskUpdate 管——Deep Dive 再对账。</div>
+      </div>
+      <div class="callout" data-anim>
+        owner 写进文件的那一刻，这个活就有了主——<span class="hi">单 Agent 时是仪式感，多 Agent 时是产权。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>认领 · 两道闸门</div>
+    <div>第 12 讲</div>
+  </div>
+</section>
+
+<!-- ========== S11 complete_task 完成与解锁 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 12 讲</div>
+    <div>11 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>干完之后</div>
+      <h2 class="h-md" data-anim>complete_task：完成顺手报解锁</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> complete_task(task_id) -&gt; <span class="kw">str</span>:
+    task = load_task(task_id)
+    task.status = <span class="str">"completed"</span>
+    save_task(task)
+
+    <span class="cmt"># 顺手扫一遍：谁被解锁了</span>
+    unblocked = [t.subject <span class="kw">for</span> t <span class="kw">in</span> list_tasks()
+                 <span class="kw">if</span> t.status == <span class="str">"pending"</span>
+                 <span class="kw">and</span> t.blockedBy
+                 <span class="kw">and</span> can_start(t.id)]
+
+    msg = f<span class="str">"Completed {task_id} ({task.subject})"</span>
+    <span class="kw">if</span> unblocked:
+        msg += <span class="str">"\nUnblocked: "</span> + <span class="str">", "</span>.join(unblocked)
+    <span class="kw">return</span> msg
+
+<span class="cmt"># 状态机：两个动作，三个状态</span>
+<span class="cmt"># pending ──claim──→ in_progress ──complete──→ completed</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">Unblocked 是接力棒</div>
+        <div class="d">schema 一完成，endpoints 和 docs 同时解锁——<span class="hi">一个动作，两条路放行</span>。回执直接给结论，模型不用自己遍历全表。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">状态机小得可以背</div>
+        <div class="d">两个动作、三个状态。而且没有回头路——真实 CC 连 in_progress → pending 的 release 都没有：队友被终止，是清 owner、回 pending 等人重新认领，进阶细讲。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">三态没变，变的是外面</div>
+        <div class="d">pending / in_progress / completed 和 s05 一模一样——<span class="hi">升级的从来不是状态本身，是状态外面加的闸门和文件</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        到这里，五个工具里最重的三个讲完了：建、认领、完成。剩下查和列，一页带过。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>干完顺手解锁下游</div>
+    <div>第 12 讲</div>
+  </div>
+</section>
+
+<!-- ========== S12 持久化 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 12 讲</div>
+    <div>12 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>查、列、落盘</div>
+      <h2 class="h-md" data-anim>一个任务，一个 JSON 文件</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim>TASKS_DIR = Path(<span class="str">".tasks"</span>)
+
+<span class="kw">def</span> _task_path(task_id):
+    <span class="kw">return</span> TASKS_DIR / f<span class="str">"{task_id}.json"</span>
+
+<span class="kw">def</span> save_task(task):
+    TASKS_DIR.mkdir(exist_ok=<span class="kw">True</span>)
+    _task_path(task.id).write_text(
+        json.dumps(asdict(task), indent=<span class="str">2</span>))
+
+<span class="kw">def</span> get_task(task_id) -&gt; <span class="kw">str</span>:
+    <span class="cmt"># 全量 JSON：描述、依赖细节都在，</span>
+    <span class="cmt"># 跨会话恢复现场就靠它</span>
+    <span class="kw">return</span> json.dumps(
+        asdict(load_task(task_id)), indent=<span class="str">2</span>)
+
+<span class="cmt"># list_tasks 只给单行摘要，</span>
+<span class="cmt"># get_task 给全量——分工明确</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">互不覆盖，互不锁定</div>
+        <div class="d">一个任务一个文件，改谁写谁——第 2 讲并发安全表最后一行"各写各的任务文件，不冲突"，<span class="hi">说的就是这套存储</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">摘要进上下文，全量备恢复</div>
+        <div class="d">list_tasks 的单行摘要省 token，平时靠它排程；真要恢复现场，get_task 把描述和依赖细节整份读回来——<span class="hi">两张嘴，各喂各的场合</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">跨会话恢复的全过程</div>
+        <div class="d">新会话开场 list_tasks 一把：哪些 pending、哪些被谁挡着，全从磁盘读回来——<span class="hi">计划活得比会话长</span>。这是 s08 压缩那套机制之外的第二条退路。</div>
+      </div>
+      <div class="callout" data-anim>
+        "有依赖、有状态、可持久化"三件事到这全部落地——<span class="hi">教学版加起来不到三百行。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>一个任务一个文件</div>
+    <div>第 12 讲</div>
+  </div>
+</section>
+
+<!-- ========== S13 变化清单 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 12 讲</div>
+    <div>13 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>冷静下来盘一盘</div>
+    <h2 class="h-xl" style="margin-bottom:2.5vh" data-anim>s05 → s12，到底换了什么</h2>
+    <div>
+      <div class="rowline" data-anim style="grid-template-columns:9rem 1fr 1fr; padding:1.5vh 0">
+        <div class="k" style="font-size:1.15vw">定位</div>
+        <div class="v" style="opacity:.55;font-size:max(13px,1.1vw)">当前任务的执行便签</div>
+        <div class="v" style="font-size:max(13px,1.1vw)">可恢复的任务系统</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:9rem 1fr 1fr; padding:1.5vh 0">
+        <div class="k" style="font-size:1.15vw">存储</div>
+        <div class="v" style="opacity:.55;font-size:max(13px,1.1vw)">进程内会话状态</div>
+        <div class="v" style="font-size:max(13px,1.1vw)">.tasks/{id}.json 落盘</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:9rem 1fr 1fr; padding:1.5vh 0">
+        <div class="k" style="font-size:1.15vw">依赖</div>
+        <div class="v" style="opacity:.55;font-size:max(13px,1.1vw)">没有这一栏</div>
+        <div class="v" style="font-size:max(13px,1.1vw)">blockedBy / blocks 任务图</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:9rem 1fr 1fr; padding:1.5vh 0">
+        <div class="k" style="font-size:1.15vw">生命周期</div>
+        <div class="v" style="opacity:.55;font-size:max(13px,1.1vw)">当前会话</div>
+        <div class="v" style="font-size:max(13px,1.1vw)">跨会话保留</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:9rem 1fr 1fr; padding:1.5vh 0">
+        <div class="k" style="font-size:1.15vw">职责</div>
+        <div class="v" style="opacity:.55;font-size:max(13px,1.1vw)">不分谁干</div>
+        <div class="v" style="font-size:max(13px,1.1vw)">owner 认领</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:9rem 1fr 1fr; padding:1.5vh 0">
+        <div class="k" style="font-size:1.15vw">状态</div>
+        <div class="v" style="opacity:.55;font-size:max(13px,1.1vw)">pending / in_progress / completed</div>
+        <div class="v" style="font-size:max(13px,1.1vw)">一样——但外面加了闸门</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:9rem 1fr 1fr; padding:1.5vh 0">
+        <div class="k" style="font-size:1.15vw">粒度</div>
+        <div class="v" style="opacity:.55;font-size:max(13px,1.1vw)">Agent 自己的步骤</div>
+        <div class="v" style="font-size:max(13px,1.1vw)">可认领、可追踪、可解锁的任务</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:2.5vh" data-anim>
+      清单 → 图，会话 → 文件，自己干 → 认领——<span class="hi">三处升级，就是"任务系统"和"便签"的全部差距。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>s05 → s12</div>
+    <div>第 12 讲</div>
+  </div>
+</section>
+
+<!-- ========== S14 幕封：进阶 ========== -->
+<section class="slide hero light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 12 讲</div>
+    <div>14 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>教学版到这为止</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>真实 CC 怎么做</h1>
+    <p class="lead" style="max-width:55vw" data-anim>教学版不到三百行；真实系统光 utils/tasks.ts 一个文件就 862 行。接下来三页，把它拆开看。</p>
+  </div>
+  <div class="foot">
+    <div>进阶 · 真实 CC</div>
+    <div>第 12 讲</div>
+  </div>
+</section>
+
+<!-- ========== S15 两个独立系统 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 12 讲</div>
+    <div>15 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>先纠正一个直觉</div>
+      <h2 class="h-md" data-anim>不是 TodoWrite 的升级，是两个独立系统</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt">// utils/tasks.ts:133</span>
+<span class="kw">if</span> (isTodoV2Enabled()) { ... }
+
+<span class="cmt">// 两套系统并存，按场景切换：</span>
+<span class="cmt">// 交互式会话   → 默认 Tasks（V2）</span>
+<span class="cmt">// 非交互 / SDK → 默认 TodoWrite</span>
+<span class="cmt">// CLAUDE_CODE_ENABLE_TASKS → 强制 Tasks</span>
+
+<span class="cmt">// Tasks 独有、TodoWrite 没有的：</span>
+<span class="cmt">//   文件锁并发保护</span>
+<span class="cmt">//   依赖强制执行（blockedBy 闸门）</span>
+<span class="cmt">//   ownership 认领</span>
+<span class="cmt">//   fs.watch 响应式监听</span>
+<span class="cmt">//   生命周期 hooks</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">用途不同，谁也不替换谁</div>
+        <div class="d">TodoWrite 管"当前会话记步骤"，Tasks 管"给多个 Agent 分活"——一个是自己桌上的便签，一个是团队的任务板，<span class="hi">所以是并存，不是迭代</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">一行开关决定用哪套</div>
+        <div class="d">交互式会话默认新系统，非交互和 SDK 默认老便签；拿不准就 CLAUDE_CODE_ENABLE_TASKS 一刀切。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">五个"独有"对着看</div>
+        <div class="d">文件锁、依赖闸门、认领、watcher、hooks——今天的课在真实系统里的对应物，后面两页逐个拆。</div>
+      </div>
+      <div class="callout" data-anim>
+        s05 没白学——<span class="hi">一个人记步骤，便签还是最快的</span>；要分工，才轮到任务系统。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>两套系统并存</div>
+    <div>第 12 讲</div>
+  </div>
+</section>
+
+<!-- ========== S16 TaskRecord 九字段 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 12 讲</div>
+    <div>16 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>进阶 · 数据结构</div>
+      <h2 class="h-md" data-anim>TaskRecord：全部九个字段</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt">// utils/tasks.ts:76-89</span>
+{
+  id: <span class="str">"12"</span>,             <span class="cmt">// 递增整数，不是时间戳</span>
+  subject: <span class="str">"Fix login bug"</span>,
+  description: <span class="str">"..."</span>,
+  activeForm: <span class="str">"Fixing login bug"</span>,
+  <span class="cmt">//        ↑ in_progress 时转轮里显示的文案</span>
+  owner: <span class="str">"agent-3"</span>,
+  status: <span class="str">"in_progress"</span>,
+  blocks: [<span class="str">"14"</span>, <span class="str">"15"</span>],  <span class="cmt">// 我挡着谁（下游）</span>
+  blockedBy: [<span class="str">"9"</span>],       <span class="cmt">// 谁挡着我（上游）</span>
+  metadata: { ... },      <span class="cmt">// 随手挂的扩展键值</span>
+}
+<span class="cmt">// 落盘：~/.claude/tasks/{taskListId}/{id}.json</span>
+<span class="cmt">// 同目录还有 .highwatermark：记发过的最大 id，</span>
+<span class="cmt">// 删了任务 id 也不复用</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">多出来的三个字段</div>
+        <div class="d">activeForm 喂给转轮文案；blocks 是 blockedBy 的反向索引；metadata 是随手挂扩展的钩子——超时设置、产物路径都往里放。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">blocks 省一次遍历</div>
+        <div class="d">schema 完成时要解锁谁——教学版扫全表，CC 直接查 schema 自己的 blocks 列表。<span class="hi">反向边换掉一次全表扫描</span>，任务一多差别就出来了。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">高水位标记防 id 复用</div>
+        <div class="d">删了任务，id 也不发给新任务——不然旧上下文里一句"task 7 被挡着"，可能<span class="hi">指着一个毫不相干的新活</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        九个字段、一个目录一个文件——教学版砍到六个，<span class="hi">已经是它的诚意减法</span>。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>TaskRecord × 9</div>
+    <div>第 12 讲</div>
+  </div>
+</section>
+
+<!-- ========== S17 claimTask 双重锁 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 12 讲</div>
+    <div>17 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>进阶 · 认领的并发版</div>
+      <h2 class="h-md" data-anim>claimTask：两把锁，锁两个层面</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt">// claimTask()：utils/tasks.ts:541-612</span>
+<span class="cmt">// ① 任务文件锁 proper-lockfile</span>
+<span class="cmt">//    最多重试 30 次，指数退避 5–100ms</span>
+<span class="cmt">//    锁内重读文件 → 防"查时没人、领时有人"</span>
+<span class="cmt">//    依次判：already_claimed</span>
+<span class="cmt">//          / already_resolved</span>
+<span class="cmt">//          / blocked → 都过了才设 owner</span>
+<span class="cmt">// ② 列表级 .lock：原子扫全表，</span>
+<span class="cmt">//    查这个 Agent 还有没有没关的活</span>
+
+<span class="cmt">// 注意：CC 的 claim 只设 owner，</span>
+<span class="cmt">// 状态流转交给 TaskUpdate</span>
+<span class="cmt">// 没有 release：队友被终止 → 清 owner</span>
+<span class="cmt">// → 回 pending，等别人重新认领</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">为什么锁内要重读</div>
+        <div class="d">查完到领成之间隔着时间——那一刻的"没人领"可能早过期了。TOCTOU 的土办法：<span class="hi">查了再动，动之前再查一遍</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">抢不到就如实报</div>
+        <div class="d">already_claimed / already_resolved / blocked——三个失败原因，每个都是回执而不是异常。和教学版那句 "Blocked by" 一脉相承。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">列表级锁管另一件事</div>
+        <div class="d">原子扫全表，看这个 Agent 手上有没有还没关的活——<span class="hi">一个 Agent 同时抱两个活，就是在这里被拦下的</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        没有 release 路径：队友被终止时清 owner、回 pending——<span class="hi">活不丢，换个人接着干。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>claimTask 双重锁</div>
+    <div>第 12 讲</div>
+  </div>
+</section>
+
+<!-- ========== S18 幕封：轮到你跑 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 12 讲</div>
+    <div>18 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>代码看完了</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>轮到你跑</h1>
+    <p class="lead" style="max-width:55vw" data-anim>四个提示词跑一遍教学版，然后手搓一张三任务图，亲眼看看闸门怎么拦人。</p>
+  </div>
+  <div class="foot">
+    <div>动手环节</div>
+    <div>第 12 讲</div>
+  </div>
+</section>
+
+<!-- ========== S19 Try It ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 12 讲</div>
+    <div>19 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>跑教学版 s12</div>
+      <h2 class="h-md" data-anim>四个提示词，各看一样东西</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim>cd learn-claude-code
+python s12_task_system/code.py
+
+<span class="cmt"># 四个提示词：</span>
+<span class="cmt"># ① 创建任务：设置数据库 schema，</span>
+<span class="cmt">#    创建 API endpoints（依赖于 schema），</span>
+<span class="cmt">#    编写测试（依赖于 endpoints），</span>
+<span class="cmt">#    编写文档（依赖于 schema）</span>
+<span class="cmt"># ② List all tasks and their statuses</span>
+<span class="cmt"># ③ Claim the first unblocked task</span>
+<span class="cmt">#    and complete it</span>
+<span class="cmt"># ④ List tasks again — which ones</span>
+<span class="cmt">#    are now unblocked?</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">① 看建图</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">四次 create_task，依赖一次接好——.tasks/ 目录里应该多出四个 JSON 文件</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">② 看全貌</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">list_tasks 的单行摘要：四个 pending，三个被 blockedBy 挡着，一个能领</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">③ 看闸门</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">它认领并完成的应该是 schema——注意它怎么挑出"第一个没被挡的"</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">④ 看解锁</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">完成回执里带 Unblocked；再 list 一次，endpoints 和 docs 是不是同时变"可领"</div>
+      </div>
+      <div class="callout" data-anim>
+        观察重点就两个：<span class="hi">.tasks/ 里有没有冒出 JSON？完成之后，被挡的任务解锁了没有？</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>四个提示词</div>
+    <div>第 12 讲</div>
+  </div>
+</section>
+
+<!-- ========== S20 课堂动手 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 12 讲</div>
+    <div>20 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>课堂练习 · 现在轮到你了</div>
+      <h2 class="h-md" data-anim>手搓一张三任务图，看闸门拦人</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 不开 Agent，直接在文件里手搓三行：</span>
+a = create_task(<span class="str">"抓数据"</span>)
+b = create_task(<span class="str">"清洗"</span>, blockedBy=[a.id])
+c = create_task(<span class="str">"画图"</span>, blockedBy=[b.id])
+
+print(can_start(c.id))  <span class="cmt"># False</span>
+claim_task(a.id)        <span class="cmt"># Claimed task_... (抓数据)</span>
+complete_task(a.id)
+print(can_start(b.id))  <span class="cmt"># True</span>
+print(can_start(c.id))  <span class="cmt"># 还是 False——b 没干完</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">自查 ①</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">c 的 blockedBy 只有 b，为什么 a 没干完它也领不了？——追一遍 can_start 的循环</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">自查 ②</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">complete_task(a.id) 的回执里有 Unblocked 吗？是谁？——画一下这张图的边</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">自查 ③</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">删掉 b 的 JSON 文件，can_start(c.id) 变成什么？——不存在的依赖 = 阻塞</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">自查 ④</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">手改 a 的 JSON 里 status 为 completed，闸门认不认？——它只读文件，不认内存</div>
+      </div>
+      <div class="callout" data-anim>
+        手感目标：blockedBy 是数据，can_start 是闸门——<span class="hi">两者都对上了，这节课就值了。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>三任务图 · 手感</div>
+    <div>第 12 讲</div>
+  </div>
+</section>
+
+<!-- ========== S21 Deep Dive 一：源码地图 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 12 讲</div>
+    <div>21 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>Deep Dive · 真实源码</div>
+      <h2 class="h-md" data-anim>先看地图，再看四个工具</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 真实 CC 的源码地图</span>
+utils/tasks.ts                  <span class="out">862 行</span>  <span class="cmt"># CRUD 核心</span>
+tools/TaskCreateTool/…          <span class="out">138 行</span>
+tools/TaskUpdateTool/…          <span class="out">406 行</span>  <span class="cmt"># 依赖接线在这</span>
+tools/TaskGetTool/…             <span class="out">128 行</span>
+tools/TaskListTool/…            <span class="out">116 行</span>
+hooks/useTaskListWatcher.ts     <span class="out">221 行</span>  <span class="cmt"># fs.watch</span>
+
+<span class="cmt"># TaskCreate 的 schema 只收四个参数：</span>
+<span class="cmt">#   subject / description /</span>
+<span class="cmt">#   activeForm / metadata</span>
+<span class="cmt"># 依赖不在这建——TaskUpdate 的</span>
+<span class="cmt"># addBlocks / addBlockedBy 来接线</span>
+<span class="cmt"># 四个工具全部 isConcurrencySafe: true</span>
+<span class="cmt">#   + shouldDefer: true</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">UpdateTool 最重</div>
+        <div class="d">406 行，比 Create 大三倍——状态流转、依赖接线（addBlocks / addBlockedBy）全在它身上。<span class="hi">建容易，改和管才费代码</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">建和接线分两步</div>
+        <div class="d">教学版 create 时就传 blockedBy，是合理简化——建和接线合一步，好讲。真实系统分开，是因为<span class="hi">依赖常常是干着干着才发现的</span>，建完再补边。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">两个小开关</div>
+        <div class="d">isConcurrencySafe: true——第 2 讲那张表的官方盖章；shouldDefer: true——不抢在回合最前面执行，先让读写文件的正主跑。</div>
+      </div>
+      <div class="callout" data-anim>
+        还有个冷知识：这四个工具的 schema 不在初始 prompt 里，<span class="hi">要 ToolSearch 之后才可见</span>——上下文预算，处处要省。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>源码：utils/tasks.ts 等 6 个文件</div>
+    <div>第 12 讲</div>
+  </div>
+</section>
+
+<!-- ========== S22 Deep Dive 二：任务变文件 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 12 讲</div>
+    <div>22 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>Deep Dive · 设计意图</div>
+      <h2 class="h-md" data-anim>任务变成文件，意味着什么</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt">// useTaskListWatcher：fs.watch 盯任务目录</span>
+<span class="cmt">// 文件一变 → 任务面板实时刷新</span>
+<span class="cmt">// 你在界面里看到的 "4 blocked / 1 ready"，</span>
+<span class="cmt">// 不是某块内存的状态，</span>
+<span class="cmt">// 是磁盘上一堆 JSON 的实时投影</span>
+
+<span class="cmt">// 任务面板的设计说明（原意）：</span>
+<span class="cmt">//   依赖不是要人追着看的箭头，</span>
+<span class="cmt">//   是卡片上一个可见的阻塞标记</span>
+
+<span class="cmt"># 教学版还欠的：</span>
+<span class="cmt">#   环检测 / 文件锁 / watcher / release</span>
+<span class="cmt">#   反向索引 blocks——每条都可做课后扩展</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">界面是磁盘的投影</div>
+        <div class="d">221 行的 watcher 只干一件事：fs.watch 盯着目录，文件一变就推界面。<span class="hi">谁改了文件都一样——面板显示的就是事实</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">依赖是标记，不是箭头</div>
+        <div class="d">官方设计里，依赖关系不该让人追着线条看——它就是卡片上一个可见的阻塞标记。今天教学版的 blockedBy，本质上是同一个东西的裸版。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">计划活得比会话长</div>
+        <div class="d">压缩、重启、换机器，任务文件还在磁盘上——<span class="hi">"可持久化"买回来的就是这个：进度可恢复，谁来了都能接手</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        owner 认领、blockedBy 排程、文件做共享的真相——<span class="hi">多 Agent 分活的基础设施，今天一件不缺了。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>任务变文件</div>
+    <div>第 12 讲</div>
+  </div>
+</section>
+
+<!-- ========== S23 收尾金句 ========== -->
+<section class="slide hero light" data-animate="quote">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 12 讲</div>
+    <div>23 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:78vh">
+    <div class="kicker" data-anim>今天的课，一句话带走</div>
+    <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:4.4vw; line-height:1.25; letter-spacing:-.01em; max-width:80vw">
+      <span data-anim="line" style="display:block">任务写成文件，</span>
+      <span data-anim="line" style="display:block">计划才活得过压缩和重启。</span>
+    </blockquote>
+    <div class="meta-row" data-anim style="max-width:80vw">
+      <span class="badge">教学版没做的：环检测</span><span class="badge">文件锁</span><span class="badge">fs.watch</span><span class="badge">release 路径</span>
+    </div>
+    <p class="lead" style="max-width:60vw; opacity:.65" data-anim>
+      任务图铺好了、闸门装好了，但 owner 字段里填的还全是 "agent"——队里其实一个队友都没有。下一讲 s15 Agent Teams，把队友请进来。
+    </p>
+  </div>
+  <div class="foot">
+    <div>下节课带着三任务图的手感来</div>
+    <div>第 12 讲</div>
+  </div>
+</section>
+
+<!-- ========== S24 作业 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 12 讲</div>
+    <div>24 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>最后留五个作业，大约 40 分钟</div>
+    <h2 class="h-xl" data-anim>作业</h2>
+    <div style="margin-top:3.5vh; display:flex; flex-direction:column">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">1</div>
+        <div class="v">【选择 · 送分题】教学版任务的状态流转顺序是？A. pending → completed → in_progress　B. pending → in_progress → completed　C. in_progress → pending → completed</div>
+        <div class="qtag">选择</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">2</div>
+        <div class="v">【简答】TodoWrite 和任务系统都是"列清单"。说出至少两个信号——出现哪个，就说明便签不够用、必须上任务系统？</div>
+        <div class="qtag">简答</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">3</div>
+        <div class="v">【简答】claim_task 的两道闸门各自防的是什么？如果有个 Agent 绕过 claim、直接把 status 改成 in_progress，会漏掉什么？</div>
+        <div class="qtag">简答</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">4</div>
+        <div class="v">【实操】跑通 Try It 四个提示词 + 课堂三任务图。交作业看两样：.tasks/ 里某个 JSON 的 cat 截图；手工把某个前置任务的 status 改成 completed 后，can_start 返回值变化的截图——验证闸门只认文件、不认内存。</div>
+        <div class="qtag">实操</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">5</div>
+        <div class="v">【思考】教学版没做环检测。构造 A blockedBy B、B blockedBy A，推演 claim 时会发生什么；再想想：环检测该放在 create_task（建的时候拒），还是 can_start（用的时候判）？各自的代价是什么？</div>
+        <div class="qtag">思考</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3vh; max-width:70vw" data-anim>
+      卡住了就把报错贴到课程群，<span class="hi">别一个人闷半小时。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>五道题 · 约 40 分钟</div>
+    <div>第 12 讲</div>
+  </div>
+</section>
+
+<!-- ========== S25 结尾预告 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 12 讲</div>
+    <div>25 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:4.5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>下一讲 · s15</div>
+    <h1 class="h-hero" style="font-size:8vw" data-anim>任务图有了，谁来干活？</h1>
+    <p class="lead" style="max-width:58vw" data-anim>
+      Task System 把活排好队、写进文件、装上闸门——但今天每个 owner 都写着 "agent"。下一讲 Agent Teams：一群队友进场，各领各的活，互相看得见彼此的进度。
+    </p>
+  </div>
+  <div class="foot">
+    <div>s12 Task System · 完</div>
+    <div>— 50 分钟 —</div>
+  </div>
+</section>
+
+
+</div>
+
+<div id="nav"></div>
+
+<script>
+const VS = `attribute vec2 position;void main(){gl_Position=vec4(position,0.0,1.0);}`;
+
+const FS_DARK = `precision highp float;
+uniform vec2 u_resolution;uniform float u_time;uniform vec2 u_mouse;
+vec3 palette(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_resolution.xy;
+  vec2 p=uv*2.0-1.0;p.x*=u_resolution.x/u_resolution.y;
+  vec2 m=u_mouse*2.0-1.0;m.x*=u_resolution.x/u_resolution.y;
+  float md=length(p-m);
+  float mr=sin(md*15.0-u_time*4.0)*exp(-md*3.0);p+=mr*0.08;
+  vec2 p0=p;
+  for(float i=1.0;i<4.0;i++){
+    p.x+=0.1/i*sin(i*3.0*p.y+u_time*0.4)+0.05;
+    p.y+=0.1/i*cos(i*2.0*p.x+u_time*0.3)-0.05;
+  }
+  float r=length(p);float ang=atan(p.y,p.x);
+  vec3 a=vec3(0.12,0.12,0.13);
+  vec3 b=vec3(0.03,0.04,0.05);
+  vec3 c=vec3(1.0,1.0,1.0);
+  vec3 d=vec3(0.1,0.2,0.4);
+  vec3 col=palette(r*1.5+p0.x*0.5+u_time*0.1,a,b,c,d);
+  float disp=sin(r*25.0-u_time*1.5+ang*2.0)*0.5+0.5;
+  col+=vec3(disp*0.015,disp*0.01,disp*0.02);
+  float hi=pow(sin(p.x*4.0+p.y*3.0+u_time)*0.5+0.5,8.0);
+  col+=hi*0.08;
+  vec3 base=vec3(0.05,0.05,0.06);
+  col=mix(base,col,0.85);
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const FS_LIGHT = `precision highp float;
+uniform vec2 u_resolution;uniform float u_time;uniform vec2 u_mouse;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){
+  vec2 i=floor(p),f=fract(p);
+  float a=hash(i),b=hash(i+vec2(1,0));
+  float c=hash(i+vec2(0,1)),d=hash(i+vec2(1,1));
+  vec2 u=f*f*(3.0-2.0*f);
+  return mix(a,b,u.x)+(c-a)*u.y*(1.0-u.x)+(d-b)*u.x*u.y;
+}
+float fbm(vec2 p){
+  float v=0.0,a=0.5;
+  mat2 m=mat2(0.80,0.60,-0.60,0.80);
+  for(int i=0;i<5;i++){v+=a*noise(p);p=m*p*2.02;a*=0.5;}
+  return v;
+}
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_resolution.xy;
+  vec2 p=uv;p.x*=u_resolution.x/u_resolution.y;
+  vec2 m=u_mouse;m.x*=u_resolution.x/u_resolution.y;
+  vec2 md=p-m;float dl=length(md);
+  p+=normalize(md+vec2(0.0001))*exp(-dl*5.0)*0.03;
+  vec2 q=vec2(fbm(p*1.8+u_time*0.07),fbm(p*1.8+vec2(5.2,1.3)+u_time*0.06));
+  vec2 r=vec2(fbm(p*2.0+q*1.3+vec2(1.7,9.2)+u_time*0.05),
+              fbm(p*2.0+q*1.3+vec2(8.3,2.8)+u_time*0.04));
+  float f=fbm(p*2.2+r*1.5);
+  vec3 silverDark=vec3(0.86,0.85,0.84);
+  vec3 paper=vec3(0.955,0.945,0.925);
+  vec3 col=mix(silverDark,paper,f);
+  float ph=r.x*2.2+u_time*0.35;
+  col+=vec3(0.78,0.62,0.92)*sin(ph)*0.055;
+  col+=vec3(0.55,0.72,0.95)*sin(ph*0.8+2.0)*0.05;
+  float hl=smoothstep(0.48,0.92,f);
+  col+=hl*0.06;
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const mouse={x:0.5,y:0.5};
+addEventListener('mousemove',e=>{mouse.x=e.clientX/innerWidth;mouse.y=e.clientY/innerHeight});
+
+function bootGL(canvasId, fsSrc){
+  const canvas=document.getElementById(canvasId);
+  const gl=canvas.getContext('webgl',{alpha:false,antialias:true});
+  if(!gl) return ()=>false;
+  const mk=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);return sh};
+  const prog=gl.createProgram();
+  gl.attachShader(prog,mk(gl.VERTEX_SHADER,VS));
+  gl.attachShader(prog,mk(gl.FRAGMENT_SHADER,fsSrc));
+  gl.linkProgram(prog);gl.useProgram(prog);
+  const buf=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
+  const pos=gl.getAttribLocation(prog,'position');
+  gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+  const lRes=gl.getUniformLocation(prog,'u_resolution');
+  const lT=gl.getUniformLocation(prog,'u_time');
+  const lM=gl.getUniformLocation(prog,'u_mouse');
+  const resize=()=>{
+    const d=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=innerWidth*d;canvas.height=innerHeight*d;
+    gl.viewport(0,0,canvas.width,canvas.height);
+  };
+  addEventListener('resize',resize);resize();
+  return (tSec)=>{
+    gl.uniform2f(lRes,canvas.width,canvas.height);
+    gl.uniform1f(lT,tSec);
+    gl.uniform2f(lM,mouse.x,1-mouse.y);
+    gl.drawArrays(gl.TRIANGLES,0,6);
+    return true;
+  };
+}
+const drawDark=bootGL('bg-dark',FS_DARK);
+const drawLight=bootGL('bg-light',FS_LIGHT);
+const t0=Date.now();
+(function loop(){
+  const t=(Date.now()-t0)/1000;
+  drawDark(t);drawLight(t);
+  requestAnimationFrame(loop);
+})();
+
+const deck=document.getElementById('deck');
+const slides=deck.querySelectorAll('.slide');
+const nav=document.getElementById('nav');
+let idx=0,total=slides.length,lock=false;
+
+deck.style.width=(total*100)+'vw';
+
+slides.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.className='dot';b.dataset.i=i;b.setAttribute('aria-label','Page '+(i+1));
+  b.onclick=()=>go(i);
+  nav.appendChild(b);
+});
+
+function go(n){
+  if(lock)return;
+  idx=Math.max(0,Math.min(total-1,n));
+  deck.style.transform=`translateX(${-idx*100}vw)`;
+  nav.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
+  const el=slides[idx];
+  const th=el.dataset.theme || (el.classList.contains('light')?'light':(el.classList.contains('dark')?'dark':'dark'));
+  document.body.classList.toggle('light-bg',th==='light');
+  if(window.__playSlide) setTimeout(()=>window.__playSlide(idx), 450);
+  lock=true;setTimeout(()=>lock=false,700);
+}
+
+let overviewOn=false;
+const ov=document.createElement('div');
+ov.id='overview';
+ov.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(var(--ink-rgb),.92);backdrop-filter:blur(12px);display:none;overflow-y:auto;padding:4vh 4vw';
+document.body.appendChild(ov);
+
+function buildOverview(){
+  ov.innerHTML='';
+  const grid=document.createElement('div');
+  grid.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:2vh 1.6vw;max-width:90vw;margin:0 auto';
+  slides.forEach((s,i)=>{
+    const card=document.createElement('div');
+    card.style.cssText='cursor:pointer;border-radius:6px;overflow:hidden;border:2px solid '+(i===idx?'rgba(var(--paper-rgb),.8)':'rgba(var(--paper-rgb),.15)')+';transition:border-color .2s';
+    card.onmouseenter=()=>card.style.borderColor='rgba(var(--paper-rgb),.6)';
+    card.onmouseleave=()=>card.style.borderColor=i===idx?'rgba(var(--paper-rgb),.8)':'rgba(var(--paper-rgb),.15)';
+    const wrap=document.createElement('div');
+    wrap.style.cssText='width:100%;aspect-ratio:16/9;overflow:hidden;position:relative;pointer-events:none;background:'+(s.classList.contains('light')?'var(--paper)':'var(--ink)');
+    const clone=s.cloneNode(true);
+    clone.style.cssText='width:100vw;height:100vh;transform:scale('+(1/4.5)+');transform-origin:top left;position:absolute;top:0;left:0;pointer-events:none';
+    wrap.appendChild(clone);
+    const label=document.createElement('div');
+    label.style.cssText='padding:6px 10px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--paper);opacity:.7';
+    label.textContent=(i+1)+' / '+total;
+    card.appendChild(wrap);
+    card.appendChild(label);
+    card.onclick=()=>{toggleOverview();go(i)};
+    grid.appendChild(card);
+  });
+  ov.appendChild(grid);
+}
+
+function toggleOverview(){
+  overviewOn=!overviewOn;
+  if(overviewOn){buildOverview();ov.style.display='block';}
+  else{ov.style.display='none';}
+}
+
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();toggleOverview();return;}
+  if(overviewOn)return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '||e.key==='ArrowDown'){
+    if(window.__pipeAdvance && window.__pipeAdvance()) return;
+    go(idx+1);
+    return;
+  }
+  if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='ArrowUp')go(idx-1);
+  if(e.key==='Home')go(0);
+  if(e.key==='End')go(total-1);
+});
+
+let wheelTO=null,wheelAcc=0;
+addEventListener('wheel',e=>{
+  wheelAcc+=e.deltaY+e.deltaX;
+  if(Math.abs(wheelAcc)>50){
+    if(wheelAcc>0 && window.__pipeAdvance && window.__pipeAdvance()){
+      wheelAcc=0;
+    }else{
+      go(idx+(wheelAcc>0?1:-1));wheelAcc=0;
+    }
+  }
+  clearTimeout(wheelTO);wheelTO=setTimeout(()=>wheelAcc=0,150);
+},{passive:true});
+
+let tx=0,ty=0;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{
+  const dx=(e.changedTouches[0].clientX-tx);
+  const dy=(e.changedTouches[0].clientY-ty);
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){
+    if(dx<0 && window.__pipeAdvance && window.__pipeAdvance()) return;
+    go(idx+(dx<0?1:-1));
+  }
+},{passive:true});
+
+go(0);
+</script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>lucide.createIcons();</script>
+
+<script type="module">
+let motion;
+try {
+  motion = await import('./assets/motion.min.js');
+} catch(e1) {
+  try {
+    motion = await import('https://cdn.jsdelivr.net/npm/motion@11.11.17/+esm');
+  } catch(e2) {
+    console.warn('[motion] local + CDN both failed, disabling animations', e1, e2);
+    document.querySelectorAll('[data-anim]').forEach(el=>{el.style.opacity='1';el.style.transform='none'});
+    document.querySelectorAll('[data-animate="pipeline"] [data-anim]').forEach(el=>el.style.opacity='1');
+  }
+}
+
+if(motion){
+  const { animate, stagger } = motion;
+  document.body.classList.add('motion-ready');
+  const EASE = [.22, 1, .36, 1];
+  const slides = [...document.querySelectorAll('.slide')];
+  let pipeStep = -1;
+  let lastIdx = -1;
+
+  function resetAnims(slide){
+    slide.querySelectorAll('[data-anim]').forEach(el=>{
+      el.style.opacity='';
+      el.style.transform='';
+    });
+  }
+
+  function playSlide(i){
+    const slide = slides[i];
+    if(!slide) return;
+    lastIdx = i;
+    const recipe = slide.dataset.animate || (slide.classList.contains('hero') ? 'hero' : 'cascade');
+
+    if(recipe === 'pipeline'){
+      pipeStep = -1;
+      slide.querySelectorAll('[data-anim]').forEach(el=>{
+        el.style.opacity='0.15';
+        el.style.transform='none';
+      });
+      return;
+    }
+
+    resetAnims(slide);
+    const all = [...slide.querySelectorAll('[data-anim]')];
+    if(!all.length) return;
+
+    if(recipe === 'directional'){
+      const lefts  = all.filter(el=>el.dataset.anim==='left');
+      const divs   = all.filter(el=>el.dataset.anim==='divider');
+      const rights = all.filter(el=>el.dataset.anim==='right');
+      const others = all.filter(el=>!['left','right','divider'].includes(el.dataset.anim));
+      if(others.length) animate(others, {opacity:[0,1], y:[12,0]}, {duration:.6, delay:stagger(.1, {start:.15}), easing:EASE});
+      if(lefts.length)  animate(lefts,  {opacity:[0,1], x:[-24,0]}, {duration:.8, delay:.35, easing:EASE});
+      if(divs.length)   animate(divs,   {opacity:[0,.25]},          {duration:.5, delay:.9});
+      if(rights.length) animate(rights, {opacity:[0,1], x:[24,0]},  {duration:.8, delay:1.0, easing:EASE});
+      return;
+    }
+
+    if(recipe === 'quote'){
+      const lines = all.filter(el=>el.dataset.anim==='line');
+      const others = all.filter(el=>el.dataset.anim!=='line');
+      if(others.length) animate(others, {opacity:[0,1], y:[8,0]},    {duration:.6, delay:stagger(.12, {start:.2}), easing:EASE});
+      if(lines.length)  animate(lines,  {opacity:[.35,1], y:[10,0]}, {duration:.8, delay:stagger(.55, {start:.5}), easing:EASE});
+      return;
+    }
+
+    if(recipe === 'hero'){
+      animate(all, {opacity:[0,1], y:[14,0]}, {duration:.9, delay:stagger(.16, {start:.2}), easing:EASE});
+      return;
+    }
+
+    animate(all, {opacity:[0,1], y:[16,0]}, {duration:.75, delay:stagger(.1, {start:.15}), easing:EASE});
+  }
+
+  function pipeAdvance(){
+    const slide = slides[lastIdx];
+    if(!slide || slide.dataset.animate !== 'pipeline') return false;
+    const steps  = [...slide.querySelectorAll('[data-anim="step"]')];
+    const arrows = [...slide.querySelectorAll('[data-anim="arrow"]')];
+    if(pipeStep >= steps.length - 1) return false;
+    pipeStep++;
+    animate(steps[pipeStep], {opacity:[0.15,1], y:[8,0]}, {duration:.5, easing:EASE});
+    if(pipeStep > 0 && arrows[pipeStep-1]){
+      animate(arrows[pipeStep-1], {opacity:[0.15,.7]}, {duration:.3, delay:.15});
+    }
+    return true;
+  }
+
+  window.__playSlide = playSlide;
+  window.__pipeAdvance = pipeAdvance;
+
+  playSlide(0);
+}
+</script>
+</body>
+</html>

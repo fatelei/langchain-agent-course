@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第15讲 · Agent Teams：一个不够，就组一支队伍 · Agent 开发课</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* ============ 主题色(靛蓝瓷 Indigo Porcelain) ============ */
+    --ink:#0a1f3d;
+    --ink-rgb:10,31,61;
+    --paper:#f1f3f5;
+    --paper-rgb:241,243,245;
+    --paper-tint:#e4e8ec;
+    --ink-tint:#152a4a;
+
+    /* ============ 字体(跨主题固定) ============ */
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
+    --serif-en:"Playfair Display","Source Serif 4",Georgia,serif;
+    --serif-body-en:"Source Serif 4",Georgia,serif;
+    --serif-zh:"Noto Serif SC",source-han-serif-sc,serif;
+    --sans-zh:"Noto Sans SC",source-han-sans-sc,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font-family:var(--sans-zh);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+
+  canvas.bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block;transition:opacity 1.2s ease}
+  canvas#bg-light{opacity:0}
+  canvas#bg-dark{opacity:1}
+  body.light-bg canvas#bg-light{opacity:1}
+  body.light-bg canvas#bg-dark{opacity:0}
+
+  #deck{position:fixed;inset:0;width:10000vw;height:100vh;display:flex;flex-wrap:nowrap;transition:transform .9s cubic-bezier(.77,0,.175,1);z-index:10;will-change:transform}
+  .slide{width:100vw;height:100vh;flex:0 0 100vw;position:relative;padding:6vh 6vw 10vh 6vw;display:flex;flex-direction:column;overflow:hidden}
+  .slide.light{color:var(--ink);background:var(--paper)}
+  .slide.dark{color:var(--paper);background:var(--ink)}
+
+  .slide::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;transition:background .7s ease}
+  .slide.light::before{background:rgba(var(--paper-rgb),.78);backdrop-filter:blur(3px)}
+  .slide.dark::before{background:rgba(var(--ink-rgb),.78);backdrop-filter:blur(3px)}
+  .slide.hero.light::before{background:rgba(var(--paper-rgb),.16);backdrop-filter:none}
+  .slide.hero.dark::before{background:rgba(var(--ink-rgb),.12);backdrop-filter:none}
+  .slide.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+  .slide.hero.light::after{background:linear-gradient(180deg,rgba(var(--paper-rgb),.28) 0%,rgba(var(--paper-rgb),0) 14%,rgba(var(--paper-rgb),0) 86%,rgba(var(--paper-rgb),.28) 100%)}
+  .slide.hero.dark::after{background:linear-gradient(180deg,rgba(var(--ink-rgb),.32) 0%,rgba(var(--ink-rgb),0) 14%,rgba(var(--ink-rgb),0) 86%,rgba(var(--ink-rgb),.32) 100%)}
+
+  .chrome{display:flex;justify-content:space-between;align-items:flex-start;font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.7}
+  .chrome .left,.chrome .right{display:flex;gap:2.4em;align-items:center}
+  .chrome .sep{width:40px;height:1px;background:currentColor;opacity:.4}
+  .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.55}
+  .foot .title{font-family:var(--serif-zh);font-weight:400;letter-spacing:.05em;text-transform:none;opacity:.75;font-size:13px}
+
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;padding:6px 14px;border:1px solid currentColor;opacity:.85}
+  .rule{width:100%;height:1px;background:currentColor;opacity:.25;margin:3vh 0}
+  .rule.v{width:1px;height:100%;margin:0}
+
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.6;margin-bottom:2.6vh}
+  .display{font-family:var(--serif-en);font-weight:700;font-size:11vw;line-height:.92;letter-spacing:-.025em}
+  .display-zh{font-family:var(--serif-zh);font-weight:700;font-size:7.8vw;line-height:1.04;letter-spacing:-.005em}
+  .h1-zh{font-family:var(--serif-zh);font-weight:700;font-size:4.6vw;line-height:1.12;letter-spacing:-.005em}
+  .h2-zh{font-family:var(--serif-zh);font-weight:600;font-size:3.2vw;line-height:1.2;letter-spacing:0}
+  .h3-zh{font-family:var(--serif-zh);font-weight:500;font-size:1.9vw;line-height:1.35}
+  .body-zh{font-family:var(--sans-zh);font-weight:400;font-size:max(15px,1.22vw);line-height:1.75;opacity:.82;letter-spacing:.01em}
+  .body-serif{font-family:var(--serif-zh);font-weight:400;font-size:max(15px,1.3vw);line-height:1.65;opacity:.88}
+  .lead{font-family:var(--serif-zh);font-weight:400;font-size:1.9vw;line-height:1.4;opacity:.85}
+  .meta{font-family:var(--mono);font-size:max(11px,.88vw);letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+  .big-num{font-family:var(--serif-en);font-weight:800;font-size:10vw;line-height:.85;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .mid-num{font-family:var(--serif-en);font-weight:700;font-size:5.5vw;line-height:.88;letter-spacing:-.02em;font-feature-settings:"tnum"}
+  .ghost{font-family:var(--serif-en);font-weight:900;font-size:34vw;line-height:.8;opacity:.06;letter-spacing:-.04em;position:absolute;font-feature-settings:"tnum"}
+  em{font-style:italic;font-family:var(--serif-en)}
+  .en{font-family:var(--serif-en);font-style:italic;font-weight:500}
+
+  .col{display:flex;flex-direction:column;gap:2.4vh}
+  .row{display:flex;align-items:center;gap:3vw}
+  .grid-6{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:4vw 6vw;flex:1;align-content:center;padding:2vh 0}
+  .grid-9{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3vh 4vw;flex:1;align-content:center}
+  .grid-4{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:4vh 6vw;flex:1;align-content:center}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:4vw;flex:1;align-content:center}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:4vw;flex:1;align-items:center}
+  .split-55{display:grid;grid-template-columns:55fr 45fr;gap:5vw;flex:1;align-items:stretch}
+  .fill{flex:1}
+  .center{align-items:center;justify-content:center;text-align:center}
+  .bottom-left{position:absolute;left:6vw;bottom:9vh;max-width:50vw}
+  .bottom-right{position:absolute;right:6vw;bottom:9vh;max-width:50vw;text-align:right}
+  .top-right{position:absolute;right:6vw;top:6vh;text-align:right}
+
+  .stat{display:flex;flex-direction:column;gap:1vh;align-items:flex-start}
+  .stat .n{font-family:var(--serif-en);font-weight:800;font-size:8vw;line-height:.88;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .stat .l{font-family:var(--sans-zh);font-size:max(13px,1.05vw);opacity:.7;margin-top:1vh;font-weight:400;line-height:1.5}
+  .stat .m{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.5;margin-bottom:.2vh}
+
+  .callout{padding:3vh 2.4vw;border-left:3px solid currentColor;position:relative;font-family:var(--serif-zh);font-size:max(15px,1.2vw);line-height:1.55;opacity:.92}
+  .slide.light .callout{background:rgba(var(--ink-rgb),.05)}
+  .slide.dark .callout{background:rgba(var(--paper-rgb),.06)}
+  .callout .cite{display:block;margin-top:1.6vh;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+  .callout .q-big{font-family:var(--serif-zh);font-weight:600;font-size:max(17px,1.6vw);line-height:1.42}
+
+  .plat{display:flex;flex-direction:column;justify-content:flex-end;padding:2vh 0;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35)}
+  .plat .name{font-family:var(--serif-zh);font-weight:700;font-size:1.8vw;margin-bottom:.6vh}
+  .plat .nb{font-family:var(--serif-en);font-weight:700;font-size:3.2vw;letter-spacing:-.02em;line-height:1;font-feature-settings:"tnum"}
+  .plat .sub{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.55;margin-top:.6vh}
+  .plat .fill{font-family:var(--sans-zh);font-weight:300;font-size:2.4vw;opacity:.28;letter-spacing:-.01em;line-height:1}
+
+  .rowline{display:grid;grid-template-columns:1fr 2fr 1fr;gap:2vw;padding:2.2vh 0;border-top:1px solid currentColor;align-items:center;border-color:rgba(127,127,127,.25)}
+  .rowline:last-child{border-bottom:1px solid currentColor;border-color:rgba(127,127,127,.25)}
+  .rowline .k{font-family:var(--serif-zh);font-weight:700;font-size:1.7vw}
+  .rowline .v{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.2vw);opacity:.85;line-height:1.55}
+  .rowline .m{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;justify-self:end}
+
+  .pillar{display:flex;flex-direction:column;gap:1.8vh}
+  .pillar .ic{font-family:var(--serif-en);font-style:italic;font-size:2.6vw;opacity:.45;font-weight:400}
+  .pillar .ic svg{width:2.8vw;height:2.8vw;stroke-width:1.2;opacity:.7}
+  .pillar .t{font-family:var(--serif-zh);font-weight:700;font-size:2.4vw;line-height:1.1}
+  .pillar .d{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.1vw);opacity:.76;line-height:1.6}
+
+  .sign{font-family:var(--serif-en);font-style:italic;font-weight:500;font-size:2vw;opacity:.7}
+  .hi{position:relative;display:inline}
+  .slide.dark .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--paper-rgb),.15);z-index:-1}
+  .slide.light .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--ink-rgb),.08);z-index:-1}
+
+  .ico{width:1em;height:1em;display:inline-block;vertical-align:-.12em;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+  .ico-lg,.ico-md,.ico-sm{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+  .ico-lg{width:2.6vw;height:2.6vw;stroke-width:1.2;display:inline-block}
+  .ico-md{width:1.8vw;height:1.8vw;stroke-width:1.3;display:inline-block;vertical-align:-.4em}
+  .ico-sm{width:1.1vw;height:1.1vw;stroke-width:1.4;display:inline-block;vertical-align:-.15em;opacity:.7}
+
+  .img-slot{border:1.5px dashed rgba(127,127,127,.4);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1vh;padding:2vh 2vw;font-family:var(--mono);font-size:10px;letter-spacing:.28em;text-transform:uppercase;opacity:.55;position:relative;aspect-ratio:16/9;width:100%;max-height:56vh;margin-inline:auto;box-sizing:border-box}
+  .img-slot::before{content:"";position:absolute;inset:8px;border:1px solid currentColor;opacity:.2}
+  .img-slot .plus{font-size:2vw;font-weight:300;opacity:.5;letter-spacing:0}
+  .img-slot .label{position:relative;z-index:2;text-align:center}
+  .img-slot.r-4x3{aspect-ratio:4/3}
+  .img-slot.r-3x2{aspect-ratio:3/2}
+  .img-slot.r-1x1{aspect-ratio:1/1}
+
+  .frame-img{overflow:hidden;position:relative;background:rgba(0,0,0,.04);box-sizing:border-box;width:100%;border-radius:4px}
+  .slide.dark .frame-img{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
+  .frame-img > img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+  .frame-img.fit-contain > img{object-fit:contain;object-position:center center}
+  .frame-img.r-16x9{aspect-ratio:16/9;max-height:64vh}
+  .frame-img.r-16x10{aspect-ratio:16/10;max-height:56vh}
+  .frame-img.r-4x3{aspect-ratio:4/3;max-height:56vh}
+  .frame-img.r-3x2{aspect-ratio:3/2;max-height:46vh}
+  .frame-img.r-3x4{aspect-ratio:3/4;max-height:60vh}
+  .frame-img.r-1x1{aspect-ratio:1/1;max-height:50vh}
+  .frame-img.h-16{height:16vh}
+  .frame-img.h-18{height:18vh}
+  .frame-img.h-22{height:22vh}
+  .frame-img.h-26{height:26vh}
+  .frame-img.h-28{height:28vh}
+  .frame-cap{display:flex;justify-content:space-between;align-items:baseline;gap:1vw;margin-top:.8vh;font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.72}
+  .frame-cap .pf{font-family:var(--serif-zh);font-weight:600;font-size:max(13px,1vw);letter-spacing:.04em;text-transform:none;opacity:.94}
+  .frame-cap .nb{font-family:var(--serif-en);font-style:italic;font-size:max(15px,1.2vw);letter-spacing:.02em;text-transform:none;opacity:.88}
+  .frame-cap .idx{font-family:var(--mono);opacity:.5}
+  figure.tile{display:flex;flex-direction:column;margin:0;min-width:0}
+  figure.tile > .frame-img{flex:0 0 auto}
+
+  #nav{position:fixed;left:50%;bottom:2.6vh;transform:translateX(-50%);z-index:30;display:flex;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  #nav .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:all .3s ease;border:0;padding:0}
+  #nav .dot:hover{background:rgba(255,255,255,.5);transform:scale(1.15)}
+  #nav .dot.active{background:rgba(255,255,255,.95);width:22px;border-radius:999px}
+  body.light-bg #nav{background:rgba(255,255,255,.25)}
+  body.light-bg #nav .dot{background:rgba(var(--ink-rgb),.25)}
+  body.light-bg #nav .dot.active{background:rgba(var(--ink-rgb),.9)}
+  #hint{position:fixed;bottom:3vh;right:3vw;z-index:30;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.4;mix-blend-mode:difference;color:#aaa}
+
+  .frame{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .frame.grid-2-7-5,
+  .frame.grid-2-6-6,
+  .frame.grid-2-8-4,
+  .frame.grid-3-3,
+  .frame.grid-6{display:grid}
+
+  .h-hero{font-family:var(--serif-zh);font-weight:900;font-size:10vw;line-height:.96;letter-spacing:-.02em}
+  .h-xl{font-family:var(--serif-zh);font-weight:700;font-size:6.2vw;line-height:1.08;letter-spacing:-.01em}
+  .h-sub{font-family:var(--serif-zh);font-weight:500;font-size:3.1vw;line-height:1.25;letter-spacing:0;opacity:.7}
+  .h-md{font-family:var(--serif-zh);font-weight:600;font-size:2.3vw;line-height:1.3}
+  .h-hero-en,.h-xl-en{font-family:var(--serif-en);letter-spacing:-.025em}
+
+  .lead{font-family:var(--serif-zh);font-weight:400;font-size:1.75vw;line-height:1.5;opacity:.86}
+
+  .meta-row{display:flex;gap:1.2em;align-items:baseline;flex-wrap:wrap;font-family:var(--mono);font-size:max(12px,.92vw);letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+
+  .stat-card{display:flex;flex-direction:column;gap:.8vh;align-items:flex-start;padding-top:1.6vh;border-top:1px solid currentColor;border-color:rgba(127,127,127,.3)}
+  .stat-card .stat-label{font-family:var(--mono);font-size:max(10px,.78vw);letter-spacing:.24em;text-transform:uppercase;opacity:.55}
+  .stat-card .stat-nb{font-family:var(--serif-en);font-weight:800;font-size:5.8vw;line-height:.9;letter-spacing:-.03em;font-feature-settings:"tnum";margin-top:.4vh}
+  .stat-card .stat-nb .stat-unit{font-family:var(--serif-zh);font-weight:500;font-size:.38em;letter-spacing:0;opacity:.72;margin-left:.14em}
+  .stat-card .stat-note{font-family:var(--sans-zh);font-weight:400;font-size:max(13px,1.05vw);line-height:1.5;opacity:.72;margin-top:.6vh}
+  .grid-4 .stat-card .stat-nb{font-size:5vw}
+  .grid-3 .stat-card .stat-nb{font-size:6.8vw}
+
+  .pipeline-section{margin-top:4.4vh;padding-top:2.8vh;border-top:1px dashed rgba(127,127,127,.32)}
+  .pipeline-section:first-of-type{border-top:0;padding-top:0;margin-top:3vh}
+  .pipeline-label{font-family:var(--mono);font-size:max(11px,.85vw);letter-spacing:.24em;text-transform:uppercase;opacity:.62;margin-bottom:2.2vh}
+  .pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:1.2vw}
+  .pipeline[data-cols="3"]{grid-template-columns:repeat(3,1fr)}
+  .pipeline[data-cols="4"]{grid-template-columns:repeat(4,1fr)}
+  .pipeline[data-cols="6"]{grid-template-columns:repeat(6,1fr)}
+  .step{display:flex;flex-direction:column;gap:.8vh;padding-top:1.4vh;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35)}
+  .step-nb{font-family:var(--serif-en);font-style:italic;font-weight:500;font-size:1.15vw;opacity:.45}
+  .step-title{font-family:var(--sans-zh);font-weight:700;font-size:1.55vw;letter-spacing:.01em;line-height:1.2}
+  .step-desc{font-family:var(--sans-zh);font-weight:400;font-size:max(12px,.95vw);line-height:1.45;opacity:.72}
+
+  .grid-2-7-5{display:grid;grid-template-columns:7fr 5fr;gap:3vw 4vh;align-items:start}
+  .grid-2-6-6{display:grid;grid-template-columns:1fr 1fr;gap:3vw 4vh;align-items:start}
+  .grid-2-8-4{display:grid;grid-template-columns:8fr 4fr;gap:3vw 4vh;align-items:start}
+  .grid-3-3{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);gap:2.4vh 2vw}
+
+  figure.frame-img{margin:0;display:flex;flex-direction:column;min-width:0}
+  .img-cap{display:block;margin-top:.8vh;font-family:var(--mono);font-size:max(10px,.8vw);letter-spacing:.22em;text-transform:uppercase;opacity:.6}
+  .callout-src{display:block;margin-top:1.6vh;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+
+  .chrome{font-family:var(--mono);font-size:max(11px,.78vw);letter-spacing:.2em;text-transform:uppercase;opacity:.62}
+  .foot{font-family:var(--mono);font-size:max(11px,.78vw);letter-spacing:.18em;text-transform:uppercase;opacity:.5}
+
+  /* ---------- 代码块（课程专用扩展） ---------- */
+  .codeblk{font-family:var(--mono);font-size:max(11px,.82vw);line-height:1.66;background:rgba(var(--ink-rgb),.045);border-left:3px solid currentColor;padding:2vh 1.5vw;border-radius:4px;white-space:pre;overflow:hidden;letter-spacing:0;text-transform:none}
+  .slide.dark .codeblk{background:rgba(var(--paper-rgb),.06)}
+  .codeblk .cmt{opacity:.42}
+  .codeblk .kw{font-weight:600}
+  .codeblk .str{opacity:.85}
+  .codeblk .out{opacity:.62}
+  .code-cap{font-family:var(--mono);font-size:max(10px,.78vw);letter-spacing:.2em;text-transform:uppercase;opacity:.5;margin-bottom:1vh}
+  .qtag{font-family:var(--mono);font-size:max(10px,.8vw);letter-spacing:.22em;text-transform:uppercase;opacity:.62;justify-self:end}
+  .badge{display:inline-block;font-family:var(--mono);font-size:max(11px,.85vw);letter-spacing:.2em;padding:.5vh 1.2vw;border:1px solid currentColor;opacity:.85}
+
+  @media (max-width:900px){
+    .display{font-size:16vw}
+    .display-zh{font-size:12vw}
+    .h1-zh{font-size:7vw}
+    .h-hero{font-size:14vw}
+    .h-xl{font-size:9vw}
+    .pipeline{grid-template-columns:repeat(2,1fr)}
+    .grid-2-7-5,.grid-2-6-6,.grid-2-8-4{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-dark" class="bg"></canvas>
+<canvas id="bg-light" class="bg"></canvas>
+<div id="hint">← → 翻页 · ESC 索引</div>
+
+<div id="deck">
+
+<!-- ========== S1 封面 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 15 讲</div>
+    <div>01 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>第 15 讲 · 50 分钟</div>
+    <h1 class="h-hero" data-anim>Agent Teams</h1>
+    <h2 class="h-sub" data-anim>一个不够，就组一支队伍</h2>
+    <p class="lead" style="max-width:62vw" data-anim>
+      第 12 讲我们有了共享任务清单，可干活的还是一个人。这一讲把"干活的"从一个变成一群——队友有名字、有收件箱、一直在线。
+    </p>
+  </div>
+  <div class="foot">
+    <div>从一个 Agent 到一支队伍</div>
+    <div>第 15 讲</div>
+  </div>
+</section>
+
+<!-- ========== S2 课程地图 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 15 讲</div>
+    <div>02 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>先看看我们走到哪了</div>
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>这门课一共二十讲</h2>
+    <p class="lead" style="margin-bottom:2.5vh" data-anim>上一讲任务系统把活拆成了共享清单，后台任务、定时调度也都就位了。但十四讲下来，执行任务的始终只有一个 Agent。今天，给它配一支队伍。</p>
+    <div class="grid-2-6-6" style="gap:2vh 3vw">
+      <div data-anim>
+        <div class="code-cap">多智能体平台（本组）</div>
+        <div class="codeblk" style="border-left-color:rgba(127,127,127,.4)">s12 Task System         <span class="cmt">已学 · 上一讲</span>
+s15 Agent Teams         <span class="kw">← 今天</span>
+s16 Team Protocols      <span class="cmt">下一讲</span>
+s17 Autonomous Agents
+s18 Worktree Isolation
+s19 MCP Tools
+s20 综合实战</div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:1.2vh; font-family:var(--mono); font-size:max(11px,.85vw); opacity:.75">
+        <div data-anim style="opacity:.9; font-weight:600">工具与执行（已学）</div>
+        <div data-anim>s01 The Agent Loop · s02 Tool Use</div>
+        <div data-anim>s03 Permission · s04 Hooks</div>
+        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">规划与协作（已学）</div>
+        <div data-anim>s05 TodoWrite · s06 Subagent · s07 Skills</div>
+        <div data-anim>s10 System Prompt · s11 Error Recovery</div>
+        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">记忆管理（已学）</div>
+        <div data-anim>s08 Context Compact · s09 Memory</div>
+        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">并发（已学）</div>
+        <div data-anim>s13 Background Tasks · s14 Cron Scheduler</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3vh; max-width:70vw" data-anim>
+      老规矩，代码接着前面的讲次写——s15 用到 s14 的 prompt 组装、任务系统和后台执行。<span class="hi">先把 s14 的 code.py 跑通再往下。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>二十讲的第 15 讲</div>
+    <div>课程地图</div>
+  </div>
+</section>
+
+<!-- ========== S3 上一讲回顾 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 15 讲</div>
+    <div>03 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>s12 结束时的状态</div>
+      <h2 class="h-md" data-anim>清单共享了，人手没变</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># s12 之后，我们有了结构化的任务清单：</span>
+<span class="out">#1</span> 重构认证模块     <span class="str">completed</span>
+<span class="out">#2</span> 重构数据库层     <span class="str">in_progress</span>
+<span class="out">#3</span> 重构 API 路由    <span class="str">pending</span>
+<span class="out">#4</span> 补集成测试       <span class="str">pending</span>
+
+<span class="cmt"># 但清单的执行者还是那一个人：</span>
+<span class="cmt"># while 循环一次取一件，做完一件再取下一件</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">"要干什么"结构化了</div>
+        <div class="d">s12 的功劳：任务有编号、有状态、能追踪。清单本身已经是共享的形状了——只是没人跟它共享。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">单人队列是瓶颈</div>
+        <div class="d">四个任务再怎么排，也是一件一件做。改 API 路由的时候，认证模块那些细节早被挤出了上下文窗口——<span class="hi">一个窗口装不下一整个后端</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        "重构整个后端"这种活，缺的不是更好的清单——<span class="hi">缺的是多一双手。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>上讲 · s12 Task System</div>
+    <div>第 15 讲</div>
+  </div>
+</section>
+
+<!-- ========== S4 问题引入 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 15 讲</div>
+    <div>04 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>想起 s06 的子代理了吗</div>
+      <h2 class="h-md" data-anim>子代理是临时工，不是队友</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># s06 的用法：</span>
+result = subagent(
+    <span class="str">"调研一下 jsonschema 这个库怎么用"</span>)
+
+<span class="cmt"># 返回值是一段结论文字。子代理随即销毁——</span>
+<span class="cmt"># 它的上下文、它的中间发现全部消失，</span>
+<span class="cmt"># 只有这段摘要留在你的 history 里</span>
+
+<span class="cmt"># 想追问一句"那性能怎么样"？</span>
+<span class="cmt"># 没有对象可问——它已经不在了。</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">派出去的一次性帮手</div>
+        <div class="d">没有名字，没有身份，干完即散。它甚至没法主动告诉你"我这边做完了"——只能等你回来取结果。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">成建制的活需要持久队友</div>
+        <div class="d">一个下午的长活，需要有人<span class="hi">一直在线、随时沟通、互相知道对方在干什么</span>。这是 s06 那个函数给不了的。</div>
+      </div>
+      <div class="callout" data-anim>
+        队友和帮手的区别，不在能力——<span class="hi">在关系是不是持续的。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>临时工 ≠ 队友</div>
+    <div>第 15 讲</div>
+  </div>
+</section>
+
+<!-- ========== S5 解决思路 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 15 讲</div>
+    <div>05 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>解法朴素得让你想笑</div>
+    <h2 class="h-xl" style="margin-bottom:1.5vh" data-anim>一支队伍 = 三样东西</h2>
+    <div class="grid-3" style="margin-top:2vh">
+      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
+        <div class="ic">ROSTER</div>
+        <div class="t" style="font-size:1.7vw">名册 · 谁在队里</div>
+        <div class="d">建队先登记：叫什么、干什么角色、在不在线。查人先翻名册——教学版是个字典，真实 CC 是个 JSON 文件。</div>
+      </div>
+      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
+        <div class="ic">MAILBOX</div>
+        <div class="t" style="font-size:1.7vw">收件箱 · 怎么说话</div>
+        <div class="d">每人一个文件。谁找你，往你收件箱里写一行；你忙完自己来看。看完就删，不留档案。</div>
+      </div>
+      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
+        <div class="ic">DISPATCH</div>
+        <div class="t" style="font-size:1.7vw">派活 · 谁来干</div>
+        <div class="d">每个队友都是一台<span class="hi">完整的小 Agent</span>——有自己的循环、自己的上下文、自己的工具。队长只管分活和验收。</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:4vh" data-anim>
+      没有中央服务器，没有消息中间件——<span class="hi">队伍就是几个 Agent，加一排收件箱。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>名册 · 收件箱 · 派活</div>
+    <div>第 15 讲</div>
+  </div>
+</section>
+
+<!-- ========== S6 幕封 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 15 讲</div>
+    <div>06 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>思路讲完了</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>来看实现</h1>
+    <p class="lead" style="max-width:55vw" data-anim>745 行代码、14 个工具。新东西只有三样：一个 MessageBus、一个 spawn_teammate_thread、一段收件箱注入。</p>
+  </div>
+  <div class="foot">
+    <div>实现部分</div>
+    <div>第 15 讲</div>
+  </div>
+</section>
+
+<!-- ========== S7 建队：名册与收件箱 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 15 讲</div>
+    <div>07 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>先修消息通道</div>
+      <h2 class="h-md" data-anim>MessageBus：每人一个文件收件箱</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">class</span> MessageBus:
+    <span class="kw">def</span> send(self, from_agent, to_agent,
+             content, type=<span class="str">"message"</span>):
+        msg = {<span class="str">"from"</span>: from_agent,
+               <span class="str">"to"</span>: to_agent,
+               <span class="str">"content"</span>: content,
+               <span class="str">"type"</span>: type,
+               <span class="str">"ts"</span>: time.time()}
+        <span class="kw">with</span> open(MAILBOX_DIR / f<span class="str">"{to_agent}.jsonl"</span>,
+                  <span class="str">"a"</span>) <span class="kw">as</span> f:      <span class="cmt"># ← 追加一行</span>
+            f.write(json.dumps(msg) + <span class="str">"\n"</span>)
+
+    <span class="kw">def</span> read_inbox(self, name):
+        inbox = MAILBOX_DIR / f<span class="str">"{name}.jsonl"</span>
+        <span class="kw">if not</span> inbox.exists():
+            <span class="kw">return</span> []
+        msgs = [json.loads(l)
+                <span class="kw">for</span> l <span class="kw">in</span> inbox.read_text().splitlines()]
+        inbox.unlink()              <span class="cmt"># 消费式：读完删除</span>
+        <span class="kw">return</span> msgs</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">一行 JSON 一条消息</div>
+        <div class="d">谁发的、发给谁、说什么、什么类型、什么时间——五个字段一行写完。收件箱按收件人命名：alice.jsonl、bob.jsonl。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">读完即删</div>
+        <div class="d">收件箱不是档案柜，是传纸条：看过的撕掉。持久状态归任务系统管，收件箱只管"告诉你是这事儿"。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">名册呢</div>
+        <div class="d">教学版用一个 active_teammates 字典记谁在队里；真实 CC 写进 team config 文件，全队可查——<span class="hi">Deep Dive 再看它</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        为什么用文件不用内存队列？<span class="hi">直观、跨线程可观察</span>——跑起来后你能直接打开 .mailboxes/ 目录，亲眼看消息飞。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>send × read_inbox</div>
+    <div>第 15 讲</div>
+  </div>
+</section>
+
+<!-- ========== S8 队友的循环 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 15 讲</div>
+    <div>08 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>队友也是 Agent</div>
+      <h2 class="h-md" data-anim>spawn_teammate_thread：还是那个 while</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> spawn_teammate_thread(name, role, prompt):
+    system = f<span class="str">"You are '{name}', a {role}."</span>
+    sub_tools = [bash, read_file, write_file,
+                 send_message]     <span class="cmt"># ← 队友的工具集</span>
+    messages = [{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: prompt}]
+
+    <span class="kw">for</span> _ <span class="kw">in</span> range(<span class="str">10</span>):          <span class="cmt"># 教学版：最多 10 轮</span>
+        msgs = BUS.read_inbox(name)      <span class="cmt"># ① 先看收件箱</span>
+        <span class="kw">if</span> msgs:
+            messages.append({<span class="str">"role"</span>: <span class="str">"user"</span>,
+                <span class="str">"content"</span>: f<span class="str">"&lt;inbox&gt;{msgs}&lt;/inbox&gt;"</span>})
+        resp = call_llm(system, messages[-<span class="str">20</span>:])
+        messages = run_tools(resp, sub_tools)  <span class="cmt"># ② 干活</span>
+
+    BUS.send(name, <span class="str">"lead"</span>, summary, <span class="str">"result"</span>)  <span class="cmt"># ③ 汇报</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">循环没换过</div>
+        <div class="d">调模型、跑工具——第 1 讲那个 while 的骨架原样在这。<span class="hi">唯一的新动作是每轮开头先看一眼收件箱。</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">messages[-20:]</div>
+        <div class="d">队友的上下文也有限，只带最近 20 条—— s08 讲过的老问题，老办法。细节装不下的，靠收件箱补。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">10 轮上限防什么</div>
+        <div class="d">防跑飞。真实 CC 不数轮数：队友干完一轮发 idle_notification 进空闲，收到消息再醒——下一幕细讲。</div>
+      </div>
+      <div class="callout" data-anim>
+        最后那行 send 是队友唯一的义务：<span class="hi">收工必须向队长汇报。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>收件箱 → 模型 → 工具</div>
+    <div>第 15 讲</div>
+  </div>
+</section>
+
+<!-- ========== S9 收件箱的并发读写 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 15 讲</div>
+    <div>09 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>两个线程碰一个文件，会怎样</div>
+      <h2 class="h-md" data-anim>教学版有个竞态，真实 CC 加了把锁</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 教学版 read_inbox 的两步：</span>
+msgs = [json.loads(l)
+        <span class="kw">for</span> l <span class="kw">in</span> inbox.read_text().splitlines()]
+inbox.unlink()
+<span class="cmt"># ↑ read 和 unlink 之间，</span>
+<span class="cmt">#   别的线程可能正好往里写——消息就丢了</span>
+
+<span class="cmt"># 真实 CC 的做法（teammateMailbox.ts）：</span>
+<span class="cmt"># 读 → 追加 → 写回，全程拿 proper-lockfile 文件锁</span>
+<span class="cmt"># 锁拿不到就重试，最多 10 次</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">先想清楚丢一条的后果</div>
+        <div class="d">教学场景：队友稍后重发、队长下轮再问，都兜得住。<span class="hi">竞态的危害要跟后果一起评估</span>，不是见到竞态就消灭。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">真实场景丢不起</div>
+        <div class="d">收件箱里可能躺着一条 permission_request——那条丢了，队友就永远卡在等审批。所以必须锁。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">共享状态全在这套文件上</div>
+        <div class="d">任务认领、状态更新、私信往来——每个 Agent 直接读写别的 Agent 的文件，<span class="hi">并发正确性全押在锁和约定上</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        教学版把竞态<span class="hi">明明白白留给你看</span>——知道它在那，比假装没有强。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>read × unlink × lock</div>
+    <div>第 15 讲</div>
+  </div>
+</section>
+
+<!-- ========== S10 给队友派活 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 15 讲</div>
+    <div>10 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>队长的新工具</div>
+      <h2 class="h-md" data-anim>Lead 的工具从 11 个变 14 个</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># Lead 新增三个工具：</span>
+spawn_teammate(name, role, prompt)  <span class="cmt"># 招人建队</span>
+send_message(to, content)           <span class="cmt"># 私信队友</span>
+check_inbox()                       <span class="cmt"># 查自己的收件箱</span>
+
+<span class="cmt"># 队友的工具集只有 4 个：</span>
+[bash, read_file, write_file, send_message]
+
+<span class="cmt"># 真实 CC 的队友还有 TaskCreate / TaskUpdate——</span>
+<span class="cmt"># 任务清单全队共享：谁认领、谁在做、谁做完，</span>
+<span class="cmt"># 一眼可见</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">派活就是发消息</div>
+        <div class="d">task_assignment 不过是 type 字段不同的一条消息。没有专门的"调度器"——队长跟队友说话，走的就是收件箱。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">队友工具少是刻意的</div>
+        <div class="d">干活的不需要开会。bash、读写文件、发消息，覆盖一个执行者的全部日常；审批和派活，那是队长的事。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">角色写进 system prompt</div>
+        <div class="d">"You are 'alice', a backend dev."——名字和分工从出生那刻就定了，后面所有消息都按这个名字投递。</div>
+      </div>
+      <div class="callout" data-anim>
+        队长手里的新能力，说到底就一个动作：<span class="hi">把要办的事，写进对应的收件箱。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>11 → 14 个工具</div>
+    <div>第 15 讲</div>
+  </div>
+</section>
+
+<!-- ========== S11 收活与汇报 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 15 讲</div>
+    <div>11 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>活干完了，消息怎么回来</div>
+      <h2 class="h-md" data-anim>队友收工发 result，Lead 开箱注入</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 队友侧：循环结束（或干完一件大事）时</span>
+BUS.send(name, <span class="str">"lead"</span>, summary, <span class="str">"result"</span>)
+
+<span class="cmt"># Lead 侧：每轮用户输入后，读自己的收件箱</span>
+msgs = BUS.read_inbox(<span class="str">"lead"</span>)
+<span class="kw">for</span> m <span class="kw">in</span> msgs:
+    history.append({<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>:
+        f<span class="str">"[Inbox] From {m['from']}: {m['content'][:200]}"</span>})</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">注入成 user 消息</div>
+        <div class="d">队友的结果不走什么特殊通道，就是一条 user 消息进 history——下一轮生成时自然在上下文里。<span class="hi">接口零新增。</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">content[:200]</div>
+        <div class="d">每条截断 200 字符。收件箱是通知，不是全文转发——要细节，让队长自己去读文件。上下文是稀缺品。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">教学版要等队长开口</div>
+        <div class="d">注入挂在用户输入循环上。真实 CC 的 useInboxPoller 每秒看一次收件箱，有消息直接提交为新回合——<span class="hi">队友汇报不用排队等你想起去问</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        从"你想起来去问"，变成"它做完就说"——<span class="hi">这是队友和一次性帮手最大的体感差别。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>result → [Inbox] → history</div>
+    <div>第 15 讲</div>
+  </div>
+</section>
+
+<!-- ========== S12 合起来跑 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 15 讲</div>
+    <div>12 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>串一遍全流程</div>
+    <h2 class="h-xl" style="margin-bottom:1.5vh" data-anim>一句"搭个后端"，队伍是这样跑的</h2>
+    <div class="codeblk" style="margin-top:1vh" data-anim><span class="out">你：</span>搭一个后端，一个人搞不定，组队吧
+
+<span class="out">①</span> Lead 生成计划 → spawn_teammate(<span class="str">"alice"</span>, <span class="str">"backend dev"</span>,
+     <span class="str">"创建数据库 schema"</span>)
+<span class="out">②</span> Lead → spawn_teammate(<span class="str">"bob"</span>, <span class="str">"frontend dev"</span>,
+     <span class="str">"写 API 客户端"</span>)
+<span class="out">③</span> alice 线程启动：自己的 LLM 调用 → bash 跑 migrate
+<span class="out">④</span> bob 线程启动：自己的 LLM 调用 → write_file 写 client.ts
+     <span class="cmt">↑ 两条线程并行，互不等对方</span>
+<span class="out">⑤</span> alice 完成 → send(<span class="str">"alice"</span>, <span class="str">"lead"</span>, <span class="str">"Schema done: users, orders"</span>)
+<span class="out">⑥</span> bob 完成 → send(<span class="str">"bob"</span>, <span class="str">"lead"</span>, <span class="str">"Client written with types"</span>)
+<span class="out">⑦</span> Lead 下轮开箱 → 两条 [Inbox] 注入 history
+<span class="out">⑧</span> Lead 继续生成：汇总、验收、或者派下一件活</div>
+    <div class="callout" style="margin-top:2.5vh; max-width:74vw" data-anim>
+      并行发生在③④，汇总发生在⑦⑧——队长的上下文里不用装 schema 的全部细节，只装两条 200 字回执。你可以现在就打开 .mailboxes/ 目录：<span class="hi">alice.jsonl 和 bob.jsonl 就躺在那里，一条一行。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>8 步 · 两条线程并行</div>
+    <div>第 15 讲</div>
+  </div>
+</section>
+
+<!-- ========== S13 变化清单 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 15 讲</div>
+    <div>13 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>冷静下来盘一盘</div>
+    <h2 class="h-xl" style="margin-bottom:2.5vh" data-anim>子代理和队友，差在哪</h2>
+    <div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">生命周期</div>
+        <div class="v" style="opacity:.55">s06 子代理：一次性，干完销毁</div>
+        <div class="v">s15 队友：持续在线（教学版 10 轮 / CC 空闲循环）</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">通信</div>
+        <div class="v" style="opacity:.55">只能把结论带回给调用方</div>
+        <div class="v">收件箱随时双向，队友之间也能传话</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">上下文</div>
+        <div class="v" style="opacity:.55">完全隔离，只回传一段摘要</div>
+        <div class="v">通过消息共享信息，不用全塞一个窗口</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">编制</div>
+        <div class="v" style="opacity:.55">一个主 Agent + 偶尔帮手</div>
+        <div class="v">一个 Lead + N 个队友，各有名字和分工</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">相对 s14</div>
+        <div class="v" style="opacity:.55">11 个工具 · 1 个 Agent</div>
+        <div class="v">14 个工具 · 1 Lead + N 队友 + MessageBus</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3.5vh" data-anim>
+      新增的复杂度只有三个名字：MessageBus、spawn_teammate_thread、inbox 注入——<span class="hi">循环还是那个循环，工具表还是那张表。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>s06 / s12 / s14 → s15</div>
+    <div>第 15 讲</div>
+  </div>
+</section>
+
+<!-- ========== S14 幕封 ========== -->
+<section class="slide hero light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 15 讲</div>
+    <div>14 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>教学版到这为止</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>进真实 CC 看一眼</h1>
+    <p class="lead" style="max-width:55vw" data-anim>10 轮封顶、用户开箱——教学版的简化迟早要还。真实队伍靠什么运转？状态机、消息词表、权限冒泡，一整套约定。</p>
+  </div>
+  <div class="foot">
+    <div>进阶部分</div>
+    <div>第 15 讲</div>
+  </div>
+</section>
+
+<!-- ========== S15 队友生命周期 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 15 讲</div>
+    <div>15 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>Deep Dive · spawnMultiAgent.ts</div>
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>一个队友的一生：四幕</h2>
+    <p class="lead" style="margin-bottom:2vh" data-anim>教学版用 10 轮上限兜底，真实 CC 用一套状态机：</p>
+    <div>
+      <div class="rowline" data-anim style="grid-template-columns:8rem 15rem 1fr">
+        <div class="k" style="font-size:1.15vw">① Spawn</div>
+        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">建 tmux 窗格或线程</div>
+        <div class="v">分配一个颜色、写进 team config——上岗登记</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:8rem 15rem 1fr">
+        <div class="k" style="font-size:1.15vw">② Work</div>
+        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">useInboxPoller 每 1 秒</div>
+        <div class="v">检查收件箱，有消息就提交为新回合——领活干活</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:8rem 15rem 1fr">
+        <div class="k" style="font-size:1.15vw">③ Idle</div>
+        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">Stop hook 触发</div>
+        <div class="v">发 idle_notification 给 Lead——干完一轮、报个空</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:8rem 15rem 1fr">
+        <div class="k" style="font-size:1.15vw">④ Shutdown</div>
+        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">shutdown_request</div>
+        <div class="v">队友回 shutdown_approved，Lead 才清理——体面退场</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3vh" data-anim>
+      空闲的队友不调模型、不烧 token，收到消息才醒——<span class="hi">不数轮数，看状态</span>。这就是 s06 一次性帮手和持久队友在工程上的分水岭。
+    </div>
+  </div>
+  <div class="foot">
+    <div>spawn → work → idle → shutdown</div>
+    <div>第 15 讲</div>
+  </div>
+</section>
+
+<!-- ========== S16 消息类型与权限冒泡 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 15 讲</div>
+    <div>16 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>队友之间说什么，是有词表的</div>
+      <h2 class="h-md" data-anim>15 种消息类型，权限是头等公民</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="out">plain text</span>            双向        普通通信
+<span class="out">idle_notification</span>      队友→Lead   我空闲了
+<span class="out">task_assignment</span>        Lead→队友   这活归你
+<span class="out">permission_request</span>     队友→Lead   要动这个，批吗
+<span class="out">permission_response</span>    Lead→队友   批了 / 没批
+<span class="out">plan_approval_*</span>        双向        计划先审后干
+<span class="out">shutdown_request</span>       Lead→队友   该收工了
+<span class="out">shutdown_approved/rejected</span>  队友→Lead   好的 / 不行，因为…
+<span class="cmt"># 共 15 种，还有 sandbox / mode / terminated 等</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">权限会冒泡</div>
+        <div class="d">队友遇到要审批的操作，自己拍不了板——发 permission_request 给 Lead，Lead 的界面弹给你，你点了，结果再传回去。<span class="hi">审批权始终在你手里。</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">双向轮询接力</div>
+        <div class="d">Lead 的 useInboxPoller 每秒查一次收件箱；队友的 useSwarmPermissionPoller 每 500 毫秒查一次回复。全程没有 RPC，全靠收件箱。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">文本消息有信封</div>
+        <div class="d">普通通信被包进 &lt;teammate-message&gt; 标签再进上下文——谁的话、说给谁，一眼分清。</div>
+      </div>
+      <div class="callout" data-anim>
+        消息即协议——<span class="hi">队伍的全部协调，就是这张词表加两个轮询器。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>teammateMailbox.ts · 15 种类型</div>
+    <div>第 15 讲</div>
+  </div>
+</section>
+
+<!-- ========== S17 什么时候真需要一支队伍 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 15 讲</div>
+    <div>17 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>先泼一盆冷水</div>
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>多数任务，单 Agent 更好</h2>
+    <div style="margin-top:2vh">
+      <div class="rowline" data-anim style="grid-template-columns:14rem 1fr">
+        <div class="k" style="font-size:1.2vw">单 Agent 够用</div>
+        <div class="v">任务能线性拆解、上下文装得下——一个循环一张清单，比组队简单一个数量级。组队的成本是真的：消息会丢、状态会不同步、调试难度翻倍。</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:14rem 1fr">
+        <div class="k" style="font-size:1.2vw">真需要队伍的信号</div>
+        <div class="v">任务天然可并行（三个模块各改各的）；单窗口装不下（改 API 路由时认证细节早出了上下文）；需要不同角色长时间各守一摊。</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:14rem 1fr">
+        <div class="k" style="font-size:1.2vw">队伍不是排场</div>
+        <div class="v">"用没用多 Agent"不衡量能力强弱。能用一个 Agent 干完的活硬组队，是给自己找麻烦——每多一个队友，就多一份要协调的状态。</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3.5vh; max-width:74vw" data-anim>
+      判断标准就一条：瓶颈到底是"干得慢"，还是"装不下 / 必须并行"？前者 s13 的后台任务就够，<span class="hi">后者才轮到一支队伍。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>组队是手段，不是目的</div>
+    <div>第 15 讲</div>
+  </div>
+</section>
+
+<!-- ========== S18 幕封 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 15 讲</div>
+    <div>18 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>代码看完了</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>轮到你跑</h1>
+    <p class="lead" style="max-width:55vw" data-anim>三个练习热身，然后你来组一支两人小队。</p>
+  </div>
+  <div class="foot">
+    <div>动手环节</div>
+    <div>第 15 讲</div>
+  </div>
+</section>
+
+<!-- ========== S19 Try It ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 15 讲</div>
+    <div>19 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>跑教学版 s15</div>
+      <h2 class="h-md" data-anim>三个练习，各看一样东西</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim>cd learn-claude-code
+python s15_agent_teams/code.py
+
+<span class="cmt"># 三个练习提示词：</span>
+<span class="cmt"># ① Spawn alice as a backend developer.</span>
+<span class="cmt">#    Ask her to create a file called</span>
+<span class="cmt">#    schema.sql with a users table.</span>
+<span class="cmt"># ② Check your inbox for alice's result.</span>
+<span class="cmt"># ③ Spawn bob as a tester. Ask him to</span>
+<span class="cmt">#    check if schema.sql exists and</span>
+<span class="cmt">#    list its contents.</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">① 看建队</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">Lead 怎么启动队友线程？终端上两条执行流的输出怎么交错？</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">② 看收件箱</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">练习做完去看 .mailboxes/——lead.jsonl 里那条 result 长什么样？读完还在吗？</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">③ 看接力</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">bob 检查的是 alice 写的文件——队友的产出成了下一个队友的输入，全程没人手动转发</div>
+      </div>
+      <div class="callout" data-anim>
+        盯着一个问题：<span class="hi">队友的汇报是怎么进入 Lead 的上下文的？</span>答案就在那一行 [Inbox] 注入里。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>三个练习</div>
+    <div>第 15 讲</div>
+  </div>
+</section>
+
+<!-- ========== S20 课堂动手 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 15 讲</div>
+    <div>20 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>课堂练习 · 现在轮到你了</div>
+      <h2 class="h-md" data-anim>组一支两人小队，分一件活</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 目标：让队伍写一个带测试的小模块</span>
+<span class="cmt"># 第一步：派两个人</span>
+spawn_teammate(<span class="str">"coder"</span>, <span class="str">"developer"</span>,
+    <span class="str">"实现 stack.py：push / pop / is_empty"</span>)
+spawn_teammate(<span class="str">"tester"</span>, <span class="str">"tester"</span>,
+    <span class="str">"为 stack.py 写 test_stack.py 并跑通"</span>)
+
+<span class="cmt"># 第二步：让队长给 coder 递个话</span>
+send_message(<span class="str">"coder"</span>, <span class="str">"test_stack.py 有 3 个用例"</span>)
+
+<span class="cmt"># 第三步：check_inbox() 收两个人的完成汇报</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">自查一</div>
+        <div class="d">coder 和 tester 是不是真的并行跑了？看终端上两条输出流的交错。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">自查二</div>
+        <div class="d">.mailboxes/ 里应该有几个文件？lead、coder、tester——<span class="hi">三个，一人一个。</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">自查三</div>
+        <div class="d">result 消息读完即删——再 check_inbox() 一次应该返回空。<span class="hi">亲手验证一遍"消费式"。</span></div>
+      </div>
+      <div class="callout" data-anim>
+        做完的同学加餐：让 coder 按测试反馈改一版，tester 重跑——<span class="hi">跑一个两轮的小迭代。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>两人小队 · 三条自查</div>
+    <div>第 15 讲</div>
+  </div>
+</section>
+
+<!-- ========== S21 Deep Dive 一 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 15 讲</div>
+    <div>21 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>Deep Dive · 深入 CC 源码 一</div>
+      <h2 class="h-md" data-anim>没有中央总线，文件系统就是总线</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt">// ~/.claude/teams/{teamName}/config.json</span>
+{
+  <span class="str">"name"</span>: <span class="str">"my-team"</span>,
+  <span class="str">"leadAgentId"</span>: <span class="str">"lead@my-team"</span>,
+  <span class="str">"members"</span>: [{
+    <span class="str">"agentId"</span>: <span class="str">"researcher@my-team"</span>,
+    <span class="str">"name"</span>: <span class="str">"researcher"</span>,
+    <span class="str">"agentType"</span>: <span class="str">"general-purpose"</span>,
+    <span class="str">"color"</span>: <span class="str">"blue"</span>,
+    <span class="str">"isActive"</span>: true
+  }]
+}
+
+<span class="cmt">// 收件箱在同目录的 inboxes/ 下，</span>
+<span class="cmt">// 每个 Agent 一个 JSON 文件</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">名册也是文件</div>
+        <div class="d">team config 记着队长是谁、队员叫什么、什么角色、什么颜色、在不在线——<span class="hi">整个队伍的状态就是几个 JSON 文件</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">写收件箱的姿势</div>
+        <div class="d">不是 .jsonl 追加行，是 JSON 数组：读 → 追加 → 写回，全程拿 proper-lockfile 文件锁，拿不到就重试，最多 10 次。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">没有中间人</div>
+        <div class="d">每个 Agent 直接写别的 Agent 的收件箱文件——没有消息服务器，没有订阅分发。分布式系统最古老的姿势，照样扛得住一支队伍。</div>
+      </div>
+      <div class="callout" data-anim>
+        进程停了再打开这个目录，队伍的痕迹还在——<span class="hi">文件即状态，最土也最抗造。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>teamHelpers.ts · teammateMailbox.ts</div>
+    <div>第 15 讲</div>
+  </div>
+</section>
+
+<!-- ========== S22 Deep Dive 二 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 15 讲</div>
+    <div>22 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>Deep Dive · 深入 CC 源码 二</div>
+      <h2 class="h-md" data-anim>两条硬规矩</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt">// AgentTool.tsx:273 —— 队友不能再招队友</span>
+<span class="kw">if</span> (isTeammate) {
+  <span class="kw">throw new</span> Error(
+    <span class="str">"Teammates spawning other teammates "</span> +
+    <span class="str">"is not allowed"</span>);
+}
+
+<span class="cmt">// teammateMailbox.ts —— 文本消息有信封</span>
+&lt;teammate-message from=<span class="str">"alice"</span>&gt;
+  Schema done: users, orders tables
+&lt;/teammate-message&gt;</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">规矩一：不许嵌套</div>
+        <div class="d">队友 spawn 队友直接抛错。层级只有两层：Lead 和队友。<span class="hi">树长深了，消息路由和权限冒泡都会失控。</span></div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">规矩二：私信要有信封</div>
+        <div class="d">队友的话包进标签再进上下文——模型分得清这是队长说的、还是队友 alice 说的。多 Agent 翻车，多半翻在"谁知道什么"上。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">为什么这么严</div>
+        <div class="d">信封保"谁在说话"，层级保"对谁负责"。<span class="hi">都在守同一件事：信息流向必须清晰可追。</span></div>
+      </div>
+      <div class="callout" data-anim>
+        s16 要讲的 Team Protocols，就是把这些约定<span class="hi">从代码层提到协议层</span>。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>AgentTool.tsx:273</div>
+    <div>第 15 讲</div>
+  </div>
+</section>
+
+<!-- ========== S23 收尾 ========== -->
+<section class="slide hero light" data-animate="quote">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 15 讲</div>
+    <div>23 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:78vh">
+    <div class="kicker" data-anim>今天的课，一句话带走</div>
+    <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:4.4vw; line-height:1.25; letter-spacing:-.01em; max-width:80vw">
+      <span data-anim="line" style="display:block">所谓队伍，</span>
+      <span data-anim="line" style="display:block">就是几个 Agent 加一排收件箱。</span>
+    </blockquote>
+    <div class="meta-row" data-anim style="max-width:80vw">
+      <span class="badge">教学版没做的：文件锁</span><span class="badge">idle 循环</span><span class="badge">权限冒泡</span><span class="badge">15 种消息类型</span>
+    </div>
+    <p class="lead" style="max-width:60vw; opacity:.65" data-anim>
+      还有个尾巴没处理：Lead 直接杀线程让 alice 关机，她写到一半的文件就悬在那了。怎么好聚好散？下一讲 s16 Team Protocols——关机握手与消息约定。
+    </p>
+  </div>
+  <div class="foot">
+    <div>把 .mailboxes/ 里的小纸条留好</div>
+    <div>第 15 讲</div>
+  </div>
+</section>
+
+<!-- ========== S24 作业 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 15 讲</div>
+    <div>24 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>最后留五个作业，大约 40 分钟</div>
+    <h2 class="h-xl" data-anim>作业</h2>
+    <div style="margin-top:3.5vh; display:flex; flex-direction:column">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">1</div>
+        <div class="v">【选择 · 送分题】教学版队友的循环最多跑几轮？真实 CC 用什么机制替代了这个上限？</div>
+        <div class="qtag">选择</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">2</div>
+        <div class="v">【简答】MessageBus 为什么选文件而不是内存队列？read_inbox "读完就删"各带来什么好处和风险？</div>
+        <div class="qtag">简答</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">3</div>
+        <div class="v">【简答】子代理（s06）和队友（s15）都是"另一个 Agent 在干活"，它们在生命周期和通信方式上有哪两点本质区别？各举一个更适合的场景。</div>
+        <div class="qtag">简答</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">4</div>
+        <div class="v">【实操】跑通三个练习 + 完成课堂两人小队。交作业看三样：.mailboxes/ 目录截图（含消息内容）；check_inbox() 连续两次的输出对比（第二次应为空）；两条线程并行跑的终端记录。</div>
+        <div class="qtag">实操</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">5</div>
+        <div class="v">【思考】真实 CC 规定"队友不能再招队友"。如果一个任务真需要三层结构（队长→模块负责人→执行者），在两层限制下你会怎么拆？这个限制保护了什么、牺牲了什么？</div>
+        <div class="qtag">思考</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3vh; max-width:70vw" data-anim>
+      卡住了就把报错贴到课程群，<span class="hi">别一个人闷半小时。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>五道题 · 约 40 分钟</div>
+    <div>第 15 讲</div>
+  </div>
+</section>
+
+<!-- ========== S25 结尾预告 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 15 讲</div>
+    <div>25 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:4.5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>下一讲 · s16</div>
+    <h1 class="h-hero" style="font-size:8vw" data-anim>一群人凑到一起，得有规矩</h1>
+    <p class="lead" style="max-width:58vw" data-anim>
+      能组队、能派活、能汇报了——但"直接杀线程"会留下写了一半的文件。下一讲 Team Protocols：关机握手、消息约定，把"好聚好散"变成协议。
+    </p>
+  </div>
+  <div class="foot">
+    <div>s15 Agent Teams · 完</div>
+    <div>— 50 分钟 —</div>
+  </div>
+</section>
+
+
+</div>
+
+<div id="nav"></div>
+
+<script>
+const VS = `attribute vec2 position;void main(){gl_Position=vec4(position,0.0,1.0);}`;
+
+const FS_DARK = `precision highp float;
+uniform vec2 u_resolution;uniform float u_time;uniform vec2 u_mouse;
+vec3 palette(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_resolution.xy;
+  vec2 p=uv*2.0-1.0;p.x*=u_resolution.x/u_resolution.y;
+  vec2 m=u_mouse*2.0-1.0;m.x*=u_resolution.x/u_resolution.y;
+  float md=length(p-m);
+  float mr=sin(md*15.0-u_time*4.0)*exp(-md*3.0);p+=mr*0.08;
+  vec2 p0=p;
+  for(float i=1.0;i<4.0;i++){
+    p.x+=0.1/i*sin(i*3.0*p.y+u_time*0.4)+0.05;
+    p.y+=0.1/i*cos(i*2.0*p.x+u_time*0.3)-0.05;
+  }
+  float r=length(p);float ang=atan(p.y,p.x);
+  vec3 a=vec3(0.12,0.12,0.13);
+  vec3 b=vec3(0.03,0.04,0.05);
+  vec3 c=vec3(1.0,1.0,1.0);
+  vec3 d=vec3(0.1,0.2,0.4);
+  vec3 col=palette(r*1.5+p0.x*0.5+u_time*0.1,a,b,c,d);
+  float disp=sin(r*25.0-u_time*1.5+ang*2.0)*0.5+0.5;
+  col+=vec3(disp*0.015,disp*0.01,disp*0.02);
+  float hi=pow(sin(p.x*4.0+p.y*3.0+u_time)*0.5+0.5,8.0);
+  col+=hi*0.08;
+  vec3 base=vec3(0.05,0.05,0.06);
+  col=mix(base,col,0.85);
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const FS_LIGHT = `precision highp float;
+uniform vec2 u_resolution;uniform float u_time;uniform vec2 u_mouse;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){
+  vec2 i=floor(p),f=fract(p);
+  float a=hash(i),b=hash(i+vec2(1,0));
+  float c=hash(i+vec2(0,1)),d=hash(i+vec2(1,1));
+  vec2 u=f*f*(3.0-2.0*f);
+  return mix(a,b,u.x)+(c-a)*u.y*(1.0-u.x)+(d-b)*u.x*u.y;
+}
+float fbm(vec2 p){
+  float v=0.0,a=0.5;
+  mat2 m=mat2(0.80,0.60,-0.60,0.80);
+  for(int i=0;i<5;i++){v+=a*noise(p);p=m*p*2.02;a*=0.5;}
+  return v;
+}
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_resolution.xy;
+  vec2 p=uv;p.x*=u_resolution.x/u_resolution.y;
+  vec2 m=u_mouse;m.x*=u_resolution.x/u_resolution.y;
+  vec2 md=p-m;float dl=length(md);
+  p+=normalize(md+vec2(0.0001))*exp(-dl*5.0)*0.03;
+  vec2 q=vec2(fbm(p*1.8+u_time*0.07),fbm(p*1.8+vec2(5.2,1.3)+u_time*0.06));
+  vec2 r=vec2(fbm(p*2.0+q*1.3+vec2(1.7,9.2)+u_time*0.05),
+              fbm(p*2.0+q*1.3+vec2(8.3,2.8)+u_time*0.04));
+  float f=fbm(p*2.2+r*1.5);
+  vec3 silverDark=vec3(0.86,0.85,0.84);
+  vec3 paper=vec3(0.955,0.945,0.925);
+  vec3 col=mix(silverDark,paper,f);
+  float ph=r.x*2.2+u_time*0.35;
+  col+=vec3(0.78,0.62,0.92)*sin(ph)*0.055;
+  col+=vec3(0.55,0.72,0.95)*sin(ph*0.8+2.0)*0.05;
+  float hl=smoothstep(0.48,0.92,f);
+  col+=hl*0.06;
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const mouse={x:0.5,y:0.5};
+addEventListener('mousemove',e=>{mouse.x=e.clientX/innerWidth;mouse.y=e.clientY/innerHeight});
+
+function bootGL(canvasId, fsSrc){
+  const canvas=document.getElementById(canvasId);
+  const gl=canvas.getContext('webgl',{alpha:false,antialias:true});
+  if(!gl) return ()=>false;
+  const mk=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);return sh};
+  const prog=gl.createProgram();
+  gl.attachShader(prog,mk(gl.VERTEX_SHADER,VS));
+  gl.attachShader(prog,mk(gl.FRAGMENT_SHADER,fsSrc));
+  gl.linkProgram(prog);gl.useProgram(prog);
+  const buf=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
+  const pos=gl.getAttribLocation(prog,'position');
+  gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+  const lRes=gl.getUniformLocation(prog,'u_resolution');
+  const lT=gl.getUniformLocation(prog,'u_time');
+  const lM=gl.getUniformLocation(prog,'u_mouse');
+  const resize=()=>{
+    const d=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=innerWidth*d;canvas.height=innerHeight*d;
+    gl.viewport(0,0,canvas.width,canvas.height);
+  };
+  addEventListener('resize',resize);resize();
+  return (tSec)=>{
+    gl.uniform2f(lRes,canvas.width,canvas.height);
+    gl.uniform1f(lT,tSec);
+    gl.uniform2f(lM,mouse.x,1-mouse.y);
+    gl.drawArrays(gl.TRIANGLES,0,6);
+    return true;
+  };
+}
+const drawDark=bootGL('bg-dark',FS_DARK);
+const drawLight=bootGL('bg-light',FS_LIGHT);
+const t0=Date.now();
+(function loop(){
+  const t=(Date.now()-t0)/1000;
+  drawDark(t);drawLight(t);
+  requestAnimationFrame(loop);
+})();
+
+const deck=document.getElementById('deck');
+const slides=deck.querySelectorAll('.slide');
+const nav=document.getElementById('nav');
+let idx=0,total=slides.length,lock=false;
+
+deck.style.width=(total*100)+'vw';
+
+slides.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.className='dot';b.dataset.i=i;b.setAttribute('aria-label','Page '+(i+1));
+  b.onclick=()=>go(i);
+  nav.appendChild(b);
+});
+
+function go(n){
+  if(lock)return;
+  idx=Math.max(0,Math.min(total-1,n));
+  deck.style.transform=`translateX(${-idx*100}vw)`;
+  nav.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
+  const el=slides[idx];
+  const th=el.dataset.theme || (el.classList.contains('light')?'light':(el.classList.contains('dark')?'dark':'dark'));
+  document.body.classList.toggle('light-bg',th==='light');
+  if(window.__playSlide) setTimeout(()=>window.__playSlide(idx), 450);
+  lock=true;setTimeout(()=>lock=false,700);
+}
+
+let overviewOn=false;
+const ov=document.createElement('div');
+ov.id='overview';
+ov.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(var(--ink-rgb),.92);backdrop-filter:blur(12px);display:none;overflow-y:auto;padding:4vh 4vw';
+document.body.appendChild(ov);
+
+function buildOverview(){
+  ov.innerHTML='';
+  const grid=document.createElement('div');
+  grid.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:2vh 1.6vw;max-width:90vw;margin:0 auto';
+  slides.forEach((s,i)=>{
+    const card=document.createElement('div');
+    card.style.cssText='cursor:pointer;border-radius:6px;overflow:hidden;border:2px solid '+(i===idx?'rgba(var(--paper-rgb),.8)':'rgba(var(--paper-rgb),.15)')+';transition:border-color .2s';
+    card.onmouseenter=()=>card.style.borderColor='rgba(var(--paper-rgb),.6)';
+    card.onmouseleave=()=>card.style.borderColor=i===idx?'rgba(var(--paper-rgb),.8)':'rgba(var(--paper-rgb),.15)';
+    const wrap=document.createElement('div');
+    wrap.style.cssText='width:100%;aspect-ratio:16/9;overflow:hidden;position:relative;pointer-events:none;background:'+(s.classList.contains('light')?'var(--paper)':'var(--ink)');
+    const clone=s.cloneNode(true);
+    clone.style.cssText='width:100vw;height:100vh;transform:scale('+(1/4.5)+');transform-origin:top left;position:absolute;top:0;left:0;pointer-events:none';
+    wrap.appendChild(clone);
+    const label=document.createElement('div');
+    label.style.cssText='padding:6px 10px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--paper);opacity:.7';
+    label.textContent=(i+1)+' / '+total;
+    card.appendChild(wrap);
+    card.appendChild(label);
+    card.onclick=()=>{toggleOverview();go(i)};
+    grid.appendChild(card);
+  });
+  ov.appendChild(grid);
+}
+
+function toggleOverview(){
+  overviewOn=!overviewOn;
+  if(overviewOn){buildOverview();ov.style.display='block';}
+  else{ov.style.display='none';}
+}
+
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();toggleOverview();return;}
+  if(overviewOn)return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '||e.key==='ArrowDown'){
+    if(window.__pipeAdvance && window.__pipeAdvance()) return;
+    go(idx+1);
+    return;
+  }
+  if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='ArrowUp')go(idx-1);
+  if(e.key==='Home')go(0);
+  if(e.key==='End')go(total-1);
+});
+
+let wheelTO=null,wheelAcc=0;
+addEventListener('wheel',e=>{
+  wheelAcc+=e.deltaY+e.deltaX;
+  if(Math.abs(wheelAcc)>50){
+    if(wheelAcc>0 && window.__pipeAdvance && window.__pipeAdvance()){
+      wheelAcc=0;
+    }else{
+      go(idx+(wheelAcc>0?1:-1));wheelAcc=0;
+    }
+  }
+  clearTimeout(wheelTO);wheelTO=setTimeout(()=>wheelAcc=0,150);
+},{passive:true});
+
+let tx=0,ty=0;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{
+  const dx=(e.changedTouches[0].clientX-tx);
+  const dy=(e.changedTouches[0].clientY-ty);
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){
+    if(dx<0 && window.__pipeAdvance && window.__pipeAdvance()) return;
+    go(idx+(dx<0?1:-1));
+  }
+},{passive:true});
+
+go(0);
+</script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>lucide.createIcons();</script>
+
+<script type="module">
+let motion;
+try {
+  motion = await import('./assets/motion.min.js');
+} catch(e1) {
+  try {
+    motion = await import('https://cdn.jsdelivr.net/npm/motion@11.11.17/+esm');
+  } catch(e2) {
+    console.warn('[motion] local + CDN both failed, disabling animations', e1, e2);
+    document.querySelectorAll('[data-anim]').forEach(el=>{el.style.opacity='1';el.style.transform='none'});
+    document.querySelectorAll('[data-animate="pipeline"] [data-anim]').forEach(el=>el.style.opacity='1');
+  }
+}
+
+if(motion){
+  const { animate, stagger } = motion;
+  document.body.classList.add('motion-ready');
+  const EASE = [.22, 1, .36, 1];
+  const slides = [...document.querySelectorAll('.slide')];
+  let pipeStep = -1;
+  let lastIdx = -1;
+
+  function resetAnims(slide){
+    slide.querySelectorAll('[data-anim]').forEach(el=>{
+      el.style.opacity='';
+      el.style.transform='';
+    });
+  }
+
+  function playSlide(i){
+    const slide = slides[i];
+    if(!slide) return;
+    lastIdx = i;
+    const recipe = slide.dataset.animate || (slide.classList.contains('hero') ? 'hero' : 'cascade');
+
+    if(recipe === 'pipeline'){
+      pipeStep = -1;
+      slide.querySelectorAll('[data-anim]').forEach(el=>{
+        el.style.opacity='0.15';
+        el.style.transform='none';
+      });
+      return;
+    }
+
+    resetAnims(slide);
+    const all = [...slide.querySelectorAll('[data-anim]')];
+    if(!all.length) return;
+
+    if(recipe === 'directional'){
+      const lefts  = all.filter(el=>el.dataset.anim==='left');
+      const divs   = all.filter(el=>el.dataset.anim==='divider');
+      const rights = all.filter(el=>el.dataset.anim==='right');
+      const others = all.filter(el=>!['left','right','divider'].includes(el.dataset.anim));
+      if(others.length) animate(others, {opacity:[0,1], y:[12,0]}, {duration:.6, delay:stagger(.1, {start:.15}), easing:EASE});
+      if(lefts.length)  animate(lefts,  {opacity:[0,1], x:[-24,0]}, {duration:.8, delay:.35, easing:EASE});
+      if(divs.length)   animate(divs,   {opacity:[0,.25]},          {duration:.5, delay:.9});
+      if(rights.length) animate(rights, {opacity:[0,1], x:[24,0]},  {duration:.8, delay:1.0, easing:EASE});
+      return;
+    }
+
+    if(recipe === 'quote'){
+      const lines = all.filter(el=>el.dataset.anim==='line');
+      const others = all.filter(el=>el.dataset.anim!=='line');
+      if(others.length) animate(others, {opacity:[0,1], y:[8,0]},    {duration:.6, delay:stagger(.12, {start:.2}), easing:EASE});
+      if(lines.length)  animate(lines,  {opacity:[.35,1], y:[10,0]}, {duration:.8, delay:stagger(.55, {start:.5}), easing:EASE});
+      return;
+    }
+
+    if(recipe === 'hero'){
+      animate(all, {opacity:[0,1], y:[14,0]}, {duration:.9, delay:stagger(.16, {start:.2}), easing:EASE});
+      return;
+    }
+
+    animate(all, {opacity:[0,1], y:[16,0]}, {duration:.75, delay:stagger(.1, {start:.15}), easing:EASE});
+  }
+
+  function pipeAdvance(){
+    const slide = slides[lastIdx];
+    if(!slide || slide.dataset.animate !== 'pipeline') return false;
+    const steps  = [...slide.querySelectorAll('[data-anim="step"]')];
+    const arrows = [...slide.querySelectorAll('[data-anim="arrow"]')];
+    if(pipeStep >= steps.length - 1) return false;
+    pipeStep++;
+    animate(steps[pipeStep], {opacity:[0.15,1], y:[8,0]}, {duration:.5, easing:EASE});
+    if(pipeStep > 0 && arrows[pipeStep-1]){
+      animate(arrows[pipeStep-1], {opacity:[0.15,.7]}, {duration:.3, delay:.15});
+    }
+    return true;
+  }
+
+  window.__playSlide = playSlide;
+  window.__pipeAdvance = pipeAdvance;
+
+  playSlide(0);
+}
+</script>
+</body>
+</html>

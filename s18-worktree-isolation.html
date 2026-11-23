@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第18讲 · Worktree Isolation：一人一间办公室，干完再合并 · Agent 开发课</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* ============ 主题色(靛蓝瓷 Indigo Porcelain) ============ */
+    --ink:#0a1f3d;
+    --ink-rgb:10,31,61;
+    --paper:#f1f3f5;
+    --paper-rgb:241,243,245;
+    --paper-tint:#e4e8ec;
+    --ink-tint:#152a4a;
+
+    /* ============ 字体(跨主题固定) ============ */
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
+    --serif-en:"Playfair Display","Source Serif 4",Georgia,serif;
+    --serif-body-en:"Source Serif 4",Georgia,serif;
+    --serif-zh:"Noto Serif SC",source-han-serif-sc,serif;
+    --sans-zh:"Noto Sans SC",source-han-sans-sc,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font-family:var(--sans-zh);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+
+  canvas.bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block;transition:opacity 1.2s ease}
+  canvas#bg-light{opacity:0}
+  canvas#bg-dark{opacity:1}
+  body.light-bg canvas#bg-light{opacity:1}
+  body.light-bg canvas#bg-dark{opacity:0}
+
+  #deck{position:fixed;inset:0;width:10000vw;height:100vh;display:flex;flex-wrap:nowrap;transition:transform .9s cubic-bezier(.77,0,.175,1);z-index:10;will-change:transform}
+  .slide{width:100vw;height:100vh;flex:0 0 100vw;position:relative;padding:6vh 6vw 10vh 6vw;display:flex;flex-direction:column;overflow:hidden}
+  .slide.light{color:var(--ink);background:var(--paper)}
+  .slide.dark{color:var(--paper);background:var(--ink)}
+
+  .slide::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;transition:background .7s ease}
+  .slide.light::before{background:rgba(var(--paper-rgb),.78);backdrop-filter:blur(3px)}
+  .slide.dark::before{background:rgba(var(--ink-rgb),.78);backdrop-filter:blur(3px)}
+  .slide.hero.light::before{background:rgba(var(--paper-rgb),.16);backdrop-filter:none}
+  .slide.hero.dark::before{background:rgba(var(--ink-rgb),.12);backdrop-filter:none}
+  .slide.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+  .slide.hero.light::after{background:linear-gradient(180deg,rgba(var(--paper-rgb),.28) 0%,rgba(var(--paper-rgb),0) 14%,rgba(var(--paper-rgb),0) 86%,rgba(var(--paper-rgb),.28) 100%)}
+  .slide.hero.dark::after{background:linear-gradient(180deg,rgba(var(--ink-rgb),.32) 0%,rgba(var(--ink-rgb),0) 14%,rgba(var(--ink-rgb),0) 86%,rgba(var(--ink-rgb),.32) 100%)}
+
+  .chrome{display:flex;justify-content:space-between;align-items:flex-start;font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.7}
+  .chrome .left,.chrome .right{display:flex;gap:2.4em;align-items:center}
+  .chrome .sep{width:40px;height:1px;background:currentColor;opacity:.4}
+  .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.55}
+  .foot .title{font-family:var(--serif-zh);font-weight:400;letter-spacing:.05em;text-transform:none;opacity:.75;font-size:13px}
+
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;padding:6px 14px;border:1px solid currentColor;opacity:.85}
+  .rule{width:100%;height:1px;background:currentColor;opacity:.25;margin:3vh 0}
+  .rule.v{width:1px;height:100%;margin:0}
+
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.6;margin-bottom:2.6vh}
+  .display{font-family:var(--serif-en);font-weight:700;font-size:11vw;line-height:.92;letter-spacing:-.025em}
+  .display-zh{font-family:var(--serif-zh);font-weight:700;font-size:7.8vw;line-height:1.04;letter-spacing:-.005em}
+  .h1-zh{font-family:var(--serif-zh);font-weight:700;font-size:4.6vw;line-height:1.12;letter-spacing:-.005em}
+  .h2-zh{font-family:var(--serif-zh);font-weight:600;font-size:3.2vw;line-height:1.2;letter-spacing:0}
+  .h3-zh{font-family:var(--serif-zh);font-weight:500;font-size:1.9vw;line-height:1.35}
+  .body-zh{font-family:var(--sans-zh);font-weight:400;font-size:max(15px,1.22vw);line-height:1.75;opacity:.82;letter-spacing:.01em}
+  .body-serif{font-family:var(--serif-zh);font-weight:400;font-size:max(15px,1.3vw);line-height:1.65;opacity:.88}
+  .lead{font-family:var(--serif-zh);font-weight:400;font-size:1.9vw;line-height:1.4;opacity:.85}
+  .meta{font-family:var(--mono);font-size:max(11px,.88vw);letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+  .big-num{font-family:var(--serif-en);font-weight:800;font-size:10vw;line-height:.85;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .mid-num{font-family:var(--serif-en);font-weight:700;font-size:5.5vw;line-height:.88;letter-spacing:-.02em;font-feature-settings:"tnum"}
+  .ghost{font-family:var(--serif-en);font-weight:900;font-size:34vw;line-height:.8;opacity:.06;letter-spacing:-.04em;position:absolute;font-feature-settings:"tnum"}
+  em{font-style:italic;font-family:var(--serif-en)}
+  .en{font-family:var(--serif-en);font-style:italic;font-weight:500}
+
+  .col{display:flex;flex-direction:column;gap:2.4vh}
+  .row{display:flex;align-items:center;gap:3vw}
+  .grid-6{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:4vw 6vw;flex:1;align-content:center;padding:2vh 0}
+  .grid-9{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3vh 4vw;flex:1;align-content:center}
+  .grid-4{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:4vh 6vw;flex:1;align-content:center}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:4vw;flex:1;align-content:center}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:4vw;flex:1;align-items:center}
+  .split-55{display:grid;grid-template-columns:55fr 45fr;gap:5vw;flex:1;align-items:stretch}
+  .fill{flex:1}
+  .center{align-items:center;justify-content:center;text-align:center}
+  .bottom-left{position:absolute;left:6vw;bottom:9vh;max-width:50vw}
+  .bottom-right{position:absolute;right:6vw;bottom:9vh;max-width:50vw;text-align:right}
+  .top-right{position:absolute;right:6vw;top:6vh;text-align:right}
+
+  .stat{display:flex;flex-direction:column;gap:1vh;align-items:flex-start}
+  .stat .n{font-family:var(--serif-en);font-weight:800;font-size:8vw;line-height:.88;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .stat .l{font-family:var(--sans-zh);font-size:max(13px,1.05vw);opacity:.7;margin-top:1vh;font-weight:400;line-height:1.5}
+  .stat .m{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.5;margin-bottom:.2vh}
+
+  .callout{padding:3vh 2.4vw;border-left:3px solid currentColor;position:relative;font-family:var(--serif-zh);font-size:max(15px,1.2vw);line-height:1.55;opacity:.92}
+  .slide.light .callout{background:rgba(var(--ink-rgb),.05)}
+  .slide.dark .callout{background:rgba(var(--paper-rgb),.06)}
+  .callout .cite{display:block;margin-top:1.6vh;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+  .callout .q-big{font-family:var(--serif-zh);font-weight:600;font-size:max(17px,1.6vw);line-height:1.42}
+
+  .plat{display:flex;flex-direction:column;justify-content:flex-end;padding:2vh 0;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35)}
+  .plat .name{font-family:var(--serif-zh);font-weight:700;font-size:1.8vw;margin-bottom:.6vh}
+  .plat .nb{font-family:var(--serif-en);font-weight:700;font-size:3.2vw;letter-spacing:-.02em;line-height:1;font-feature-settings:"tnum"}
+  .plat .sub{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.55;margin-top:.6vh}
+  .plat .fill{font-family:var(--sans-zh);font-weight:300;font-size:2.4vw;opacity:.28;letter-spacing:-.01em;line-height:1}
+
+  .rowline{display:grid;grid-template-columns:1fr 2fr 1fr;gap:2vw;padding:2.2vh 0;border-top:1px solid currentColor;align-items:center;border-color:rgba(127,127,127,.25)}
+  .rowline:last-child{border-bottom:1px solid currentColor;border-color:rgba(127,127,127,.25)}
+  .rowline .k{font-family:var(--serif-zh);font-weight:700;font-size:1.7vw}
+  .rowline .v{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.2vw);opacity:.85;line-height:1.55}
+  .rowline .m{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;justify-self:end}
+
+  .pillar{display:flex;flex-direction:column;gap:1.8vh}
+  .pillar .ic{font-family:var(--serif-en);font-style:italic;font-size:2.6vw;opacity:.45;font-weight:400}
+  .pillar .ic svg{width:2.8vw;height:2.8vw;stroke-width:1.2;opacity:.7}
+  .pillar .t{font-family:var(--serif-zh);font-weight:700;font-size:2.4vw;line-height:1.1}
+  .pillar .d{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.1vw);opacity:.76;line-height:1.6}
+
+  .sign{font-family:var(--serif-en);font-style:italic;font-weight:500;font-size:2vw;opacity:.7}
+  .hi{position:relative;display:inline}
+  .slide.dark .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--paper-rgb),.15);z-index:-1}
+  .slide.light .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--ink-rgb),.08);z-index:-1}
+
+  .ico{width:1em;height:1em;display:inline-block;vertical-align:-.12em;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+  .ico-lg,.ico-md,.ico-sm{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+  .ico-lg{width:2.6vw;height:2.6vw;stroke-width:1.2;display:inline-block}
+  .ico-md{width:1.8vw;height:1.8vw;stroke-width:1.3;display:inline-block;vertical-align:-.4em}
+  .ico-sm{width:1.1vw;height:1.1vw;stroke-width:1.4;display:inline-block;vertical-align:-.15em;opacity:.7}
+
+  .img-slot{border:1.5px dashed rgba(127,127,127,.4);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1vh;padding:2vh 2vw;font-family:var(--mono);font-size:10px;letter-spacing:.28em;text-transform:uppercase;opacity:.55;position:relative;aspect-ratio:16/9;width:100%;max-height:56vh;margin-inline:auto;box-sizing:border-box}
+  .img-slot::before{content:"";position:absolute;inset:8px;border:1px solid currentColor;opacity:.2}
+  .img-slot .plus{font-size:2vw;font-weight:300;opacity:.5;letter-spacing:0}
+  .img-slot .label{position:relative;z-index:2;text-align:center}
+  .img-slot.r-4x3{aspect-ratio:4/3}
+  .img-slot.r-3x2{aspect-ratio:3/2}
+  .img-slot.r-1x1{aspect-ratio:1/1}
+
+  .frame-img{overflow:hidden;position:relative;background:rgba(0,0,0,.04);box-sizing:border-box;width:100%;border-radius:4px}
+  .slide.dark .frame-img{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
+  .frame-img > img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+  .frame-img.fit-contain > img{object-fit:contain;object-position:center center}
+  .frame-img.r-16x9{aspect-ratio:16/9;max-height:64vh}
+  .frame-img.r-16x10{aspect-ratio:16/10;max-height:56vh}
+  .frame-img.r-4x3{aspect-ratio:4/3;max-height:56vh}
+  .frame-img.r-3x2{aspect-ratio:3/2;max-height:46vh}
+  .frame-img.r-3x4{aspect-ratio:3/4;max-height:60vh}
+  .frame-img.r-1x1{aspect-ratio:1/1;max-height:50vh}
+  .frame-img.h-16{height:16vh}
+  .frame-img.h-18{height:18vh}
+  .frame-img.h-22{height:22vh}
+  .frame-img.h-26{height:26vh}
+  .frame-img.h-28{height:28vh}
+  .frame-cap{display:flex;justify-content:space-between;align-items:baseline;gap:1vw;margin-top:.8vh;font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.72}
+  .frame-cap .pf{font-family:var(--serif-zh);font-weight:600;font-size:max(13px,1vw);letter-spacing:.04em;text-transform:none;opacity:.94}
+  .frame-cap .nb{font-family:var(--serif-en);font-style:italic;font-size:max(15px,1.2vw);letter-spacing:.02em;text-transform:none;opacity:.88}
+  .frame-cap .idx{font-family:var(--mono);opacity:.5}
+  figure.tile{display:flex;flex-direction:column;margin:0;min-width:0}
+  figure.tile > .frame-img{flex:0 0 auto}
+
+  #nav{position:fixed;left:50%;bottom:2.6vh;transform:translateX(-50%);z-index:30;display:flex;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  #nav .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:all .3s ease;border:0;padding:0}
+  #nav .dot:hover{background:rgba(255,255,255,.5);transform:scale(1.15)}
+  #nav .dot.active{background:rgba(255,255,255,.95);width:22px;border-radius:999px}
+  body.light-bg #nav{background:rgba(255,255,255,.25)}
+  body.light-bg #nav .dot{background:rgba(var(--ink-rgb),.25)}
+  body.light-bg #nav .dot.active{background:rgba(var(--ink-rgb),.9)}
+  #hint{position:fixed;bottom:3vh;right:3vw;z-index:30;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.4;mix-blend-mode:difference;color:#aaa}
+
+  .frame{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .frame.grid-2-7-5,
+  .frame.grid-2-6-6,
+  .frame.grid-2-8-4,
+  .frame.grid-3-3,
+  .frame.grid-6{display:grid}
+
+  .h-hero{font-family:var(--serif-zh);font-weight:900;font-size:10vw;line-height:.96;letter-spacing:-.02em}
+  .h-xl{font-family:var(--serif-zh);font-weight:700;font-size:6.2vw;line-height:1.08;letter-spacing:-.01em}
+  .h-sub{font-family:var(--serif-zh);font-weight:500;font-size:3.1vw;line-height:1.25;letter-spacing:0;opacity:.7}
+  .h-md{font-family:var(--serif-zh);font-weight:600;font-size:2.3vw;line-height:1.3}
+  .h-hero-en,.h-xl-en{font-family:var(--serif-en);letter-spacing:-.025em}
+
+  .lead{font-family:var(--serif-zh);font-weight:400;font-size:1.75vw;line-height:1.5;opacity:.86}
+
+  .meta-row{display:flex;gap:1.2em;align-items:baseline;flex-wrap:wrap;font-family:var(--mono);font-size:max(12px,.92vw);letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+
+  .stat-card{display:flex;flex-direction:column;gap:.8vh;align-items:flex-start;padding-top:1.6vh;border-top:1px solid currentColor;border-color:rgba(127,127,127,.3)}
+  .stat-card .stat-label{font-family:var(--mono);font-size:max(10px,.78vw);letter-spacing:.24em;text-transform:uppercase;opacity:.55}
+  .stat-card .stat-nb{font-family:var(--serif-en);font-weight:800;font-size:5.8vw;line-height:.9;letter-spacing:-.03em;font-feature-settings:"tnum";margin-top:.4vh}
+  .stat-card .stat-nb .stat-unit{font-family:var(--serif-zh);font-weight:500;font-size:.38em;letter-spacing:0;opacity:.72;margin-left:.14em}
+  .stat-card .stat-note{font-family:var(--sans-zh);font-weight:400;font-size:max(13px,1.05vw);line-height:1.5;opacity:.72;margin-top:.6vh}
+  .grid-4 .stat-card .stat-nb{font-size:5vw}
+  .grid-3 .stat-card .stat-nb{font-size:6.8vw}
+
+  .pipeline-section{margin-top:4.4vh;padding-top:2.8vh;border-top:1px dashed rgba(127,127,127,.32)}
+  .pipeline-section:first-of-type{border-top:0;padding-top:0;margin-top:3vh}
+  .pipeline-label{font-family:var(--mono);font-size:max(11px,.85vw);letter-spacing:.24em;text-transform:uppercase;opacity:.62;margin-bottom:2.2vh}
+  .pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:1.2vw}
+  .pipeline[data-cols="3"]{grid-template-columns:repeat(3,1fr)}
+  .pipeline[data-cols="4"]{grid-template-columns:repeat(4,1fr)}
+  .pipeline[data-cols="6"]{grid-template-columns:repeat(6,1fr)}
+  .step{display:flex;flex-direction:column;gap:.8vh;padding-top:1.4vh;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35)}
+  .step-nb{font-family:var(--serif-en);font-style:italic;font-weight:500;font-size:1.15vw;opacity:.45}
+  .step-title{font-family:var(--sans-zh);font-weight:700;font-size:1.55vw;letter-spacing:.01em;line-height:1.2}
+  .step-desc{font-family:var(--sans-zh);font-weight:400;font-size:max(12px,.95vw);line-height:1.45;opacity:.72}
+
+  .grid-2-7-5{display:grid;grid-template-columns:7fr 5fr;gap:3vw 4vh;align-items:start}
+  .grid-2-6-6{display:grid;grid-template-columns:1fr 1fr;gap:3vw 4vh;align-items:start}
+  .grid-2-8-4{display:grid;grid-template-columns:8fr 4fr;gap:3vw 4vh;align-items:start}
+  .grid-3-3{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);gap:2.4vh 2vw}
+
+  figure.frame-img{margin:0;display:flex;flex-direction:column;min-width:0}
+  .img-cap{display:block;margin-top:.8vh;font-family:var(--mono);font-size:max(10px,.8vw);letter-spacing:.22em;text-transform:uppercase;opacity:.6}
+  .callout-src{display:block;margin-top:1.6vh;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+
+  .chrome{font-family:var(--mono);font-size:max(11px,.78vw);letter-spacing:.2em;text-transform:uppercase;opacity:.62}
+  .foot{font-family:var(--mono);font-size:max(11px,.78vw);letter-spacing:.18em;text-transform:uppercase;opacity:.5}
+
+  /* ---------- 代码块（课程专用扩展） ---------- */
+  .codeblk{font-family:var(--mono);font-size:max(11px,.82vw);line-height:1.66;background:rgba(var(--ink-rgb),.045);border-left:3px solid currentColor;padding:2vh 1.5vw;border-radius:4px;white-space:pre;overflow:hidden;letter-spacing:0;text-transform:none}
+  .slide.dark .codeblk{background:rgba(var(--paper-rgb),.06)}
+  .codeblk .cmt{opacity:.42}
+  .codeblk .kw{font-weight:600}
+  .codeblk .str{opacity:.85}
+  .codeblk .out{opacity:.62}
+  .code-cap{font-family:var(--mono);font-size:max(10px,.78vw);letter-spacing:.2em;text-transform:uppercase;opacity:.5;margin-bottom:1vh}
+  .qtag{font-family:var(--mono);font-size:max(10px,.8vw);letter-spacing:.22em;text-transform:uppercase;opacity:.62;justify-self:end}
+  .badge{display:inline-block;font-family:var(--mono);font-size:max(11px,.85vw);letter-spacing:.2em;padding:.5vh 1.2vw;border:1px solid currentColor;opacity:.85}
+
+  @media (max-width:900px){
+    .display{font-size:16vw}
+    .display-zh{font-size:12vw}
+    .h1-zh{font-size:7vw}
+    .h-hero{font-size:14vw}
+    .h-xl{font-size:9vw}
+    .pipeline{grid-template-columns:repeat(2,1fr)}
+    .grid-2-7-5,.grid-2-6-6,.grid-2-8-4{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-dark" class="bg"></canvas>
+<canvas id="bg-light" class="bg"></canvas>
+<div id="hint">← → 翻页 · ESC 索引</div>
+
+<div id="deck">
+
+<!-- ========== S1 封面 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 18 讲</div>
+    <div>01 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>第 18 讲 · 50 分钟</div>
+    <h1 class="h-hero" data-anim>Worktree Isolation</h1>
+    <h2 class="h-sub" data-anim>一人一间办公室，干完再合并</h2>
+    <p class="lead" style="max-width:62vw" data-anim>
+      上一讲我们的 Agent 已经会自治认领、自己干活了。可 Agent 一多，两双手改同一个文件就打架——因为文件系统是共享的。这是多智能体大厦最后一扇没关的闸门，今天把它关上。
+    </p>
+  </div>
+  <div class="foot">
+    <div>承接第 17 讲的自治团队</div>
+    <div>第 18 讲</div>
+  </div>
+</section>
+
+<!-- ========== S2 课程地图 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 18 讲</div>
+    <div>02 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>先看看我们走到哪了</div>
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>二十讲，今天是第十八讲</h2>
+    <p class="lead" style="margin-bottom:2.5vh" data-anim>前面十七讲全部学完：工具、规划、记忆、并发都齐了。第 17 讲的团队会自己认领任务、自己干活——但他们还挤在同一间办公室里。</p>
+    <div class="grid-2-6-6" style="gap:2vh 3vw">
+      <div data-anim>
+        <div class="code-cap">多智能体平台 · 当前组</div>
+        <div class="codeblk" style="border-left-color:rgba(127,127,127,.4)">s12 Task System          <span class="cmt">已学</span>
+s15 Agent Teams          <span class="cmt">已学</span>
+s16 Team Protocols       <span class="cmt">已学</span>
+s17 Autonomous Agents    <span class="cmt">上一讲</span>
+s18 Worktree Isolation   <span class="kw">← 今天</span>
+s19 MCP Tools            <span class="cmt">下一讲</span>
+s20 Comprehensive Turn   <span class="cmt">收官</span></div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:1.2vh; font-family:var(--mono); font-size:max(11px,.85vw); opacity:.75">
+        <div data-anim style="opacity:.9; font-weight:600">工具与执行</div>
+        <div data-anim>s01 Agent Loop · s02 Tool Use · s03 Permission · s04 Hooks</div>
+        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">规划与协作</div>
+        <div data-anim>s05 TodoWrite · s06 Subagent · s07 Skills</div>
+        <div data-anim>s10 System Prompt · s11 Error Recovery</div>
+        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">记忆管理</div>
+        <div data-anim>s08 Context Compact · s09 Memory</div>
+        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">并发</div>
+        <div data-anim>s13 Background Tasks · s14 Cron Scheduler</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3vh; max-width:70vw" data-anim>
+      只剩最后三讲。上一讲团队已经自治，今天补上他们一直缺的东西——<span class="hi">"在哪干活"的答案。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>二十讲的第 18 讲</div>
+    <div>课程地图</div>
+  </div>
+</section>
+
+<!-- ========== S3 上一讲回顾 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 18 讲</div>
+    <div>03 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>s17 收尾时的状态</div>
+      <h2 class="h-md" data-anim>团队会自治了，但全挤在一个目录里</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># s17 结束时，我们的团队长这样：</span>
+<span class="out">lead:</span>   发任务、盯进度
+<span class="out">alice:</span>  认领 #1 <span class="str">"重构认证模块"</span> → 干完
+<span class="out">bob:</span>    认领 #2 <span class="str">"重构登录页"</span>  → 干完
+
+<span class="cmt"># 但每个队友的工具，cwd 都是同一份：</span>
+bash(command, cwd=<span class="kw">WORKDIR</span>)   <span class="cmt"># 只有一份</span>
+read_file(path)                <span class="cmt"># 读同一份</span>
+write_file(path, content)      <span class="cmt"># 写同一份</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">消息通了，任务通了，目录没通</div>
+        <div class="d">s15 给了消息总线，s16 给了协作协议，s17 给了自治认领——"谁干什么"这一层，全部解决了。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">三讲都没回答"在哪干"</div>
+        <div class="d">所有 Agent 的文件操作，落在同一份磁盘目录。团队越能干，往同一张桌子上摊的图纸就越多。</div>
+      </div>
+      <div class="callout" data-anim>
+        任务系统管的是"谁干什么"——<span class="hi">没有一讲管过"在哪干"。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>上讲 · s17 Autonomous Agents</div>
+    <div>第 18 讲</div>
+  </div>
+</section>
+
+<!-- ========== S4 问题引入 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 18 讲</div>
+    <div>04 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>事故还原</div>
+      <h2 class="h-md" data-anim>后写的覆盖先写的，谁都不知道</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="out">你：</span>同时派两个任务——重构认证、重构登录页
+
+<span class="cmt"># alice 在 10:01 写：</span>
+write_file(<span class="str">"config.py"</span>, <span class="str">auth_config</span>)
+
+<span class="cmt"># bob 在 10:01 也写：</span>
+write_file(<span class="str">"config.py"</span>, <span class="str">ui_config</span>)
+
+<span class="cmt"># 结果：后落盘的整份覆盖先落盘的。</span>
+<span class="cmt"># 没有报错、没有提示、没有回滚点。</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">不是谁笨，也不是谁粗心</div>
+        <div class="d">从各自的上下文看，两边都在正常干活——<span class="hi">任何一方的上下文里都没有对方的写入计划</span>，冲突信息根本不在它们的输入里。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">冲突只活在文件系统这一层</div>
+        <div class="d">一个目录只有一份 config.py，两份内容只能剩一份——先写的输，而且输得无声无息。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">病根一句话</div>
+        <div class="d">工作目录只有一份。上下文隔离做得再干净，也挡不住磁盘层面两支笔同时写字。</div>
+      </div>
+      <div class="callout" data-anim>
+        s15–s17 解决了"谁干什么"和"怎么通信"，今天补上最后一问：<span class="hi">在哪干。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>工作目录只有一份</div>
+    <div>第 18 讲</div>
+  </div>
+</section>
+
+<!-- ========== S5 解决思路 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 18 讲</div>
+    <div>05 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>解法是 git 二十年前就备好的</div>
+    <h2 class="h-xl" style="margin-bottom:1.5vh" data-anim>git worktree：一间仓库，多间办公室</h2>
+    <div class="grid-2-6-6" style="margin-top:2vh">
+      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
+        <div class="ic">ONE REPO</div>
+        <div class="t" style="font-size:1.7vw">同一个仓库 · .git 只有一份</div>
+        <div class="d">提交历史、对象库、引用，全部共享。两间办公室看的是同一套图纸库——磁盘不翻倍，历史不分叉。</div>
+      </div>
+      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
+        <div class="ic">MANY TREES</div>
+        <div class="t" style="font-size:1.7vw">多个工作目录 · 各配一条分支</div>
+        <div class="d">Alice 在 .worktrees/auth-refactor/，Bob 在 .worktrees/ui-login/，各绑一条独立分支——物理上就是两个目录，谁也踩不着谁。</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:4vh" data-anim>
+      各改各的目录，干完了把分支合并回来——<span class="hi">冲突不在暗处悄悄发生，而在 merge 这一步大声报出来。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>同一仓库 · 各自目录 · 最后合并</div>
+    <div>第 18 讲</div>
+  </div>
+</section>
+
+<!-- ========== S6 幕封 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 18 讲</div>
+    <div>06 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>思路讲完了</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>来看实现</h1>
+    <p class="lead" style="max-width:55vw" data-anim>四个新工具、一条绑定规则、一套 keep/remove 生命周期。教学版 802 行里，真正的新东西就这些。</p>
+  </div>
+  <div class="foot">
+    <div>实现部分</div>
+    <div>第 18 讲</div>
+  </div>
+</section>
+
+<!-- ========== S7 git worktree add 是什么 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 18 讲</div>
+    <div>07 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>先认识工具本身</div>
+      <h2 class="h-md" data-anim>git worktree add：开第二间办公室</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 一条命令，开出第二间办公室：</span>
+git worktree add .worktrees/auth-refactor \
+    -b wt/auth-refactor HEAD
+
+<span class="cmt"># 一次得到三样东西：</span>
+<span class="cmt">#   .worktrees/auth-refactor/  完整检出的新目录</span>
+<span class="cmt">#   wt/auth-refactor           从 HEAD 开的新分支</span>
+<span class="cmt">#   .git/                      还是原来那一个</span>
+
+<span class="out">$</span> git worktree list
+/path/repo                           main
+/path/repo/.worktrees/auth-refactor  wt/auth-refactor</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">一个仓库，多个"当前分支"</div>
+        <div class="d">平时一个目录只能签出一条分支；worktree 打破这条限制——每个目录各守一条分支，互不干扰。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">.git 是共享的</div>
+        <div class="d">对象库、历史、引用全在同一份 .git 里——不是把仓库复制五份，<span class="hi">是五扇窗户看同一间库房</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">分支是天然的工作证据</div>
+        <div class="d">每间办公室配一条专属分支——谁改了什么，merge 记录里一目了然。</div>
+      </div>
+      <div class="callout" data-anim>
+        熟悉 git 的一句话就懂：<span class="hi">worktree = 把"检出"从目录上解绑。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>git worktree add</div>
+    <div>第 18 讲</div>
+  </div>
+</section>
+
+<!-- ========== S8 五步生命周期 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 18 讲</div>
+    <div>08 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>给每个 Agent 一间办公室</div>
+      <h2 class="h-md" data-anim>标准流程：建房 → 干活 → 合并 → 清理</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># ① 建房</span>
+git worktree add .wt/auth -b wt/auth HEAD
+
+<span class="cmt"># ② 切进去干活——改动全落这份目录</span>
+cd .wt/auth
+
+<span class="cmt"># ③ 提交——只进自己的分支</span>
+git add -A
+git commit -m <span class="str">"refactor auth"</span>
+
+<span class="cmt"># ④ 回主目录，合并——唯一的回程票</span>
+cd ../..
+git merge wt/auth
+
+<span class="cmt"># ⑤ 清理——不留建筑垃圾</span>
+git worktree remove .wt/auth
+git branch -d wt/auth</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">四个动作，一个循环</div>
+        <div class="d">每个 Agent 拿到的都是同一套流程，只是房间号不同。流程是通用的，隔离是天然的。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">合并是唯一的回程票</div>
+        <div class="d">改动先落自己的分支，主干只在 merge 那一刻被触碰——<span class="hi">冲突想藏都藏不住，它会在 merge 时大声报出来</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">清理是礼貌</div>
+        <div class="d">房间用完拆掉，分支删掉——仓库里不留用不上的目录和悬空的分支。</div>
+      </div>
+      <div class="callout" data-anim>
+        这个循环，就是接下来教学版代码的骨架——<span class="hi">代码只是把这五步包成了工具。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>建房 → 干活 → 合并 → 清理</div>
+    <div>第 18 讲</div>
+  </div>
+</section>
+
+<!-- ========== S9 create_worktree + 绑定 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 18 讲</div>
+    <div>09 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>教学版 · 建房与绑定</div>
+      <h2 class="h-md" data-anim>create_worktree 和那条绑定规则</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> create_worktree(name: str,
+                    task_id: str = <span class="str">""</span>) -&gt; str:
+    validate_worktree_name(name)
+    <span class="cmt"># 只放行 [A-Za-z0-9._-]{1,64}</span>
+    path = WORKTREES_DIR / name
+    ok, result = run_git([<span class="str">"worktree"</span>, <span class="str">"add"</span>,
+        str(path), <span class="str">"-b"</span>, f<span class="str">"wt/{name}"</span>, <span class="str">"HEAD"</span>])
+    <span class="kw">if not</span> ok:
+        <span class="kw">return</span> f<span class="str">"Git error: {result}"</span>
+    <span class="kw">if</span> task_id:
+        bind_task_to_worktree(task_id, name)
+    log_event(<span class="str">"create"</span>, name, task_id)
+    <span class="kw">return</span> f<span class="str">"Worktree '{name}' created at {path}"</span>
+
+<span class="kw">def</span> bind_task_to_worktree(task_id, worktree_name):
+    task = load_task(task_id)
+    task.worktree = worktree_name  <span class="cmt"># 只写这一个字段</span>
+    save_task(task)                <span class="cmt"># 状态还是 pending</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">名字先过安检</div>
+        <div class="d">validate_worktree_name 只放行字母数字和 ._-，长度限 64——<span class="hi">../ 这种路径穿越，在门口就被拦下</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">git 失败就如实上报</div>
+        <div class="d">"Git error: ..." 原样返回给调用方——老规矩，<span class="hi">工具先如实，Agent 才能如实</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">绑定只写一个字段，不动状态</div>
+        <div class="d">task.worktree = name，任务纹丝不动还是 pending。Lead 可以提前把办公室备好，<span class="hi">队友 idle 时自然认领，一认领才推进</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        任务管目标，worktree 管目录，按 ID 绑定——官网那句话，代码就这两行。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>create_worktree × bind_task_to_worktree</div>
+    <div>第 18 讲</div>
+  </div>
+</section>
+
+<!-- ========== S10 cwd 切换 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 18 讲</div>
+    <div>10 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>教学版 · 队友的工具怎么知道自己在哪</div>
+      <h2 class="h-md" data-anim>认领那一刻，cwd 跟着切换</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim>wt_ctx = {<span class="str">"path"</span>: <span class="kw">None</span>}  <span class="cmt"># 每个队友一份</span>
+
+<span class="kw">def</span> _run_claim_task(task_id):
+    result = claim_task(task_id, owner=name)
+    <span class="kw">if</span> <span class="str">"Claimed"</span> <span class="kw">in</span> result:
+        task = load_task(task_id)
+        <span class="kw">if</span> task.worktree:
+            wt_ctx[<span class="str">"path"</span>] = str(
+                WORKTREES_DIR / task.worktree)
+    <span class="kw">return</span> result
+
+<span class="kw">def</span> _run_bash(command):
+    <span class="kw">return</span> run_bash(command, cwd=wt_ctx[<span class="str">"path"</span>])
+    <span class="cmt"># bash / read_file / write_file</span>
+    <span class="cmt"># 三个工具全走这一个 cwd</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">认领那一刻才知道自己在哪</div>
+        <div class="d">wt_ctx 平时是 None——认领了带 worktree 的任务，路径才写进去。没认领就回主目录，<span class="hi"> cwd 永远跟着当前任务走</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">改一处，全工具生效</div>
+        <div class="d">bash、read_file、write_file 都接收同一个 cwd=wt_ctx["path"]——隔离的关键不在建目录，<span class="hi">在每一次读写都落在正确的目录</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">教学版 vs 真实 CC</div>
+        <div class="d">教学版给每个函数传 cwd 参数；真实 CC 的 EnterWorktree 直接 process.chdir() 切整个进程，子 agent 用 cwdOverride 包住——后面细讲。</div>
+      </div>
+      <div class="callout" data-anim>
+        建一百间房，不如让工具每一步都走对门——<span class="hi">cwd 就是那扇门。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>cwd 跟着任务走</div>
+    <div>第 18 讲</div>
+  </div>
+</section>
+
+<!-- ========== S11 收尾：keep 还是 remove ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 18 讲</div>
+    <div>11 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>教学版 · 收尾两条路</div>
+      <h2 class="h-md" data-anim>remove_worktree 和 keep_worktree</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> remove_worktree(name,
+                    discard_changes=<span class="kw">False</span>) -&gt; str:
+    <span class="kw">if not</span> discard_changes:
+        files, commits = _count_worktree_changes(path)
+        <span class="kw">if</span> files &gt; <span class="str">0</span> <span class="kw">or</span> commits &gt; <span class="str">0</span>:
+            <span class="kw">return</span> <span class="str">"有未提交改动，"</span> \
+                <span class="str">"用 discard_changes=true 强删，"</span> \
+                <span class="str">"或 keep_worktree 保留"</span>
+    ok, _ = run_git(
+        [<span class="str">"worktree"</span>, <span class="str">"remove"</span>, str(path), <span class="str">"--force"</span>])
+    <span class="kw">if not</span> ok:
+        <span class="kw">return</span> <span class="str">"删除失败"</span>
+    run_git([<span class="str">"branch"</span>, <span class="str">"-D"</span>, f<span class="str">"wt/{name}"</span>])
+    log_event(<span class="str">"remove"</span>, name)
+
+<span class="kw">def</span> keep_worktree(name: str) -&gt; str:
+    log_event(<span class="str">"keep"</span>, name)
+    <span class="kw">return</span> f<span class="str">"kept for review (branch: wt/{name})"</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">默认拒绝删有改动的房间</div>
+        <div class="d">有未提交文件或提交，就拒绝执行，除非显式带上 discard_changes=true——<span class="hi">防的是手滑丢掉没合并的工作</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">keep 是留后路</div>
+        <div class="d">分支和目录都留着，等人 review 完再决定：合并，还是丢弃。remove 不是唯一的结局。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">不自动 complete task</div>
+        <div class="d">删房间归删房间，任务收尾由队友的 complete_task 显式触发——<span class="hi">每一步都有名有姓，没有隐式副作用</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        危险动作要显式授权——第 3 讲 Permission 的思想，在这里又露了一手。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>keep × remove</div>
+    <div>第 18 讲</div>
+  </div>
+</section>
+
+<!-- ========== S12 run_git 与事件流 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 18 讲</div>
+    <div>12 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>教学版 · 底座与账本</div>
+      <h2 class="h-md" data-anim>run_git 和 events.jsonl</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> run_git(args: list[str]) -&gt; tuple[bool, str]:
+    r = subprocess.run([<span class="str">"git"</span>] + args,
+        cwd=WORKDIR, capture_output=<span class="kw">True</span>)
+    <span class="kw">return</span> r.returncode == <span class="str">0</span>, r.stdout + r.stderr
+
+<span class="kw">def</span> log_event(event_type, name, task_id=<span class="str">""</span>):
+    event = {<span class="str">"type"</span>: event_type,
+             <span class="str">"worktree"</span>: name,
+             <span class="str">"task_id"</span>: task_id,
+             <span class="str">"ts"</span>: time.time()}
+    <span class="cmt"># 追加进 .worktrees/events.jsonl</span>
+    <span class="cmt"># 事件只有三种：create / remove / keep</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">成功失败是返回值，不是异常</div>
+        <div class="d">(bool, str) 一对返回——上层一个 if 就能接住，不用到处包 try。git 的报错文本原样带回来。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">只在 git 成功后写日志</div>
+        <div class="d">create 和 remove 的日志都排在 run_git 成功之后——<span class="hi">日志反映的是真实状态，不是愿望</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">events.jsonl 是审计线索</div>
+        <div class="d">谁什么时候建了哪间房、什么时候留了哪条分支——出了问题顺着这个文件查，一条链路全在。</div>
+      </div>
+      <div class="callout" data-anim>
+        教学版只记录、不恢复——要完整重建目录状态，还得配 index 或扫 <span class="hi">git worktree list</span>。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>成功才写日志</div>
+    <div>第 18 讲</div>
+  </div>
+</section>
+
+<!-- ========== S13 变化清单 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 18 讲</div>
+    <div>13 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>冷静下来盘一盘</div>
+    <h2 class="h-xl" style="margin-bottom:2.5vh" data-anim>这一讲到底动了什么</h2>
+    <div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">工作目录</div>
+        <div class="v" style="opacity:.55">全员共享一份 WORKDIR</div>
+        <div class="v">每任务可绑定独立 worktree</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">Task 数据</div>
+        <div class="v" style="opacity:.55">id / subject / status / owner / blockedBy</div>
+        <div class="v">+ worktree 字段（绑定不改状态）</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">队友工具 cwd</div>
+        <div class="v" style="opacity:.55">永远是 WORKDIR</div>
+        <div class="v">认领带 worktree 任务时自动切换</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">Lead 工具</div>
+        <div class="v" style="opacity:.55">14 个</div>
+        <div class="v">17 个（+create / remove / keep worktree）</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">队友工具</div>
+        <div class="v" style="opacity:.55">8 个</div>
+        <div class="v">8 个——数量没变，cwd 变了</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">安全与审计</div>
+        <div class="v" style="opacity:.55">没有</div>
+        <div class="v">名字校验 + 有改动拒删 + events.jsonl</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3.5vh; max-width:74vw" data-anim>
+      Lead 多拿三个工具，队友一个没多——<span class="hi">隔离是管理层的事，干活的人只需要知道自己坐在哪。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>s17 → s18</div>
+    <div>第 18 讲</div>
+  </div>
+</section>
+
+<!-- ========== S14 幕封 ========== -->
+<section class="slide hero light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 18 讲</div>
+    <div>14 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>教学版到这就够用了</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>真实 CC 更讲究</h1>
+    <p class="lead" style="max-width:55vw" data-anim>目录名、分支名、开房的基点、清理的时机——四个细节，每一个都有它的道理。</p>
+  </div>
+  <div class="foot">
+    <div>进阶部分</div>
+    <div>第 18 讲</div>
+  </div>
+</section>
+
+<!-- ========== S15 EnterWorktree / ExitWorktree ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 18 讲</div>
+    <div>15 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>进阶 · 会话级的隔离路径</div>
+      <h2 class="h-md" data-anim>EnterWorktree：进程级切目录</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># EnterWorktreeTool.ts:92-97</span>
+<span class="cmt"># 建完目录，做的事远不止建目录：</span>
+process.chdir(worktreePath)   <span class="cmt"># 整个进程切过去</span>
+setCwd(worktreePath)
+setOriginalCwd(...)           <span class="cmt"># 记住老家在哪</span>
+saveWorktreeState()           <span class="cmt"># 状态写进 session</span>
+
+<span class="cmt"># ExitWorktreeTool.ts:261-320</span>
+<span class="cmt"># keep 和 remove 都先干同一件事：</span>
+restoreSessionToOriginalCwd() <span class="cmt"># 先回老家</span>
+
+<span class="cmt"># remove 还要过安检（:190-220）：</span>
+<span class="cmt"># 有未提交改动、又没带 discard_changes:</span>
+<span class="cmt"># true → 拒绝</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">是进程级变更，不是一句提醒</div>
+        <div class="d">直接 chdir——之后所有相对路径都在 worktree 里解析。<span class="hi">不是在 prompt 里说一句"请注意你已进入 worktree"</span>，那是靠不住的。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">退出先回家</div>
+        <div class="d">keep 也好 remove 也好，都先恢复原目录再谈别的——恢复是所有收尾动作的前置步骤。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">remove 有安检</div>
+        <div class="d">未提交改动 + 没带 discard_changes: true → 拒绝。和教学版同一个默认值——<span class="hi">好设计会互相抄</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        keep 的语义：分支留下等人 review；remove 的语义：安检过了才删。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>进程级 chdir</div>
+    <div>第 18 讲</div>
+  </div>
+</section>
+
+<!-- ========== S16 AgentTool isolation ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 18 讲</div>
+    <div>16 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>进阶 · 子 agent 级的隔离路径</div>
+      <h2 class="h-md" data-anim>AgentTool 的 isolation: "worktree"</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># AgentTool.tsx:590-641</span>
+<span class="cmt"># 派子 agent 时可以点名要隔离：</span>
+Task(prompt=<span class="str">"重构登录页"</span>,
+     isolation=<span class="str">"worktree"</span>)
+<span class="cmt">#   → createAgentWorktree()</span>
+<span class="cmt">#   → cwdOverridePath 包住子 agent 执行</span>
+<span class="cmt">#   → 主会话的 cwd 一动不动</span>
+
+<span class="cmt"># worktree.ts:902-951</span>
+<span class="cmt"># createAgentWorktree() 不改全局 session cwd</span>
+<span class="cmt"># ——这间办公室只给这位子 agent 用</span>
+
+<span class="cmt"># prompt.ts:272 写明的约定：</span>
+<span class="cmt">#   临时 worktree；</span>
+<span class="cmt">#   干完没改动 → 自动清理；</span>
+<span class="cmt">#   有改动 → 返回路径 + 分支名，等人来合并</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">两条路径，两种粒度</div>
+        <div class="d">EnterWorktree 是会话级——整个会话搬进去；AgentTool 的 isolation 是子 agent 级——只给这一位子 agent。<span class="hi">按需选粒度</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">cwdOverride 是包裹术</div>
+        <div class="d">子 agent 的每一次工具调用都被包在这条路径下执行——主会话毫发无损，其他子 agent 也互不可见。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">用完即走</div>
+        <div class="d">prompt 里白纸黑字：临时 worktree，没改动自动清理，有改动返回路径和分支。<span class="hi">约定写进说明书，模型才知道怎么收尾</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        派十个子 agent 并行改十个模块，主目录一根汗毛不动——<span class="hi">这是团队并行度真正的底气。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>子 agent 的临时办公室</div>
+    <div>第 18 讲</div>
+  </div>
+</section>
+
+<!-- ========== S17 命名、分支与基点 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 18 讲</div>
+    <div>17 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>进阶 · 三个命名与一个边界</div>
+      <h2 class="h-md" data-anim>目录、分支、基点，还有合并谁管</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># worktree.ts:76-84  名字先过安检</span>
+VALID_WORKTREE_SLUG_SEGMENT
+  = [a-zA-Z0-9._-]
+<span class="cmt"># 拒绝 "." ".." ——路径穿越进不来</span>
+<span class="cmt"># 教学版的校验，就是这条规则的简化版</span>
+
+<span class="cmt"># :204-227  目录与分支的命名</span>
+<span class="cmt"># 目录：.claude/worktrees/&lt;slug&gt;</span>
+<span class="cmt"># 分支：worktree-&lt;slug&gt;（斜杠换成 +）</span>
+
+<span class="cmt"># :326-328  开房的基点</span>
+git worktree add -B worktree-&lt;slug&gt; &lt;path&gt;
+<span class="cmt"># 优先基于 origin/&lt;defaultBranch&gt;</span>
+<span class="cmt"># 而不是当前 HEAD</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">基点选 origin/默认分支</div>
+        <div class="d">不是从当前 HEAD 开房——<span class="hi">新办公室从最新主线开张，别把当前目录的半成品带进去</span>，合并时冲突最小。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">.claude/worktrees/ 是家规</div>
+        <div class="d">所有临时办公室集中在一个目录下，分支统一用 worktree- 前缀——一眼认出谁是临时工。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">合并冲突没人代劳</div>
+        <div class="d">CC 不自动 merge——keep 留下分支，合并和冲突由人（或后续回合）处理。唯一自动的是<span class="hi">"无改动自动清理"</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        自动化的边界画得很清楚：<span class="hi">清理可以自动，合并必须显式。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>命名 · 分支 · 基点</div>
+    <div>第 18 讲</div>
+  </div>
+</section>
+
+<!-- ========== S18 幕封 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 18 讲</div>
+    <div>18 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>代码看完了</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>轮到你跑</h1>
+    <p class="lead" style="max-width:55vw" data-anim>先跑官网教学版，看别人的团队怎么隔离；再亲手开两间办公室，合并一次。</p>
+  </div>
+  <div class="foot">
+    <div>动手环节</div>
+    <div>第 18 讲</div>
+  </div>
+</section>
+
+<!-- ========== S19 Try It ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 18 讲</div>
+    <div>19 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>跑教学版 s18</div>
+      <h2 class="h-md" data-anim>两条 prompt，各看一样东西</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim>cd learn-claude-code
+python s18_worktree_isolation/code.py
+
+<span class="cmt"># prompt ①：</span>
+<span class="cmt"># Create two tasks, then create worktrees</span>
+<span class="cmt"># for each (bind with task_id).</span>
+<span class="cmt"># Spawn alice and bob.</span>
+
+<span class="cmt"># prompt ②：</span>
+<span class="cmt"># Watch them auto-claim and work in</span>
+<span class="cmt"># isolated directories.</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">看 .worktrees/</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">两个子目录，各有一套完整的项目文件——不是符号链接，是真检出</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">看 git worktree list</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">两个 worktree、两条 wt/ 分支——git 自己承认这两间办公室</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">看 .tasks/</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">绑定后任务还是 pending——直到队友认领才推进</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">看收尾</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">对有改动的 worktree 调 remove_worktree——看它是不是拒绝了</div>
+      </div>
+      <div class="callout" data-anim>
+        盯住一个问题：<span class="hi">任务的 worktree 字段，是从哪个瞬间开始生效的？</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>两条 prompt</div>
+    <div>第 18 讲</div>
+  </div>
+</section>
+
+<!-- ========== S20 课堂动手 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 18 讲</div>
+    <div>20 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>课堂练习 · 十分钟，不用 Agent</div>
+      <h2 class="h-md" data-anim>亲手开两间办公室，合并一次</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 两个 worktree，两条分支：</span>
+git worktree add .wt/alice -b wt/alice
+git worktree add .wt/bob   -b wt/bob
+
+<span class="cmt"># 各改各的文件，各自提交：</span>
+cd .wt/alice
+echo <span class="str">"# A 的改动"</span> &gt;&gt; README.md
+git add -A &amp;&amp; git commit -m <span class="str">"A"</span>
+cd ../bob
+echo <span class="str">"# B 的改动"</span> &gt;&gt; NOTES.md
+git add -A &amp;&amp; git commit -m <span class="str">"B"</span>
+
+<span class="cmt"># 回主目录合并：</span>
+cd ../..
+git merge wt/alice
+git merge wt/bob
+<span class="cmt"># 改的是不同文件——两次合并干干净净</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">然后故意制造一次混乱</div>
+        <div class="d">让两边改同一个 README.md，各自提交，再合并——第二个 merge 会停下报冲突。<span class="hi">亲眼看一次冲突长什么样</span>，比听十遍都管用。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">自查三连</div>
+        <div class="d">合并后主目录 git status 干不干净？worktree remove 之后目录和分支是不是都没了？全程有没有碰过对方的目录？</div>
+      </div>
+      <div class="callout" data-anim>
+        两个分支改不同文件——这就是"隔离"买到的：<span class="hi">合并干净利落，一次通过。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>两间办公室 · 一次合并</div>
+    <div>第 18 讲</div>
+  </div>
+</section>
+
+<!-- ========== S21 Deep Dive ① ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 18 讲</div>
+    <div>21 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>Deep Dive · 真实源码 ①</div>
+      <h2 class="h-md" data-anim>七份一份都不能少的状态</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># worktree.ts:756-768</span>
+<span class="cmt"># PersistedWorktreeSession</span>
+{
+  <span class="str">"originalCwd"</span>:       <span class="str">"/path/repo"</span>,
+  <span class="str">"worktreePath"</span>:  <span class="str">".../.claude/worktrees/fix-auth"</span>,
+  <span class="str">"worktreeName"</span>:      <span class="str">"fix-auth"</span>,
+  <span class="str">"worktreeBranch"</span>:    <span class="str">"worktree-fix-auth"</span>,
+  <span class="str">"originalBranch"</span>:    <span class="str">"main"</span>,
+  <span class="str">"originalHeadCommit"</span>: <span class="str">"a1b2c3d"</span>,
+  <span class="str">"sessionId"</span>:         <span class="str">"..."</span>
+}
+
+<span class="cmt"># sessionStorage.ts:2883-2920</span>
+<span class="cmt"># saveWorktreeState() 以 type:</span>
+<span class="cmt"># 'worktree-state' 写进 session transcript</span>
+<span class="cmt"># ——重启会话也丢不了</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">回得了老家，对得上分支</div>
+        <div class="d">originalCwd 记老家，originalBranch 记原来在哪条分支，originalHeadCommit 记出发时的锚点——<span class="hi">三个"原来"凑齐，退出才退得干净</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">状态跟着会话走</div>
+        <div class="d">写进 transcript 而不是散落在环境变量里——会话恢复时，worktree 的来龙去脉一起回来。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">里面没有 taskId</div>
+        <div class="d">CC 刻意不做 task-worktree 绑定——教学版的 task.worktree 字段是教学简化。<span class="hi">真实 CC 把任务和目录当两套独立系统</span>，关联靠模型对上下文的理解。</div>
+      </div>
+      <div class="callout" data-anim>
+        七个字段，一个不少——少一个，退出时就有一样东西回不去。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>源码：worktree.ts</div>
+    <div>第 18 讲</div>
+  </div>
+</section>
+
+<!-- ========== S22 Deep Dive ② ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 18 讲</div>
+    <div>22 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>Deep Dive · 真实源码 ②</div>
+      <h2 class="h-md" data-anim>生命周期的边界画在哪</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 收尾的三个动作，各归各的触发方：</span>
+
+<span class="cmt"># ① ExitWorktree keep：</span>
+<span class="cmt">#    restoreSessionToOriginalCwd()</span>
+<span class="cmt">#    → 分支留下，等人 review</span>
+
+<span class="cmt"># ② ExitWorktree remove（:190-220）：</span>
+<span class="cmt">#    查未提交改动</span>
+<span class="cmt">#    没有 discard_changes: true → 拒绝</span>
+
+<span class="cmt"># ③ AgentTool 的临时 worktree：</span>
+<span class="cmt">#    子 agent 干完没改动 → 自动清理</span>
+<span class="cmt">#    有改动 → 返回路径 + 分支，人来 merge</span>
+
+<span class="cmt"># 合并冲突：一律不自动解——</span>
+<span class="cmt"># resolve 是人的工作，或下一个回合的事</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">自动清理的门槛</div>
+        <div class="d">只有"没改动"才自动清——<span class="hi">有劳动成果的房间，永远等人显式决定</span>。垃圾可以随手扔，工作不能随手删。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">授权要显式</div>
+        <div class="d">discard_changes: true 这个参数名本身就是警示——删除不可挽回的工作，必须把话说全，不能靠默认值。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">合并永远是显式动作</div>
+        <div class="d">系统从未把自动 merge 的授权交出去——冲突解决留给 review、留给下一个回合。<span class="hi">边界画在哪，行为就在哪</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        教学版的默认拒绝、真实 CC 的自动清理门槛——<span class="hi">两代代码守的是同一条底线。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>细节是分层的</div>
+    <div>第 18 讲</div>
+  </div>
+</section>
+
+<!-- ========== S23 收尾金句 ========== -->
+<section class="slide hero light" data-animate="quote">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 18 讲</div>
+    <div>23 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:78vh">
+    <div class="kicker" data-anim>今天的课，一句话带走</div>
+    <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:4.2vw; line-height:1.25; letter-spacing:-.01em; max-width:82vw">
+      <span data-anim="line" style="display:block">任务管目标，worktree 管目录——</span>
+      <span data-anim="line" style="display:block">两本账，各记各的。</span>
+    </blockquote>
+    <div class="meta-row" data-anim style="max-width:82vw">
+      <span class="badge">教学版没做的：进程级 chdir</span><span class="badge">cwdOverride</span><span class="badge">无改动自动清理</span><span class="badge">worktree-state 持久化</span>
+    </div>
+    <p class="lead" style="max-width:62vw; opacity:.65" data-anim>
+      隔离这关过了，团队真正的短板也露出来了：工具全是内置的那几样。可公司里有 Jira API、有自建的部署系统——下一讲 s19 MCP Tools，讲怎么把别人造好的工具接进来。
+    </p>
+  </div>
+  <div class="foot">
+    <div>记得把课堂上的两条分支合并干净</div>
+    <div>第 18 讲</div>
+  </div>
+</section>
+
+<!-- ========== S24 作业 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 18 讲</div>
+    <div>24 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>最后留五个作业，大约 40 分钟</div>
+    <h2 class="h-xl" data-anim>作业</h2>
+    <div style="margin-top:3.5vh; display:flex; flex-direction:column">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">1</div>
+        <div class="v">【选择 · 送分题】两个 Agent 要同时改代码，最直接的隔离手段是？A. 各开一份上下文 B. 各开一个 git worktree C. 各发一条消息 D. 各建一个任务</div>
+        <div class="qtag">选择</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">2</div>
+        <div class="v">【简答】bind_task_to_worktree 只写 worktree 字段、不动状态。为什么这样设计？如果绑定就把任务改成 in_progress，"Lead 提前备好办公室"的场景里会出什么乱子？</div>
+        <div class="qtag">简答</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">3</div>
+        <div class="v">【简答】remove_worktree 对有未提交改动的目录默认拒绝。这个"默认拒绝"在保护什么？对比真实 CC：什么情况下会自动清理，什么情况下必须显式授权？</div>
+        <div class="qtag">简答</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">4</div>
+        <div class="v">【实操】跑通 Try It 两条 prompt，交三样证据：git worktree list 的输出（两个 worktree、两条 wt/ 分支）；.worktrees/events.jsonl 的内容；keep_worktree 之后 git branch 里分支还在的截图。</div>
+        <div class="qtag">实操</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">5</div>
+        <div class="v">【思考】教学版把任务和目录绑在一起（task.worktree 字段），真实 CC 刻意不绑（PersistedWorktreeSession 里没有 taskId）。两种设计各押注了什么？团队从 2 个 Agent 涨到 20 个，你会选哪边？</div>
+        <div class="qtag">思考</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3vh; max-width:70vw" data-anim>
+      卡住了把 git worktree list 的输出贴到课程群——<span class="hi">比截图报错更快定位。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>五道题 · 约 40 分钟</div>
+    <div>第 18 讲</div>
+  </div>
+</section>
+
+<!-- ========== S25 结尾预告 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 18 讲</div>
+    <div>25 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:4.5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>下一讲 · s19</div>
+    <h1 class="h-hero" style="font-size:8vw" data-anim>别人造好的工具，接进来</h1>
+    <p class="lead" style="max-width:58vw" data-anim>
+      十八讲下来，工具全是我们亲手造的——bash、read_file、write_file。可用户手里现成的：公司内部的 Jira API、自建的部署系统，总不能每个都重写一遍。下一讲 MCP Tools：给 Agent 装上插件系统，外部工具走标准协议接入——Agent 甚至不需要知道工具的作者是谁。
+    </p>
+  </div>
+  <div class="foot">
+    <div>s18 Worktree Isolation · 完</div>
+    <div>— 50 分钟 —</div>
+  </div>
+</section>
+
+
+</div>
+
+<div id="nav"></div>
+
+<script>
+const VS = `attribute vec2 position;void main(){gl_Position=vec4(position,0.0,1.0);}`;
+
+const FS_DARK = `precision highp float;
+uniform vec2 u_resolution;uniform float u_time;uniform vec2 u_mouse;
+vec3 palette(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_resolution.xy;
+  vec2 p=uv*2.0-1.0;p.x*=u_resolution.x/u_resolution.y;
+  vec2 m=u_mouse*2.0-1.0;m.x*=u_resolution.x/u_resolution.y;
+  float md=length(p-m);
+  float mr=sin(md*15.0-u_time*4.0)*exp(-md*3.0);p+=mr*0.08;
+  vec2 p0=p;
+  for(float i=1.0;i<4.0;i++){
+    p.x+=0.1/i*sin(i*3.0*p.y+u_time*0.4)+0.05;
+    p.y+=0.1/i*cos(i*2.0*p.x+u_time*0.3)-0.05;
+  }
+  float r=length(p);float ang=atan(p.y,p.x);
+  vec3 a=vec3(0.12,0.12,0.13);
+  vec3 b=vec3(0.03,0.04,0.05);
+  vec3 c=vec3(1.0,1.0,1.0);
+  vec3 d=vec3(0.1,0.2,0.4);
+  vec3 col=palette(r*1.5+p0.x*0.5+u_time*0.1,a,b,c,d);
+  float disp=sin(r*25.0-u_time*1.5+ang*2.0)*0.5+0.5;
+  col+=vec3(disp*0.015,disp*0.01,disp*0.02);
+  float hi=pow(sin(p.x*4.0+p.y*3.0+u_time)*0.5+0.5,8.0);
+  col+=hi*0.08;
+  vec3 base=vec3(0.05,0.05,0.06);
+  col=mix(base,col,0.85);
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const FS_LIGHT = `precision highp float;
+uniform vec2 u_resolution;uniform float u_time;uniform vec2 u_mouse;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){
+  vec2 i=floor(p),f=fract(p);
+  float a=hash(i),b=hash(i+vec2(1,0));
+  float c=hash(i+vec2(0,1)),d=hash(i+vec2(1,1));
+  vec2 u=f*f*(3.0-2.0*f);
+  return mix(a,b,u.x)+(c-a)*u.y*(1.0-u.x)+(d-b)*u.x*u.y;
+}
+float fbm(vec2 p){
+  float v=0.0,a=0.5;
+  mat2 m=mat2(0.80,0.60,-0.60,0.80);
+  for(int i=0;i<5;i++){v+=a*noise(p);p=m*p*2.02;a*=0.5;}
+  return v;
+}
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_resolution.xy;
+  vec2 p=uv;p.x*=u_resolution.x/u_resolution.y;
+  vec2 m=u_mouse;m.x*=u_resolution.x/u_resolution.y;
+  vec2 md=p-m;float dl=length(md);
+  p+=normalize(md+vec2(0.0001))*exp(-dl*5.0)*0.03;
+  vec2 q=vec2(fbm(p*1.8+u_time*0.07),fbm(p*1.8+vec2(5.2,1.3)+u_time*0.06));
+  vec2 r=vec2(fbm(p*2.0+q*1.3+vec2(1.7,9.2)+u_time*0.05),
+              fbm(p*2.0+q*1.3+vec2(8.3,2.8)+u_time*0.04));
+  float f=fbm(p*2.2+r*1.5);
+  vec3 silverDark=vec3(0.86,0.85,0.84);
+  vec3 paper=vec3(0.955,0.945,0.925);
+  vec3 col=mix(silverDark,paper,f);
+  float ph=r.x*2.2+u_time*0.35;
+  col+=vec3(0.78,0.62,0.92)*sin(ph)*0.055;
+  col+=vec3(0.55,0.72,0.95)*sin(ph*0.8+2.0)*0.05;
+  float hl=smoothstep(0.48,0.92,f);
+  col+=hl*0.06;
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const mouse={x:0.5,y:0.5};
+addEventListener('mousemove',e=>{mouse.x=e.clientX/innerWidth;mouse.y=e.clientY/innerHeight});
+
+function bootGL(canvasId, fsSrc){
+  const canvas=document.getElementById(canvasId);
+  const gl=canvas.getContext('webgl',{alpha:false,antialias:true});
+  if(!gl) return ()=>false;
+  const mk=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);return sh};
+  const prog=gl.createProgram();
+  gl.attachShader(prog,mk(gl.VERTEX_SHADER,VS));
+  gl.attachShader(prog,mk(gl.FRAGMENT_SHADER,fsSrc));
+  gl.linkProgram(prog);gl.useProgram(prog);
+  const buf=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
+  const pos=gl.getAttribLocation(prog,'position');
+  gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+  const lRes=gl.getUniformLocation(prog,'u_resolution');
+  const lT=gl.getUniformLocation(prog,'u_time');
+  const lM=gl.getUniformLocation(prog,'u_mouse');
+  const resize=()=>{
+    const d=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=innerWidth*d;canvas.height=innerHeight*d;
+    gl.viewport(0,0,canvas.width,canvas.height);
+  };
+  addEventListener('resize',resize);resize();
+  return (tSec)=>{
+    gl.uniform2f(lRes,canvas.width,canvas.height);
+    gl.uniform1f(lT,tSec);
+    gl.uniform2f(lM,mouse.x,1-mouse.y);
+    gl.drawArrays(gl.TRIANGLES,0,6);
+    return true;
+  };
+}
+const drawDark=bootGL('bg-dark',FS_DARK);
+const drawLight=bootGL('bg-light',FS_LIGHT);
+const t0=Date.now();
+(function loop(){
+  const t=(Date.now()-t0)/1000;
+  drawDark(t);drawLight(t);
+  requestAnimationFrame(loop);
+})();
+
+const deck=document.getElementById('deck');
+const slides=deck.querySelectorAll('.slide');
+const nav=document.getElementById('nav');
+let idx=0,total=slides.length,lock=false;
+
+deck.style.width=(total*100)+'vw';
+
+slides.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.className='dot';b.dataset.i=i;b.setAttribute('aria-label','Page '+(i+1));
+  b.onclick=()=>go(i);
+  nav.appendChild(b);
+});
+
+function go(n){
+  if(lock)return;
+  idx=Math.max(0,Math.min(total-1,n));
+  deck.style.transform=`translateX(${-idx*100}vw)`;
+  nav.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
+  const el=slides[idx];
+  const th=el.dataset.theme || (el.classList.contains('light')?'light':(el.classList.contains('dark')?'dark':'dark'));
+  document.body.classList.toggle('light-bg',th==='light');
+  if(window.__playSlide) setTimeout(()=>window.__playSlide(idx), 450);
+  lock=true;setTimeout(()=>lock=false,700);
+}
+
+let overviewOn=false;
+const ov=document.createElement('div');
+ov.id='overview';
+ov.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(var(--ink-rgb),.92);backdrop-filter:blur(12px);display:none;overflow-y:auto;padding:4vh 4vw';
+document.body.appendChild(ov);
+
+function buildOverview(){
+  ov.innerHTML='';
+  const grid=document.createElement('div');
+  grid.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:2vh 1.6vw;max-width:90vw;margin:0 auto';
+  slides.forEach((s,i)=>{
+    const card=document.createElement('div');
+    card.style.cssText='cursor:pointer;border-radius:6px;overflow:hidden;border:2px solid '+(i===idx?'rgba(var(--paper-rgb),.8)':'rgba(var(--paper-rgb),.15)')+';transition:border-color .2s';
+    card.onmouseenter=()=>card.style.borderColor='rgba(var(--paper-rgb),.6)';
+    card.onmouseleave=()=>card.style.borderColor=i===idx?'rgba(var(--paper-rgb),.8)':'rgba(var(--paper-rgb),.15)';
+    const wrap=document.createElement('div');
+    wrap.style.cssText='width:100%;aspect-ratio:16/9;overflow:hidden;position:relative;pointer-events:none;background:'+(s.classList.contains('light')?'var(--paper)':'var(--ink)');
+    const clone=s.cloneNode(true);
+    clone.style.cssText='width:100vw;height:100vh;transform:scale('+(1/4.5)+');transform-origin:top left;position:absolute;top:0;left:0;pointer-events:none';
+    wrap.appendChild(clone);
+    const label=document.createElement('div');
+    label.style.cssText='padding:6px 10px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--paper);opacity:.7';
+    label.textContent=(i+1)+' / '+total;
+    card.appendChild(wrap);
+    card.appendChild(label);
+    card.onclick=()=>{toggleOverview();go(i)};
+    grid.appendChild(card);
+  });
+  ov.appendChild(grid);
+}
+
+function toggleOverview(){
+  overviewOn=!overviewOn;
+  if(overviewOn){buildOverview();ov.style.display='block';}
+  else{ov.style.display='none';}
+}
+
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();toggleOverview();return;}
+  if(overviewOn)return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '||e.key==='ArrowDown'){
+    if(window.__pipeAdvance && window.__pipeAdvance()) return;
+    go(idx+1);
+    return;
+  }
+  if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='ArrowUp')go(idx-1);
+  if(e.key==='Home')go(0);
+  if(e.key==='End')go(total-1);
+});
+
+let wheelTO=null,wheelAcc=0;
+addEventListener('wheel',e=>{
+  wheelAcc+=e.deltaY+e.deltaX;
+  if(Math.abs(wheelAcc)>50){
+    if(wheelAcc>0 && window.__pipeAdvance && window.__pipeAdvance()){
+      wheelAcc=0;
+    }else{
+      go(idx+(wheelAcc>0?1:-1));wheelAcc=0;
+    }
+  }
+  clearTimeout(wheelTO);wheelTO=setTimeout(()=>wheelAcc=0,150);
+},{passive:true});
+
+let tx=0,ty=0;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{
+  const dx=(e.changedTouches[0].clientX-tx);
+  const dy=(e.changedTouches[0].clientY-ty);
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){
+    if(dx<0 && window.__pipeAdvance && window.__pipeAdvance()) return;
+    go(idx+(dx<0?1:-1));
+  }
+},{passive:true});
+
+go(0);
+</script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>lucide.createIcons();</script>
+
+<script type="module">
+let motion;
+try {
+  motion = await import('./assets/motion.min.js');
+} catch(e1) {
+  try {
+    motion = await import('https://cdn.jsdelivr.net/npm/motion@11.11.17/+esm');
+  } catch(e2) {
+    console.warn('[motion] local + CDN both failed, disabling animations', e1, e2);
+    document.querySelectorAll('[data-anim]').forEach(el=>{el.style.opacity='1';el.style.transform='none'});
+    document.querySelectorAll('[data-animate="pipeline"] [data-anim]').forEach(el=>el.style.opacity='1');
+  }
+}
+
+if(motion){
+  const { animate, stagger } = motion;
+  document.body.classList.add('motion-ready');
+  const EASE = [.22, 1, .36, 1];
+  const slides = [...document.querySelectorAll('.slide')];
+  let pipeStep = -1;
+  let lastIdx = -1;
+
+  function resetAnims(slide){
+    slide.querySelectorAll('[data-anim]').forEach(el=>{
+      el.style.opacity='';
+      el.style.transform='';
+    });
+  }
+
+  function playSlide(i){
+    const slide = slides[i];
+    if(!slide) return;
+    lastIdx = i;
+    const recipe = slide.dataset.animate || (slide.classList.contains('hero') ? 'hero' : 'cascade');
+
+    if(recipe === 'pipeline'){
+      pipeStep = -1;
+      slide.querySelectorAll('[data-anim]').forEach(el=>{
+        el.style.opacity='0.15';
+        el.style.transform='none';
+      });
+      return;
+    }
+
+    resetAnims(slide);
+    const all = [...slide.querySelectorAll('[data-anim]')];
+    if(!all.length) return;
+
+    if(recipe === 'directional'){
+      const lefts  = all.filter(el=>el.dataset.anim==='left');
+      const divs   = all.filter(el=>el.dataset.anim==='divider');
+      const rights = all.filter(el=>el.dataset.anim==='right');
+      const others = all.filter(el=>!['left','right','divider'].includes(el.dataset.anim));
+      if(others.length) animate(others, {opacity:[0,1], y:[12,0]}, {duration:.6, delay:stagger(.1, {start:.15}), easing:EASE});
+      if(lefts.length)  animate(lefts,  {opacity:[0,1], x:[-24,0]}, {duration:.8, delay:.35, easing:EASE});
+      if(divs.length)   animate(divs,   {opacity:[0,.25]},          {duration:.5, delay:.9});
+      if(rights.length) animate(rights, {opacity:[0,1], x:[24,0]},  {duration:.8, delay:1.0, easing:EASE});
+      return;
+    }
+
+    if(recipe === 'quote'){
+      const lines = all.filter(el=>el.dataset.anim==='line');
+      const others = all.filter(el=>el.dataset.anim!=='line');
+      if(others.length) animate(others, {opacity:[0,1], y:[8,0]},    {duration:.6, delay:stagger(.12, {start:.2}), easing:EASE});
+      if(lines.length)  animate(lines,  {opacity:[.35,1], y:[10,0]}, {duration:.8, delay:stagger(.55, {start:.5}), easing:EASE});
+      return;
+    }
+
+    if(recipe === 'hero'){
+      animate(all, {opacity:[0,1], y:[14,0]}, {duration:.9, delay:stagger(.16, {start:.2}), easing:EASE});
+      return;
+    }
+
+    animate(all, {opacity:[0,1], y:[16,0]}, {duration:.75, delay:stagger(.1, {start:.15}), easing:EASE});
+  }
+
+  function pipeAdvance(){
+    const slide = slides[lastIdx];
+    if(!slide || slide.dataset.animate !== 'pipeline') return false;
+    const steps  = [...slide.querySelectorAll('[data-anim="step"]')];
+    const arrows = [...slide.querySelectorAll('[data-anim="arrow"]')];
+    if(pipeStep >= steps.length - 1) return false;
+    pipeStep++;
+    animate(steps[pipeStep], {opacity:[0.15,1], y:[8,0]}, {duration:.5, easing:EASE});
+    if(pipeStep > 0 && arrows[pipeStep-1]){
+      animate(arrows[pipeStep-1], {opacity:[0.15,.7]}, {duration:.3, delay:.15});
+    }
+    return true;
+  }
+
+  window.__playSlide = playSlide;
+  window.__pipeAdvance = pipeAdvance;
+
+  playSlide(0);
+}
+</script>
+</body>
+</html>

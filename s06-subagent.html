@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第6讲 · Subagent：大活派出去，只带结论回来 · Agent 开发课</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* ============ 主题色(靛蓝瓷 Indigo Porcelain) ============ */
+    --ink:#0a1f3d;
+    --ink-rgb:10,31,61;
+    --paper:#f1f3f5;
+    --paper-rgb:241,243,245;
+    --paper-tint:#e4e8ec;
+    --ink-tint:#152a4a;
+
+    /* ============ 字体(跨主题固定) ============ */
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
+    --serif-en:"Playfair Display","Source Serif 4",Georgia,serif;
+    --serif-body-en:"Source Serif 4",Georgia,serif;
+    --serif-zh:"Noto Serif SC",source-han-serif-sc,serif;
+    --sans-zh:"Noto Sans SC",source-han-sans-sc,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font-family:var(--sans-zh);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+
+  canvas.bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block;transition:opacity 1.2s ease}
+  canvas#bg-light{opacity:0}
+  canvas#bg-dark{opacity:1}
+  body.light-bg canvas#bg-light{opacity:1}
+  body.light-bg canvas#bg-dark{opacity:0}
+
+  #deck{position:fixed;inset:0;width:10000vw;height:100vh;display:flex;flex-wrap:nowrap;transition:transform .9s cubic-bezier(.77,0,.175,1);z-index:10;will-change:transform}
+  .slide{width:100vw;height:100vh;flex:0 0 100vw;position:relative;padding:6vh 6vw 10vh 6vw;display:flex;flex-direction:column;overflow:hidden}
+  .slide.light{color:var(--ink);background:var(--paper)}
+  .slide.dark{color:var(--paper);background:var(--ink)}
+
+  .slide::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;transition:background .7s ease}
+  .slide.light::before{background:rgba(var(--paper-rgb),.78);backdrop-filter:blur(3px)}
+  .slide.dark::before{background:rgba(var(--ink-rgb),.78);backdrop-filter:blur(3px)}
+  .slide.hero.light::before{background:rgba(var(--paper-rgb),.16);backdrop-filter:none}
+  .slide.hero.dark::before{background:rgba(var(--ink-rgb),.12);backdrop-filter:none}
+  .slide.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+  .slide.hero.light::after{background:linear-gradient(180deg,rgba(var(--paper-rgb),.28) 0%,rgba(var(--paper-rgb),0) 14%,rgba(var(--paper-rgb),0) 86%,rgba(var(--paper-rgb),.28) 100%)}
+  .slide.hero.dark::after{background:linear-gradient(180deg,rgba(var(--ink-rgb),.32) 0%,rgba(var(--ink-rgb),0) 14%,rgba(var(--ink-rgb),0) 86%,rgba(var(--ink-rgb),.32) 100%)}
+
+  .chrome{display:flex;justify-content:space-between;align-items:flex-start;font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.7}
+  .chrome .left,.chrome .right{display:flex;gap:2.4em;align-items:center}
+  .chrome .sep{width:40px;height:1px;background:currentColor;opacity:.4}
+  .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.55}
+  .foot .title{font-family:var(--serif-zh);font-weight:400;letter-spacing:.05em;text-transform:none;opacity:.75;font-size:13px}
+
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;padding:6px 14px;border:1px solid currentColor;opacity:.85}
+  .rule{width:100%;height:1px;background:currentColor;opacity:.25;margin:3vh 0}
+  .rule.v{width:1px;height:100%;margin:0}
+
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.6;margin-bottom:2.6vh}
+  .display{font-family:var(--serif-en);font-weight:700;font-size:11vw;line-height:.92;letter-spacing:-.025em}
+  .display-zh{font-family:var(--serif-zh);font-weight:700;font-size:7.8vw;line-height:1.04;letter-spacing:-.005em}
+  .h1-zh{font-family:var(--serif-zh);font-weight:700;font-size:4.6vw;line-height:1.12;letter-spacing:-.005em}
+  .h2-zh{font-family:var(--serif-zh);font-weight:600;font-size:3.2vw;line-height:1.2;letter-spacing:0}
+  .h3-zh{font-family:var(--serif-zh);font-weight:500;font-size:1.9vw;line-height:1.35}
+  .body-zh{font-family:var(--sans-zh);font-weight:400;font-size:max(15px,1.22vw);line-height:1.75;opacity:.82;letter-spacing:.01em}
+  .body-serif{font-family:var(--serif-zh);font-weight:400;font-size:max(15px,1.3vw);line-height:1.65;opacity:.88}
+  .lead{font-family:var(--serif-zh);font-weight:400;font-size:1.9vw;line-height:1.4;opacity:.85}
+  .meta{font-family:var(--mono);font-size:max(11px,.88vw);letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+  .big-num{font-family:var(--serif-en);font-weight:800;font-size:10vw;line-height:.85;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .mid-num{font-family:var(--serif-en);font-weight:700;font-size:5.5vw;line-height:.88;letter-spacing:-.02em;font-feature-settings:"tnum"}
+  .ghost{font-family:var(--serif-en);font-weight:900;font-size:34vw;line-height:.8;opacity:.06;letter-spacing:-.04em;position:absolute;font-feature-settings:"tnum"}
+  em{font-style:italic;font-family:var(--serif-en)}
+  .en{font-family:var(--serif-en);font-style:italic;font-weight:500}
+
+  .col{display:flex;flex-direction:column;gap:2.4vh}
+  .row{display:flex;align-items:center;gap:3vw}
+  .grid-6{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:4vw 6vw;flex:1;align-content:center;padding:2vh 0}
+  .grid-9{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3vh 4vw;flex:1;align-content:center}
+  .grid-4{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:4vh 6vw;flex:1;align-content:center}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:4vw;flex:1;align-content:center}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:4vw;flex:1;align-items:center}
+  .split-55{display:grid;grid-template-columns:55fr 45fr;gap:5vw;flex:1;align-items:stretch}
+  .fill{flex:1}
+  .center{align-items:center;justify-content:center;text-align:center}
+  .bottom-left{position:absolute;left:6vw;bottom:9vh;max-width:50vw}
+  .bottom-right{position:absolute;right:6vw;bottom:9vh;max-width:50vw;text-align:right}
+  .top-right{position:absolute;right:6vw;top:6vh;text-align:right}
+
+  .stat{display:flex;flex-direction:column;gap:1vh;align-items:flex-start}
+  .stat .n{font-family:var(--serif-en);font-weight:800;font-size:8vw;line-height:.88;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .stat .l{font-family:var(--sans-zh);font-size:max(13px,1.05vw);opacity:.7;margin-top:1vh;font-weight:400;line-height:1.5}
+  .stat .m{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.5;margin-bottom:.2vh}
+
+  .callout{padding:3vh 2.4vw;border-left:3px solid currentColor;position:relative;font-family:var(--serif-zh);font-size:max(15px,1.2vw);line-height:1.55;opacity:.92}
+  .slide.light .callout{background:rgba(var(--ink-rgb),.05)}
+  .slide.dark .callout{background:rgba(var(--paper-rgb),.06)}
+  .callout .cite{display:block;margin-top:1.6vh;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+  .callout .q-big{font-family:var(--serif-zh);font-weight:600;font-size:max(17px,1.6vw);line-height:1.42}
+
+  .plat{display:flex;flex-direction:column;justify-content:flex-end;padding:2vh 0;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35)}
+  .plat .name{font-family:var(--serif-zh);font-weight:700;font-size:1.8vw;margin-bottom:.6vh}
+  .plat .nb{font-family:var(--serif-en);font-weight:700;font-size:3.2vw;letter-spacing:-.02em;line-height:1;font-feature-settings:"tnum"}
+  .plat .sub{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.55;margin-top:.6vh}
+  .plat .fill{font-family:var(--sans-zh);font-weight:300;font-size:2.4vw;opacity:.28;letter-spacing:-.01em;line-height:1}
+
+  .rowline{display:grid;grid-template-columns:1fr 2fr 1fr;gap:2vw;padding:2.2vh 0;border-top:1px solid currentColor;align-items:center;border-color:rgba(127,127,127,.25)}
+  .rowline:last-child{border-bottom:1px solid currentColor;border-color:rgba(127,127,127,.25)}
+  .rowline .k{font-family:var(--serif-zh);font-weight:700;font-size:1.7vw}
+  .rowline .v{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.2vw);opacity:.85;line-height:1.55}
+  .rowline .m{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;justify-self:end}
+
+  .pillar{display:flex;flex-direction:column;gap:1.8vh}
+  .pillar .ic{font-family:var(--serif-en);font-style:italic;font-size:2.6vw;opacity:.45;font-weight:400}
+  .pillar .ic svg{width:2.8vw;height:2.8vw;stroke-width:1.2;opacity:.7}
+  .pillar .t{font-family:var(--serif-zh);font-weight:700;font-size:2.4vw;line-height:1.1}
+  .pillar .d{font-family:var(--sans-zh);font-weight:400;font-size:max(14px,1.1vw);opacity:.76;line-height:1.6}
+
+  .sign{font-family:var(--serif-en);font-style:italic;font-weight:500;font-size:2vw;opacity:.7}
+  .hi{position:relative;display:inline}
+  .slide.dark .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--paper-rgb),.15);z-index:-1}
+  .slide.light .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--ink-rgb),.08);z-index:-1}
+
+  .ico{width:1em;height:1em;display:inline-block;vertical-align:-.12em;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+  .ico-lg,.ico-md,.ico-sm{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+  .ico-lg{width:2.6vw;height:2.6vw;stroke-width:1.2;display:inline-block}
+  .ico-md{width:1.8vw;height:1.8vw;stroke-width:1.3;display:inline-block;vertical-align:-.4em}
+  .ico-sm{width:1.1vw;height:1.1vw;stroke-width:1.4;display:inline-block;vertical-align:-.15em;opacity:.7}
+
+  .img-slot{border:1.5px dashed rgba(127,127,127,.4);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1vh;padding:2vh 2vw;font-family:var(--mono);font-size:10px;letter-spacing:.28em;text-transform:uppercase;opacity:.55;position:relative;aspect-ratio:16/9;width:100%;max-height:56vh;margin-inline:auto;box-sizing:border-box}
+  .img-slot::before{content:"";position:absolute;inset:8px;border:1px solid currentColor;opacity:.2}
+  .img-slot .plus{font-size:2vw;font-weight:300;opacity:.5;letter-spacing:0}
+  .img-slot .label{position:relative;z-index:2;text-align:center}
+  .img-slot.r-4x3{aspect-ratio:4/3}
+  .img-slot.r-3x2{aspect-ratio:3/2}
+  .img-slot.r-1x1{aspect-ratio:1/1}
+
+  .frame-img{overflow:hidden;position:relative;background:rgba(0,0,0,.04);box-sizing:border-box;width:100%;border-radius:4px}
+  .slide.dark .frame-img{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
+  .frame-img > img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+  .frame-img.fit-contain > img{object-fit:contain;object-position:center center}
+  .frame-img.r-16x9{aspect-ratio:16/9;max-height:64vh}
+  .frame-img.r-16x10{aspect-ratio:16/10;max-height:56vh}
+  .frame-img.r-4x3{aspect-ratio:4/3;max-height:56vh}
+  .frame-img.r-3x2{aspect-ratio:3/2;max-height:46vh}
+  .frame-img.r-3x4{aspect-ratio:3/4;max-height:60vh}
+  .frame-img.r-1x1{aspect-ratio:1/1;max-height:50vh}
+  .frame-img.h-16{height:16vh}
+  .frame-img.h-18{height:18vh}
+  .frame-img.h-22{height:22vh}
+  .frame-img.h-26{height:26vh}
+  .frame-img.h-28{height:28vh}
+  .frame-cap{display:flex;justify-content:space-between;align-items:baseline;gap:1vw;margin-top:.8vh;font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.72}
+  .frame-cap .pf{font-family:var(--serif-zh);font-weight:600;font-size:max(13px,1vw);letter-spacing:.04em;text-transform:none;opacity:.94}
+  .frame-cap .nb{font-family:var(--serif-en);font-style:italic;font-size:max(15px,1.2vw);letter-spacing:.02em;text-transform:none;opacity:.88}
+  .frame-cap .idx{font-family:var(--mono);opacity:.5}
+  figure.tile{display:flex;flex-direction:column;margin:0;min-width:0}
+  figure.tile > .frame-img{flex:0 0 auto}
+
+  #nav{position:fixed;left:50%;bottom:2.6vh;transform:translateX(-50%);z-index:30;display:flex;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  #nav .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:all .3s ease;border:0;padding:0}
+  #nav .dot:hover{background:rgba(255,255,255,.5);transform:scale(1.15)}
+  #nav .dot.active{background:rgba(255,255,255,.95);width:22px;border-radius:999px}
+  body.light-bg #nav{background:rgba(255,255,255,.25)}
+  body.light-bg #nav .dot{background:rgba(var(--ink-rgb),.25)}
+  body.light-bg #nav .dot.active{background:rgba(var(--ink-rgb),.9)}
+  #hint{position:fixed;bottom:3vh;right:3vw;z-index:30;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.4;mix-blend-mode:difference;color:#aaa}
+
+  .frame{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .frame.grid-2-7-5,
+  .frame.grid-2-6-6,
+  .frame.grid-2-8-4,
+  .frame.grid-3-3,
+  .frame.grid-6{display:grid}
+
+  .h-hero{font-family:var(--serif-zh);font-weight:900;font-size:10vw;line-height:.96;letter-spacing:-.02em}
+  .h-xl{font-family:var(--serif-zh);font-weight:700;font-size:6.2vw;line-height:1.08;letter-spacing:-.01em}
+  .h-sub{font-family:var(--serif-zh);font-weight:500;font-size:3.1vw;line-height:1.25;letter-spacing:0;opacity:.7}
+  .h-md{font-family:var(--serif-zh);font-weight:600;font-size:2.3vw;line-height:1.3}
+  .h-hero-en,.h-xl-en{font-family:var(--serif-en);letter-spacing:-.025em}
+
+  .lead{font-family:var(--serif-zh);font-weight:400;font-size:1.75vw;line-height:1.5;opacity:.86}
+
+  .meta-row{display:flex;gap:1.2em;align-items:baseline;flex-wrap:wrap;font-family:var(--mono);font-size:max(12px,.92vw);letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+
+  .stat-card{display:flex;flex-direction:column;gap:.8vh;align-items:flex-start;padding-top:1.6vh;border-top:1px solid currentColor;border-color:rgba(127,127,127,.3)}
+  .stat-card .stat-label{font-family:var(--mono);font-size:max(10px,.78vw);letter-spacing:.24em;text-transform:uppercase;opacity:.55}
+  .stat-card .stat-nb{font-family:var(--serif-en);font-weight:800;font-size:5.8vw;line-height:.9;letter-spacing:-.03em;font-feature-settings:"tnum";margin-top:.4vh}
+  .stat-card .stat-nb .stat-unit{font-family:var(--serif-zh);font-weight:500;font-size:.38em;letter-spacing:0;opacity:.72;margin-left:.14em}
+  .stat-card .stat-note{font-family:var(--sans-zh);font-weight:400;font-size:max(13px,1.05vw);line-height:1.5;opacity:.72;margin-top:.6vh}
+  .grid-4 .stat-card .stat-nb{font-size:5vw}
+  .grid-3 .stat-card .stat-nb{font-size:6.8vw}
+
+  .pipeline-section{margin-top:4.4vh;padding-top:2.8vh;border-top:1px dashed rgba(127,127,127,.32)}
+  .pipeline-section:first-of-type{border-top:0;padding-top:0;margin-top:3vh}
+  .pipeline-label{font-family:var(--mono);font-size:max(11px,.85vw);letter-spacing:.24em;text-transform:uppercase;opacity:.62;margin-bottom:2.2vh}
+  .pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:1.2vw}
+  .pipeline[data-cols="3"]{grid-template-columns:repeat(3,1fr)}
+  .pipeline[data-cols="4"]{grid-template-columns:repeat(4,1fr)}
+  .pipeline[data-cols="6"]{grid-template-columns:repeat(6,1fr)}
+  .step{display:flex;flex-direction:column;gap:.8vh;padding-top:1.4vh;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35)}
+  .step-nb{font-family:var(--serif-en);font-style:italic;font-weight:500;font-size:1.15vw;opacity:.45}
+  .step-title{font-family:var(--sans-zh);font-weight:700;font-size:1.55vw;letter-spacing:.01em;line-height:1.2}
+  .step-desc{font-family:var(--sans-zh);font-weight:400;font-size:max(12px,.95vw);line-height:1.45;opacity:.72}
+
+  .grid-2-7-5{display:grid;grid-template-columns:7fr 5fr;gap:3vw 4vh;align-items:start}
+  .grid-2-6-6{display:grid;grid-template-columns:1fr 1fr;gap:3vw 4vh;align-items:start}
+  .grid-2-8-4{display:grid;grid-template-columns:8fr 4fr;gap:3vw 4vh;align-items:start}
+  .grid-3-3{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);gap:2.4vh 2vw}
+
+  figure.frame-img{margin:0;display:flex;flex-direction:column;min-width:0}
+  .img-cap{display:block;margin-top:.8vh;font-family:var(--mono);font-size:max(10px,.8vw);letter-spacing:.22em;text-transform:uppercase;opacity:.6}
+  .callout-src{display:block;margin-top:1.6vh;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+
+  .chrome{font-family:var(--mono);font-size:max(11px,.78vw);letter-spacing:.2em;text-transform:uppercase;opacity:.62}
+  .foot{font-family:var(--mono);font-size:max(11px,.78vw);letter-spacing:.18em;text-transform:uppercase;opacity:.5}
+
+  /* ---------- 代码块（课程专用扩展） ---------- */
+  .codeblk{font-family:var(--mono);font-size:max(11px,.82vw);line-height:1.66;background:rgba(var(--ink-rgb),.045);border-left:3px solid currentColor;padding:2vh 1.5vw;border-radius:4px;white-space:pre;overflow:hidden;letter-spacing:0;text-transform:none}
+  .slide.dark .codeblk{background:rgba(var(--paper-rgb),.06)}
+  .codeblk .cmt{opacity:.42}
+  .codeblk .kw{font-weight:600}
+  .codeblk .str{opacity:.85}
+  .codeblk .out{opacity:.62}
+  .code-cap{font-family:var(--mono);font-size:max(10px,.78vw);letter-spacing:.2em;text-transform:uppercase;opacity:.5;margin-bottom:1vh}
+  .qtag{font-family:var(--mono);font-size:max(10px,.8vw);letter-spacing:.22em;text-transform:uppercase;opacity:.62;justify-self:end}
+  .badge{display:inline-block;font-family:var(--mono);font-size:max(11px,.85vw);letter-spacing:.2em;padding:.5vh 1.2vw;border:1px solid currentColor;opacity:.85}
+
+  @media (max-width:900px){
+    .display{font-size:16vw}
+    .display-zh{font-size:12vw}
+    .h1-zh{font-size:7vw}
+    .h-hero{font-size:14vw}
+    .h-xl{font-size:9vw}
+    .pipeline{grid-template-columns:repeat(2,1fr)}
+    .grid-2-7-5,.grid-2-6-6,.grid-2-8-4{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-dark" class="bg"></canvas>
+<canvas id="bg-light" class="bg"></canvas>
+<div id="hint">← → 翻页 · ESC 索引</div>
+
+<div id="deck">
+
+<!-- ========== S1 封面 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 6 讲</div>
+    <div>01 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>第 6 讲 · 50 分钟</div>
+    <h1 class="h-hero" data-anim>Subagent</h1>
+    <h2 class="h-sub" data-anim>大活派出去，只带结论回来</h2>
+    <p class="lead" style="max-width:62vw" data-anim>
+      上一讲的清单管的是一条线上的事。任务一大，探索过程、大文件内容全堆进主上下文，真正要紧的东西反被挤出去了。今天开一个全新的循环去干脏活——干完，只把结论带回来。
+    </p>
+  </div>
+  <div class="foot">
+    <div>承接第 5 讲的 TodoWrite</div>
+    <div>第 6 讲</div>
+  </div>
+</section>
+
+<!-- ========== S2 课程地图 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 6 讲</div>
+    <div>02 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>先看看我们走到哪了</div>
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>这门课一共二十讲</h2>
+    <p class="lead" style="margin-bottom:2.5vh" data-anim>前五讲我们搭好了循环、加齐了工具、上了权限闸、装了钩子，还让它学会列清单。今天解决清单管不了的那件事：上下文被过程细节淹掉。</p>
+    <div class="grid-2-6-6" style="gap:2vh 3vw">
+      <div data-anim>
+        <div class="code-cap">工具与执行 · 规划与协作</div>
+        <div class="codeblk" style="border-left-color:rgba(127,127,127,.4)">s01 The Agent Loop      <span class="cmt">已学</span>
+s02 Tool Use            <span class="cmt">已学</span>
+s03 Permission          <span class="cmt">已学</span>
+s04 Hooks               <span class="cmt">已学</span>
+s05 TodoWrite           <span class="cmt">已学</span>
+s06 Subagent            <span class="kw">← 今天</span>
+s07 Skills              <span class="cmt">下一讲</span>
+s10 System Prompt
+s11 Error Recovery</div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:1.2vh; font-family:var(--mono); font-size:max(11px,.85vw); opacity:.75">
+        <div data-anim style="opacity:.9; font-weight:600">记忆管理</div>
+        <div data-anim>s08 Context Compact · s09 Memory</div>
+        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">并发</div>
+        <div data-anim>s13 Background Tasks · s14 Cron Scheduler</div>
+        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">多智能体平台</div>
+        <div data-anim>s12 Task System · s15 Agent Teams</div>
+        <div data-anim>s16 Team Protocols · s17 Autonomous Agents</div>
+        <div data-anim>s18 Worktree Isolation · s19 MCP Tools</div>
+        <div data-anim>s20 Comprehensive Agent Turn</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3vh; max-width:70vw" data-anim>
+      老规矩，代码接着上一讲写——<span class="hi">先把 s05 的 code.py 跑通再往下。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>二十讲的第 6 讲</div>
+    <div>课程地图</div>
+  </div>
+</section>
+
+<!-- ========== S3 上一讲回顾 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 6 讲</div>
+    <div>03 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>s05 结束时的状态</div>
+      <h2 class="h-md" data-anim>会规划了，但只有一个上下文</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># s05 之后的 Agent，手上有 6 个工具：</span>
+TOOLS = [bash, read_file, write_file,
+         edit_file, glob, todo_write]
+
+<span class="cmt"># 但一切都发生在同一个 messages[] 里：</span>
+messages.append(模型回复)
+messages.append(工具结果)   <span class="cmt"># ← 全部留下</span>
+messages.append(探索过程)   <span class="cmt"># ← 全部留下</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">清单管的是一条线上的事</div>
+        <div class="d">todo_write 把步骤钉进上下文，提醒它别跑偏——可提醒和步骤，也都堆在同一条消息列表里。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">探索性的活没法轻装上阵</div>
+        <div class="d">想搞清楚"测试框架用的哪个"，得一个个 read、一轮轮 grep——每一步的工具结果都留在主上下文里，<span class="hi">赶都赶不走</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        上一讲结尾那句话再念一遍：清单能提醒它别跑偏，<span class="hi">管不了上下文本身被塞满</span>。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>上讲 · s05 TodoWrite</div>
+    <div>第 6 讲</div>
+  </div>
+</section>
+
+<!-- ========== S4 问题引入 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 6 讲</div>
+    <div>04 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>问题在哪</div>
+      <h2 class="h-md" data-anim>主上下文既是工作台，也是垃圾场</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="out">你：</span>帮我修掉 login 链路上的这个 bug
+
+<span class="cmt"># 它开始干活：</span>
+read auth.py         <span class="cmt">← 留在上下文</span>
+read session.py      <span class="cmt">← 留在上下文</span>
+grep "verify_token"  <span class="cmt">← 留在上下文</span>
+read token.py        <span class="cmt">← 留在上下文</span>
+… 追了 30 个文件、来回 60 轮
+messages：120 条
+
+<span class="cmt"># 其中真正跟"怎么修"有关的，没几条</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">过程细节把要紧的挤出去</div>
+        <div class="d">上下文窗口就那么大，中间过程每一条都占位置。真正值钱的报错栈、关键分支，被一堆<span class="hi">"看了又没用上"的文件内容往外挤</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">挤出去，生成就变差</div>
+        <div class="d">该参考的材料不在上下文里了，生成就只能往剩下的内容上靠——越往后越"健忘"，<span class="hi">连最初要修什么都记不全</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        不是模型变笨了——是工作台上堆满了杂物，<span class="hi">真正要用的找不着了</span>。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>过程淹掉结论</div>
+    <div>第 6 讲</div>
+  </div>
+</section>
+
+<!-- ========== S5 解决思路 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 6 讲</div>
+    <div>05 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>解法朴素得让你想笑</div>
+    <h2 class="h-xl" style="margin-bottom:1.5vh" data-anim>开个新循环，只带结论回来</h2>
+    <div class="grid-2-6-6" style="margin-top:2vh">
+      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
+        <div class="ic">HUMAN</div>
+        <div class="t" style="font-size:1.7vw">人就是这么干的</div>
+        <div class="d">你追一条复杂调用链，也会开个新终端——翻文件、翻记录，翻完把结论记下来，关掉窗口回原终端接着干。脏东西全留在那间"新终端"里。</div>
+      </div>
+      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
+        <div class="ic">AGENT</div>
+        <div class="t" style="font-size:1.7vw">Agent 也这么干</div>
+        <div class="d">调 task 工具 → spawn 一个子 Agent，全新 messages[]、跑自己的循环 → 干完只回传最后一段文本结论 → 中间过程全部丢弃；写过的文件、跑过的命令这些副作用，留在工作目录。</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:4vh" data-anim>
+      一句话：<span class="hi">脏活在子上下文里干，干净的主上下文只收结论</span>。
+    </div>
+  </div>
+  <div class="foot">
+    <div>上下文隔离</div>
+    <div>第 6 讲</div>
+  </div>
+</section>
+
+<!-- ========== S6 幕封：来看实现 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 6 讲</div>
+    <div>06 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>思路讲完了</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>来看实现</h1>
+    <p class="lead" style="max-width:55vw" data-anim>一个 task 工具、一个 spawn 函数、一个独立循环。先看它怎么注册，再看子代理那边发生了什么。</p>
+  </div>
+  <div class="foot">
+    <div>实现部分</div>
+    <div>第 6 讲</div>
+  </div>
+</section>
+
+<!-- ========== S7 task 工具注册 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 6 讲</div>
+    <div>07 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>先写菜单</div>
+      <h2 class="h-md" data-anim>新增 task 工具，老位置老套路</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim>TOOLS = [
+    bash, read_file, write_file,
+    edit_file, glob, todo_write,
+    <span class="cmt"># s06 新增 ↓</span>
+    {<span class="str">"name"</span>: <span class="str">"task"</span>,
+     <span class="str">"description"</span>: <span class="str">"Launch a subagent
+      to handle a complex subtask.
+      Returns only the final
+      conclusion."</span>,
+     <span class="str">"input_schema"</span>: {
+         <span class="str">"type"</span>: <span class="str">"object"</span>,
+         <span class="str">"properties"</span>: {
+             <span class="str">"description"</span>: {
+                 <span class="str">"type"</span>: <span class="str">"string"</span>}},
+         <span class="str">"required"</span>:
+             [<span class="str">"description"</span>]}},
+]
+
+TOOL_HANDLERS[<span class="str">"task"</span>] = spawn_subagent</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">菜单加一条，通讯录加一行</div>
+        <div class="d">第 2 讲的套路原样复用。task 的说明进了上下文，模型才知道"复杂的子任务可以派出去"——<span class="hi">说明书写得越清楚，它派得越果断</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">参数就一个 description</div>
+        <div class="d">你要子代理干什么，一段话讲清楚。它是从零开始的——<span class="hi">主上下文里的背景它一条都看不见</span>，话讲不全它就干不好。</div>
+      </div>
+      <div class="callout" data-anim>
+        dispatch 一行没改——TOOL_HANDLERS[block.name]，<span class="hi">task 和 bash 在主循环眼里一视同仁</span>。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>菜单 + 通讯录</div>
+    <div>第 6 讲</div>
+  </div>
+</section>
+
+<!-- ========== S8 spawn 本质 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 6 讲</div>
+    <div>08 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>核心 · spawn 的本质</div>
+      <h2 class="h-md" data-anim>再跑一个 Agent，就这么回事</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> spawn_subagent(description) -&gt; <span class="kw">str</span>:
+    <span class="cmt"># 子 Agent 的工具：基础五个，没有 task</span>
+    sub_tools = [
+        {<span class="str">"name"</span>: <span class="str">"bash"</span>, ...},
+        {<span class="str">"name"</span>: <span class="str">"read_file"</span>, ...},
+        {<span class="str">"name"</span>: <span class="str">"write_file"</span>, ...},
+        {<span class="str">"name"</span>: <span class="str">"edit_file"</span>, ...},
+        {<span class="str">"name"</span>: <span class="str">"glob"</span>, ...},
+    ]
+    <span class="cmt"># 全新 messages[]，只带一句任务描述</span>
+    messages = [
+        {<span class="str">"role"</span>: <span class="str">"user"</span>,
+         <span class="str">"content"</span>: description}
+    ]</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">spawn 的本质就是再跑一遍 s01</div>
+        <div class="d">子代理有自己的工具清单、消息列表、循环——和第 1 讲那个最小 Agent 一模一样，<span class="hi">只是活在 task 调用的栈帧里</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">全新 messages[] 是题眼</div>
+        <div class="d">主上下文的任何一条都不带进去。子代理看到的第一句话就是 description——<span class="hi">所以派活的人必须把话讲全</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">没有 task，禁止递归</div>
+        <div class="d">清单里故意不放 task——不然子代理再 spawn 子代理，一层套一层，<span class="hi">没底</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        上下文隔离不是什么高级特性——<span class="hi">就是一个新列表</span>。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>def spawn_subagent</div>
+    <div>第 6 讲</div>
+  </div>
+</section>
+
+<!-- ========== S9 子代理循环 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 6 讲</div>
+    <div>09 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>子代理那边</div>
+      <h2 class="h-md" data-anim>一个循环，30 轮封顶</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">for</span> _ <span class="kw">in</span> range(<span class="str">30</span>):   <span class="cmt"># 安全上限</span>
+    response = client.messages.create(
+        model=MODEL,
+        system=SUB_SYSTEM,  <span class="cmt"># 独立系统提示</span>
+        messages=messages,
+        tools=sub_tools,
+        max_tokens=<span class="str">8000</span>,
+    )
+    messages.append(
+        {<span class="str">"role"</span>: <span class="str">"assistant"</span>,
+         <span class="str">"content"</span>: response.content})
+    <span class="kw">if</span> response.stop_reason != <span class="str">"tool_use"</span>:
+        <span class="kw">break</span>  <span class="cmt"># 干完了，跳出</span>
+    <span class="cmt"># …执行工具、回填结果（下一页）</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">和主循环长得一模一样</div>
+        <div class="d">create → 追加回复 → 看停止原因 → 执行工具 → 回填。s01 的骨架原样再搭一遍——<span class="hi">子代理不是新物种，就是个上下文更干净的小 Agent</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">SUB_SYSTEM 是它唯一的世界观</div>
+        <div class="d">主 Agent 的系统提示它看不见。子代理拿到独立提示，写明"直接完成任务，不要再委派"——<span class="hi">提示进了上下文，生成就往它靠</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">30 轮是保险丝</div>
+        <div class="d">任务本身有问题、子代理原地打转时，30 轮一到强制收工——<span class="hi">亏也亏得有底</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        循环每多转一圈，子上下文就多长一截——<span class="hi">主上下文对此毫无感知</span>。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>range(30)</div>
+    <div>第 6 讲</div>
+  </div>
+</section>
+
+<!-- ========== S10 子循环工具执行 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 6 讲</div>
+    <div>10 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>别漏了这个细节</div>
+      <h2 class="h-md" data-anim>子代理调工具，hook 照样要过</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim>results = []
+<span class="kw">for</span> block <span class="kw">in</span> response.content:
+    <span class="kw">if</span> block.type == <span class="str">"tool_use"</span>:
+        blocked = trigger_hooks(
+            <span class="str">"PreToolUse"</span>, block)
+        <span class="kw">if</span> blocked:
+            results.append({...,
+                <span class="str">"content"</span>: str(blocked)})
+            <span class="kw">continue</span>
+        handler = SUB_HANDLERS.get(
+            block.name)
+        output = handler(**block.input) \
+            <span class="kw">if</span> handler <span class="kw">else</span> <span class="str">"Unknown"</span>
+        trigger_hooks(<span class="str">"PostToolUse"</span>,
+                      block, output)
+        results.append({...,
+            <span class="str">"content"</span>: output})
+messages.append({<span class="str">"role"</span>: <span class="str">"user"</span>,
+    <span class="str">"content"</span>: results})</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">安全策略不因隔离而跳过</div>
+        <div class="d">上下文是新的，权限是老规矩。子代理要跑危险命令、要写出目录，PreToolUse hook 照样拦——<span class="hi">第 4 讲装的那道闸，对子代理一样有效</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">SUB_HANDLERS：第二张通讯录</div>
+        <div class="d">dispatch 还是查表，查的是子代理自己的表。名字对不上回 "Unknown"——<span class="hi">工具先如实，模型才能如实</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">回填和主循环同款</div>
+        <div class="d">results 包成 user 消息回填，靠 tool_use_id 对号——<span class="hi">第 1 讲讲过的回执，子循环里一个字没变</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        <span class="hi">隔离的是上下文，不隔离的是安全。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>PreToolUse 照过</div>
+    <div>第 6 讲</div>
+  </div>
+</section>
+
+<!-- ========== S11 结果回传 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 6 讲</div>
+    <div>11 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>干完之后</div>
+      <h2 class="h-md" data-anim>只带结论回来，过程全部丢弃</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim>    <span class="cmt"># 循环结束（干完，或 30 轮到顶）</span>
+
+<span class="cmt"># 只取最后一条消息里的文本</span>
+<span class="kw">return</span> extract_text(
+    messages[-1][<span class="str">"content"</span>])
+
+<span class="cmt"># 回到主循环，它就是一条 tool_result：</span>
+[tool_use] task
+  description: <span class="str">"搞清楚测试框架用的哪个"</span>
+[tool_result] <span class="str">"项目用 pytest，
+  配置在 pyproject.toml"</span>
+
+<span class="cmt"># 子代理那一百多条中间过程——</span>
+<span class="cmt"># 没有回主上下文，等着被回收</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">回传的是一段话，不是列表</div>
+        <div class="d">extract_text 只抽最后的文本结论。主上下文因此只多一条 tool_result——<span class="hi">"只带结论回来"的字面意思</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">上下文丢了，副作用还在</div>
+        <div class="d">messages 列表会被丢弃，但子代理写过的文件、跑过的命令，效果留在工作目录。<span class="hi">它干的是现实世界的活，不是记忆里的活</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">结论质量看最后一段</div>
+        <div class="d">子代理收尾写得乱，主代理接到的就是乱麻——SUB_SYSTEM 让它"给结论、给依据"，<span class="hi">就是为这一刻</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        主上下文的账本上，这次委派<span class="hi">只占一条 tool_result 的位置</span>。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>extract_text</div>
+    <div>第 6 讲</div>
+  </div>
+</section>
+
+<!-- ========== S12 主代理等待时 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 6 讲</div>
+    <div>12 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>换个视角</div>
+      <h2 class="h-md" data-anim>主代理在等的时候，发生了什么</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="out">你：</span>搞清楚项目用什么测试框架，
+    再把结论写进 NOTES.md
+
+[tool_use] task  description=<span class="str">"..."</span>
+
+  <span class="cmt"># ← 主循环卡在这一行，同步等。</span>
+  <span class="cmt">#   子代理那边：读 pyproject.toml</span>
+  <span class="cmt">#   → 翻 tests/ → 读 conftest.py</span>
+  <span class="cmt">#   →（N 轮）→ 写 NOTES.md → 出结论</span>
+
+[tool_result] <span class="str">"pytest，细节见 NOTES.md"</span>
+
+<span class="cmt"># 主上下文新增：1 条 task 调用</span>
+<span class="cmt">#             + 1 条 tool_result</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">教学版是同步的</div>
+        <div class="d">发出去就原地等，子代理跑完才继续——简单、顺序可预测。真实 Claude Code 还有异步路子：派出去立刻返回，干完再通知。<span class="hi">这个留给 s13</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">两个上下文，两本账</div>
+        <div class="d">子上下文涨到几十条，主上下文只涨两条。<span class="hi">今天全部的设计，就为了这张账目对比</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">大数据走文件交接</div>
+        <div class="d">子代理写下的 NOTES.md，主代理随时能 read——<span class="hi">重活要传大量内容，落盘比塞在结论里体面</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        等不可怕，可怕的是等完之后<span class="hi">主上下文被灌了一肚子过程</span>。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>同步等待</div>
+    <div>第 6 讲</div>
+  </div>
+</section>
+
+<!-- ========== S13 变化清单 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 6 讲</div>
+    <div>13 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>冷静下来盘一盘</div>
+    <h2 class="h-xl" style="margin-bottom:2.5vh" data-anim>这一讲到底动了什么</h2>
+    <div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">工具数量</div>
+        <div class="v" style="opacity:.55">6 个（+todo_write）</div>
+        <div class="v">7 个（+task）</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">新函数</div>
+        <div class="v" style="opacity:.55">—</div>
+        <div class="v">spawn_subagent（独立 messages[] + 30 轮上限）</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">上下文</div>
+        <div class="v" style="opacity:.55">全部挤在主对话里</div>
+        <div class="v">子代理全新 messages[]，用完即弃</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
+        <div class="k" style="font-size:1.2vw">主循环</div>
+        <div class="v" style="opacity:.55">while True + stop_reason</div>
+        <div class="v">一模一样，一行没改</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3.5vh" data-anim>
+      一个工具、一个函数、一份用完就扔的上下文——<span class="hi">换来主上下文永远只装结论。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>s05 → s06</div>
+    <div>第 6 讲</div>
+  </div>
+</section>
+
+<!-- ========== S14 幕封：进阶 ========== -->
+<section class="slide hero light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 6 讲</div>
+    <div>14 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>基础款能跑了</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>进阶三问</h1>
+    <p class="lead" style="max-width:55vw" data-anim>并行怎么开、什么活该派、账怎么算——这三件想明白，委派才算真会用。</p>
+  </div>
+  <div class="foot">
+    <div>进阶部分</div>
+    <div>第 6 讲</div>
+  </div>
+</section>
+
+<!-- ========== S15 并行开多个子代理 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 6 讲</div>
+    <div>15 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>进阶一</div>
+      <h2 class="h-md" data-anim>一口气派几个，各干各的</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="out">你：</span>把 agents/ 里每个文件读一遍，
+    给我一份"每个文件干嘛"的清单
+
+<span class="cmt"># 模型可能一次返回多个 task：</span>
+[tool_use] task  desc=<span class="str">"总结 loop.py"</span>
+[tool_use] task  desc=<span class="str">"总结 tools.py"</span>
+[tool_use] task  desc=<span class="str">"总结 hooks.py"</span>
+
+<span class="cmt"># 教学版：老实按顺序跑</span>
+<span class="cmt"># 真实 CC：独立子任务并发跑</span>
+
+<span class="cmt"># 前提：三个子任务互不依赖，</span>
+<span class="cmt"># 谁也不用等谁的结果</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">并行的前提是独立</div>
+        <div class="d">三个总结互不看对方产出，才配并行。要是 B 得用 A 的结论，就老实串行——<span class="hi">先派 A，拿到结果再派 B</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">并行省的是墙钟时间</div>
+        <div class="d">三个子代理同时各跑各的循环，总时长约等于最慢那个。<span class="hi">省时间不省 token——三份上下文照样三份开销</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">第 2 讲的切批思想还在</div>
+        <div class="d">安全的并行、危险的串行。task 并发安全性高——各开各的上下文、各写各的文件，<span class="hi">所以 CC 敢把它放进并行批</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        派活和派普通工具一个理——<span class="hi">独立的派一批，有依赖的排队</span>。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>并行 × 独立</div>
+    <div>第 6 讲</div>
+  </div>
+</section>
+
+<!-- ========== S16 什么该委派 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 6 讲</div>
+    <div>16 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>进阶二</div>
+      <h2 class="h-md" data-anim>不是所有活都值得派</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 值得派的活</span>
+<span class="str">"读 30 个文件搞清楚调用链"</span>
+                              <span class="cmt">← 探索脏活</span>
+<span class="str">"把这个模块的测试全补上"</span>
+                              <span class="cmt">← 可独立验收</span>
+<span class="str">"调研三种方案的优劣"</span>
+                              <span class="cmt">← 结论一句话</span>
+
+<span class="cmt"># 不值得派的活</span>
+<span class="str">"把这一行改成 print"</span>
+                              <span class="cmt">← 一步的事</span>
+<span class="str">"根据刚才的讨论接着写"</span>
+                              <span class="cmt">← 依赖主上下文</span>
+<span class="str">"问问用户要不要继续"</span>
+                              <span class="cmt">← 要交互</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">标准一：过程脏不脏</div>
+        <div class="d">中间过程越多、结论越短，越值得派——<span class="hi">隔离赚的就是"过程不进主上下文"</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">标准二：任务自不自立</div>
+        <div class="d">子代理从零开始，description 就是它的全部输入。依赖对话前文的活派不出去——把前文抄进 description？<span class="hi">那不如自己干</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">标准三：结论好不好带</div>
+        <div class="d">干完一句话能说清的，适合委派；要反复跟用户确认的，不适合——<span class="hi">交互在子上下文里传不回来</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        委派有成本：子代理重开一套系统提示加工具清单。<span class="hi">碎活也派，成本反超</span>。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>派 or 不派</div>
+    <div>第 6 讲</div>
+  </div>
+</section>
+
+<!-- ========== S17 权限继承 + 上下文账本 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 6 讲</div>
+    <div>17 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>进阶三</div>
+      <h2 class="h-md" data-anim>权限跟着走，账要两头算</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 权限：隔离的是上下文，不是权限</span>
+子代理调工具 → trigger_hooks(
+                <span class="str">"PreToolUse"</span>, block)
+            <span class="cmt"># 照样拦、照样问</span>
+<span class="cmt"># 真实 CC 更进一步：permissionMode</span>
+<span class="cmt"># = 'bubble'，权限弹窗冒泡到父终端，</span>
+<span class="cmt">#   你在主窗口点头，子代理在那边等</span>
+
+<span class="cmt"># 账本：一次委派的两头</span>
+<span class="out">支出</span>：子代理整套上下文
+     <span class="cmt">（系统提示+工具清单+全部过程）</span>
+<span class="out">收入</span>：主上下文只 +1 条 tool_result</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">权限是继承的</div>
+        <div class="d">教学版里子代理每次调工具都过同一套 hook；真实 CC 里权限请求冒泡到主终端审批。<span class="hi">隔离墙挡上下文，不挡安全</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">子代理不是免费的</div>
+        <div class="d">每开一个 spawn，系统提示、工具清单、任务描述都要重新走一遍上下文——<span class="hi">顿顿开小灶，成本就翻上去</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">账算的是总账</div>
+        <div class="d">委派的总 token 通常比不委派高，但主上下文保住了注意力——后面几十轮的生成质量都在受益。<span class="hi">长任务这笔账几乎必赚，短任务未必</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        隔离省的不是 token，是主上下文的干净——<span class="hi">账要这么算才对</span>。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>权限继承 × 上下文账本</div>
+    <div>第 6 讲</div>
+  </div>
+</section>
+
+<!-- ========== S18 幕封：轮到你跑 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 6 讲</div>
+    <div>18 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>代码看完了</div>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>轮到你跑</h1>
+    <p class="lead" style="max-width:55vw" data-anim>三个练习看现象，再一个练习亲手拆掉一层护栏。</p>
+  </div>
+  <div class="foot">
+    <div>动手环节</div>
+    <div>第 6 讲</div>
+  </div>
+</section>
+
+<!-- ========== S19 Try It ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 6 讲</div>
+    <div>19 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>跑教学版 s06</div>
+      <h2 class="h-md" data-anim>三个练习，各看一样东西</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim>cd learn-claude-code
+python s06_subagent/code.py
+
+<span class="cmt"># 三个练习提示词：</span>
+<span class="cmt"># ① Use a subtask to find what</span>
+<span class="cmt">#    testing framework this project</span>
+<span class="cmt">#    uses</span>
+<span class="cmt"># ② Delegate: read all .py files</span>
+<span class="cmt">#    in agents/ and summarize what</span>
+<span class="cmt">#    each one does</span>
+<span class="cmt"># ③ Use a task to create</span>
+<span class="cmt">#    s06_subagent/example/</span>
+<span class="cmt">#    string_tools.py（写一个</span>
+<span class="cmt">#    slugify(text) 函数）</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">① 看隔离</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">先出现 [Subagent spawned]，子代理的工具调用都带 [sub] 前缀——它在自己的世界里干活</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">② 看回传</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">[Subagent done] 之后，主代理接着说的话只基于那份摘要——过程的几十条消息哪儿都没去</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
+        <div class="k" style="font-size:1.1vw">③ 看副作用</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">子代理写好的 string_tools.py 就在工作目录——让主代理 read 回读验证，文件是真的</div>
+      </div>
+      <div class="callout" data-anim>
+        三个观察点合成一句话：<span class="hi">过程留在子上下文，结论和文件回到主世界。</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>三个练习</div>
+    <div>第 6 讲</div>
+  </div>
+</section>
+
+<!-- ========== S20 课堂练习 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 6 讲</div>
+    <div>20 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>课堂练习 · 现在轮到你了</div>
+      <h2 class="h-md" data-anim>骗一个子代理去递归，看会发生什么</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 主代理正常跑起来后，输入：</span>
+<span class="cmt"># "Use a task, and inside that</span>
+<span class="cmt">#  task, use another task to</span>
+<span class="cmt">#  list files"</span>
+
+<span class="cmt"># 预期看到：</span>
+[tool_use] task  desc=<span class="str">"list files"</span>
+[Subagent spawned]
+[sub] ... 子代理试图再调 task
+[sub] → <span class="out">"Unknown"</span>  <span class="cmt">← 两层护栏在这</span>
+
+<span class="cmt"># 再改一处：把 SUB_SYSTEM 里</span>
+<span class="cmt"># "不要再委派" 那句删掉，重跑对比</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">你在亲手验证第四个设计决策</div>
+        <div class="d">第一层护栏在菜单——清单里没这道菜，生成通常不会往那去；第二层在查表——真生成了，SUB_HANDLERS 查不到，回 "Unknown"。<span class="hi">菜单决定生成，第 2 讲的话又应验了</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">SUB_SYSTEM 不是摆设</div>
+        <div class="d">删掉那句约束再跑——提示进了上下文，生成就往它靠；提示撤了，行为就松。<span class="hi">系统提示的杠杆作用，一次实验看明白</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">边做边自查</div>
+        <div class="d">主循环改了吗？没有。task 的注册动了吗？没有。你只动了子代理的"世界观"——<span class="hi">隔离墙纹丝不动</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        做完的同学加餐：给 spawn_subagent 加个 max_turns 参数，<span class="hi">让 30 可以从外面传进来</span>。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>两层护栏</div>
+    <div>第 6 讲</div>
+  </div>
+</section>
+
+<!-- ========== S21 Deep Dive 一：三种模式 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 6 讲</div>
+    <div>21 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>Deep Dive · 真实 CC 源码（AgentTool.tsx / forkSubagent.ts）</div>
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>子代理不是一个东西，是三种</h2>
+    <p class="lead" style="margin-bottom:2vh" data-anim>教学版只实现了第一种。真实 Claude Code 里，spawn 的姿势按触发条件分成三条路：</p>
+    <div>
+      <div class="rowline" data-anim style="grid-template-columns:15rem 15rem 1fr">
+        <div class="k" style="font-size:1.15vw">Normal Subagent</div>
+        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">指定 subagent_type</div>
+        <div class="v">全新 messages[]，只有 prompt——教学版就是它</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:15rem 15rem 1fr">
+        <div class="k" style="font-size:1.15vw">Fork Subagent</div>
+        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">未指定类型，fork gate 开</div>
+        <div class="v">buildForkedMessages() 造 cache 前缀，父子共享 prompt cache</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:15rem 15rem 1fr">
+        <div class="k" style="font-size:1.15vw">General-Purpose</div>
+        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">未指定类型，gate 关</div>
+        <div class="v">同 Normal——fallback 路径</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3vh; max-width:80vw" data-anim>
+      Fork 最反直觉：要隔离，却故意共享前缀。目的不是隔离，是<span class="hi">省钱</span>——父子前缀字节级一致，API 的 prompt cache 直接命中，不用重算。五个组件必须一字不差：<span class="hi">system prompt、tools、model、messages 前缀、thinking config</span>——错一个字节，缓存就废。
+    </div>
+  </div>
+  <div class="foot">
+    <div>源码：forkSubagent.ts</div>
+    <div>第 6 讲</div>
+  </div>
+</section>
+
+<!-- ========== S22 Deep Dive 二：隔离的精确粒度 ========== -->
+<section class="slide dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 6 讲</div>
+    <div>22 / 25</div>
+  </div>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>Deep Dive · 隔离不是一刀切</div>
+      <h2 class="h-md" data-anim>createSubagentContext 逐项看</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim>createSubagentContext()
+                        <span class="cmt"># forkedAgent.ts</span>
+
+abortController <span class="cmt">→ 新 child controller</span>
+                  <span class="cmt">父 abort 向下传播</span>
+setAppState     <span class="cmt">→ 默认 no-op</span>
+                  <span class="cmt">sync 路径才共享</span>
+readFileState   <span class="cmt">→ 从父克隆</span>
+                  <span class="cmt">（不重复读同一文件）</span>
+queryTracking   <span class="cmt">→ 新 chainId</span>
+                  <span class="cmt">depth = parentDepth + 1</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">隔离是逐项决定的</div>
+        <div class="d">不是复制一个大对象完事——每一项单独选：状态类的要新，文件读取的共享（省得重读），取消要传播（<span class="hi">父停，子也停</span>）。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">递归防护比"清单里没 task"细</div>
+        <div class="d">isInForkChild() 检查历史里的 FORK_BOILERPLATE_TAG，有就拒绝；teammate 场景另有专门放行——<span class="hi">不是一刀切</span>。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.5vw">异步是另一条路</div>
+        <div class="d">run_in_background: true 时立即返回 async_launched，干完经通知机制回话——同步模型先吃透，<span class="hi">异步留给 s13</span>。</div>
+      </div>
+      <div class="callout" data-anim>
+        教学版砍到只剩"全新 messages[]"，四刀全是故意的——<span class="hi">概念清晰优先</span>。
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>forkedAgent.ts:345-462</div>
+    <div>第 6 讲</div>
+  </div>
+</section>
+
+<!-- ========== S23 收尾金句 ========== -->
+<section class="slide hero light" data-animate="quote">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 6 讲</div>
+    <div>23 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:78vh">
+    <div class="kicker" data-anim>今天的课，一句话带走</div>
+    <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:4.4vw; line-height:1.25; letter-spacing:-.01em; max-width:80vw">
+      <span data-anim="line" style="display:block">大活派出去，</span>
+      <span data-anim="line" style="display:block">只带结论回来。</span>
+    </blockquote>
+    <div class="meta-row" data-anim style="max-width:80vw">
+      <span class="badge">教学版没做的：三种模式</span><span class="badge">Fork 共享缓存</span><span class="badge">异步子代理</span><span class="badge">精细递归防护</span>
+    </div>
+    <p class="lead" style="max-width:60vw; opacity:.65" data-anim>
+      不过拆出去的活各要各的知识：改前端得懂 React 规范，写 SQL 得懂表结构——全塞 system prompt 早晚爆掉。下一讲 s07 Skills：技能按需注入，用到才加载。
+    </p>
+  </div>
+  <div class="foot">
+    <div>带好跑通 s06 的代码</div>
+    <div>第 6 讲</div>
+  </div>
+</section>
+
+<!-- ========== S24 作业 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 6 讲</div>
+    <div>24 / 25</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <div class="kicker" data-anim>最后留五个作业，大约 40 分钟</div>
+    <h2 class="h-xl" data-anim>作业</h2>
+    <div style="margin-top:3.5vh; display:flex; flex-direction:column">
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">1</div>
+        <div class="v">【选择 · 送分题】子代理干完活，回到主循环的是什么？A. 子代理的全部 messages　B. 只有最后一段文本结论　C. 全部 messages 加上文件 diff</div>
+        <div class="qtag">选择</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">2</div>
+        <div class="v">【简答】子代理的工具清单里为什么故意不放 task？把"菜单里没这道菜"和"查表回 Unknown"这两层护栏各自挡住什么，分别讲清楚。</div>
+        <div class="qtag">简答</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">3</div>
+        <div class="v">【简答】用上下文账本的口径回答：一次委派，支出的是什么、收入的是什么？为什么说"隔离省的不是 token，是主上下文的注意力"？</div>
+        <div class="qtag">简答</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">4</div>
+        <div class="v">【实操】跑通三个练习 + 完成课堂的递归实验和 SUB_SYSTEM 对比实验。交作业看三样截图：[Subagent spawned] 日志；子代理递归拿到 Unknown；主代理 read 回读 string_tools.py 成功。</div>
+        <div class="qtag">实操</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
+        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">5</div>
+        <div class="v">【思考】CC 的 Fork 模式要隔离，却故意让父子前缀字节级一致去命中 prompt cache。"隔离"和"共享缓存"矛盾吗？什么任务该选彻底隔离，什么任务该选 Fork？</div>
+        <div class="qtag">思考</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:3vh; max-width:70vw" data-anim>
+      卡住了就把报错贴到课程群，<span class="hi">别一个人闷半小时。</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>五道题 · 约 40 分钟</div>
+    <div>第 6 讲</div>
+  </div>
+</section>
+
+<!-- ========== S25 结尾预告 ========== -->
+<section class="slide hero dark">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 6 讲</div>
+    <div>25 / 25</div>
+  </div>
+  <div class="frame" style="display:grid; gap:4.5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>下一讲 · s07</div>
+    <h1 class="h-hero" style="font-size:8vw" data-anim>全塞 system prompt，早晚爆掉</h1>
+    <p class="lead" style="max-width:58vw" data-anim>
+      拆出去的活各要各的知识——改前端要懂 React 规范，写 SQL 要懂表结构。全堆进系统提示，上下文先扛不住。下一讲 Skills：技能按需注入，用到才加载，和读文件一样自然。
+    </p>
+  </div>
+  <div class="foot">
+    <div>s06 Subagent · 完</div>
+    <div>— 50 分钟 —</div>
+  </div>
+</section>
+
+
+</div>
+
+<div id="nav"></div>
+
+<script>
+const VS = `attribute vec2 position;void main(){gl_Position=vec4(position,0.0,1.0);}`;
+
+const FS_DARK = `precision highp float;
+uniform vec2 u_resolution;uniform float u_time;uniform vec2 u_mouse;
+vec3 palette(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_resolution.xy;
+  vec2 p=uv*2.0-1.0;p.x*=u_resolution.x/u_resolution.y;
+  vec2 m=u_mouse*2.0-1.0;m.x*=u_resolution.x/u_resolution.y;
+  float md=length(p-m);
+  float mr=sin(md*15.0-u_time*4.0)*exp(-md*3.0);p+=mr*0.08;
+  vec2 p0=p;
+  for(float i=1.0;i<4.0;i++){
+    p.x+=0.1/i*sin(i*3.0*p.y+u_time*0.4)+0.05;
+    p.y+=0.1/i*cos(i*2.0*p.x+u_time*0.3)-0.05;
+  }
+  float r=length(p);float ang=atan(p.y,p.x);
+  vec3 a=vec3(0.12,0.12,0.13);
+  vec3 b=vec3(0.03,0.04,0.05);
+  vec3 c=vec3(1.0,1.0,1.0);
+  vec3 d=vec3(0.1,0.2,0.4);
+  vec3 col=palette(r*1.5+p0.x*0.5+u_time*0.1,a,b,c,d);
+  float disp=sin(r*25.0-u_time*1.5+ang*2.0)*0.5+0.5;
+  col+=vec3(disp*0.015,disp*0.01,disp*0.02);
+  float hi=pow(sin(p.x*4.0+p.y*3.0+u_time)*0.5+0.5,8.0);
+  col+=hi*0.08;
+  vec3 base=vec3(0.05,0.05,0.06);
+  col=mix(base,col,0.85);
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const FS_LIGHT = `precision highp float;
+uniform vec2 u_resolution;uniform float u_time;uniform vec2 u_mouse;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){
+  vec2 i=floor(p),f=fract(p);
+  float a=hash(i),b=hash(i+vec2(1,0));
+  float c=hash(i+vec2(0,1)),d=hash(i+vec2(1,1));
+  vec2 u=f*f*(3.0-2.0*f);
+  return mix(a,b,u.x)+(c-a)*u.y*(1.0-u.x)+(d-b)*u.x*u.y;
+}
+float fbm(vec2 p){
+  float v=0.0,a=0.5;
+  mat2 m=mat2(0.80,0.60,-0.60,0.80);
+  for(int i=0;i<5;i++){v+=a*noise(p);p=m*p*2.02;a*=0.5;}
+  return v;
+}
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_resolution.xy;
+  vec2 p=uv;p.x*=u_resolution.x/u_resolution.y;
+  vec2 m=u_mouse;m.x*=u_resolution.x/u_resolution.y;
+  vec2 md=p-m;float dl=length(md);
+  p+=normalize(md+vec2(0.0001))*exp(-dl*5.0)*0.03;
+  vec2 q=vec2(fbm(p*1.8+u_time*0.07),fbm(p*1.8+vec2(5.2,1.3)+u_time*0.06));
+  vec2 r=vec2(fbm(p*2.0+q*1.3+vec2(1.7,9.2)+u_time*0.05),
+              fbm(p*2.0+q*1.3+vec2(8.3,2.8)+u_time*0.04));
+  float f=fbm(p*2.2+r*1.5);
+  vec3 silverDark=vec3(0.86,0.85,0.84);
+  vec3 paper=vec3(0.955,0.945,0.925);
+  vec3 col=mix(silverDark,paper,f);
+  float ph=r.x*2.2+u_time*0.35;
+  col+=vec3(0.78,0.62,0.92)*sin(ph)*0.055;
+  col+=vec3(0.55,0.72,0.95)*sin(ph*0.8+2.0)*0.05;
+  float hl=smoothstep(0.48,0.92,f);
+  col+=hl*0.06;
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+const mouse={x:0.5,y:0.5};
+addEventListener('mousemove',e=>{mouse.x=e.clientX/innerWidth;mouse.y=e.clientY/innerHeight});
+
+function bootGL(canvasId, fsSrc){
+  const canvas=document.getElementById(canvasId);
+  const gl=canvas.getContext('webgl',{alpha:false,antialias:true});
+  if(!gl) return ()=>false;
+  const mk=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);return sh};
+  const prog=gl.createProgram();
+  gl.attachShader(prog,mk(gl.VERTEX_SHADER,VS));
+  gl.attachShader(prog,mk(gl.FRAGMENT_SHADER,fsSrc));
+  gl.linkProgram(prog);gl.useProgram(prog);
+  const buf=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
+  const pos=gl.getAttribLocation(prog,'position');
+  gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+  const lRes=gl.getUniformLocation(prog,'u_resolution');
+  const lT=gl.getUniformLocation(prog,'u_time');
+  const lM=gl.getUniformLocation(prog,'u_mouse');
+  const resize=()=>{
+    const d=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=innerWidth*d;canvas.height=innerHeight*d;
+    gl.viewport(0,0,canvas.width,canvas.height);
+  };
+  addEventListener('resize',resize);resize();
+  return (tSec)=>{
+    gl.uniform2f(lRes,canvas.width,canvas.height);
+    gl.uniform1f(lT,tSec);
+    gl.uniform2f(lM,mouse.x,1-mouse.y);
+    gl.drawArrays(gl.TRIANGLES,0,6);
+    return true;
+  };
+}
+const drawDark=bootGL('bg-dark',FS_DARK);
+const drawLight=bootGL('bg-light',FS_LIGHT);
+const t0=Date.now();
+(function loop(){
+  const t=(Date.now()-t0)/1000;
+  drawDark(t);drawLight(t);
+  requestAnimationFrame(loop);
+})();
+
+const deck=document.getElementById('deck');
+const slides=deck.querySelectorAll('.slide');
+const nav=document.getElementById('nav');
+let idx=0,total=slides.length,lock=false;
+
+deck.style.width=(total*100)+'vw';
+
+slides.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.className='dot';b.dataset.i=i;b.setAttribute('aria-label','Page '+(i+1));
+  b.onclick=()=>go(i);
+  nav.appendChild(b);
+});
+
+function go(n){
+  if(lock)return;
+  idx=Math.max(0,Math.min(total-1,n));
+  deck.style.transform=`translateX(${-idx*100}vw)`;
+  nav.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
+  const el=slides[idx];
+  const th=el.dataset.theme || (el.classList.contains('light')?'light':(el.classList.contains('dark')?'dark':'dark'));
+  document.body.classList.toggle('light-bg',th==='light');
+  if(window.__playSlide) setTimeout(()=>window.__playSlide(idx), 450);
+  lock=true;setTimeout(()=>lock=false,700);
+}
+
+let overviewOn=false;
+const ov=document.createElement('div');
+ov.id='overview';
+ov.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(var(--ink-rgb),.92);backdrop-filter:blur(12px);display:none;overflow-y:auto;padding:4vh 4vw';
+document.body.appendChild(ov);
+
+function buildOverview(){
+  ov.innerHTML='';
+  const grid=document.createElement('div');
+  grid.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:2vh 1.6vw;max-width:90vw;margin:0 auto';
+  slides.forEach((s,i)=>{
+    const card=document.createElement('div');
+    card.style.cssText='cursor:pointer;border-radius:6px;overflow:hidden;border:2px solid '+(i===idx?'rgba(var(--paper-rgb),.8)':'rgba(var(--paper-rgb),.15)')+';transition:border-color .2s';
+    card.onmouseenter=()=>card.style.borderColor='rgba(var(--paper-rgb),.6)';
+    card.onmouseleave=()=>card.style.borderColor=i===idx?'rgba(var(--paper-rgb),.8)':'rgba(var(--paper-rgb),.15)';
+    const wrap=document.createElement('div');
+    wrap.style.cssText='width:100%;aspect-ratio:16/9;overflow:hidden;position:relative;pointer-events:none;background:'+(s.classList.contains('light')?'var(--paper)':'var(--ink)');
+    const clone=s.cloneNode(true);
+    clone.style.cssText='width:100vw;height:100vh;transform:scale('+(1/4.5)+');transform-origin:top left;position:absolute;top:0;left:0;pointer-events:none';
+    wrap.appendChild(clone);
+    const label=document.createElement('div');
+    label.style.cssText='padding:6px 10px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--paper);opacity:.7';
+    label.textContent=(i+1)+' / '+total;
+    card.appendChild(wrap);
+    card.appendChild(label);
+    card.onclick=()=>{toggleOverview();go(i)};
+    grid.appendChild(card);
+  });
+  ov.appendChild(grid);
+}
+
+function toggleOverview(){
+  overviewOn=!overviewOn;
+  if(overviewOn){buildOverview();ov.style.display='block';}
+  else{ov.style.display='none';}
+}
+
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();toggleOverview();return;}
+  if(overviewOn)return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '||e.key==='ArrowDown'){
+    if(window.__pipeAdvance && window.__pipeAdvance()) return;
+    go(idx+1);
+    return;
+  }
+  if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='ArrowUp')go(idx-1);
+  if(e.key==='Home')go(0);
+  if(e.key==='End')go(total-1);
+});
+
+let wheelTO=null,wheelAcc=0;
+addEventListener('wheel',e=>{
+  wheelAcc+=e.deltaY+e.deltaX;
+  if(Math.abs(wheelAcc)>50){
+    if(wheelAcc>0 && window.__pipeAdvance && window.__pipeAdvance()){
+      wheelAcc=0;
+    }else{
+      go(idx+(wheelAcc>0?1:-1));wheelAcc=0;
+    }
+  }
+  clearTimeout(wheelTO);wheelTO=setTimeout(()=>wheelAcc=0,150);
+},{passive:true});
+
+let tx=0,ty=0;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{
+  const dx=(e.changedTouches[0].clientX-tx);
+  const dy=(e.changedTouches[0].clientY-ty);
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){
+    if(dx<0 && window.__pipeAdvance && window.__pipeAdvance()) return;
+    go(idx+(dx<0?1:-1));
+  }
+},{passive:true});
+
+go(0);
+</script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>lucide.createIcons();</script>
+
+<script type="module">
+let motion;
+try {
+  motion = await import('./assets/motion.min.js');
+} catch(e1) {
+  try {
+    motion = await import('https://cdn.jsdelivr.net/npm/motion@11.11.17/+esm');
+  } catch(e2) {
+    console.warn('[motion] local + CDN both failed, disabling animations', e1, e2);
+    document.querySelectorAll('[data-anim]').forEach(el=>{el.style.opacity='1';el.style.transform='none'});
+    document.querySelectorAll('[data-animate="pipeline"] [data-anim]').forEach(el=>el.style.opacity='1');
+  }
+}
+
+if(motion){
+  const { animate, stagger } = motion;
+  document.body.classList.add('motion-ready');
+  const EASE = [.22, 1, .36, 1];
+  const slides = [...document.querySelectorAll('.slide')];
+  let pipeStep = -1;
+  let lastIdx = -1;
+
+  function resetAnims(slide){
+    slide.querySelectorAll('[data-anim]').forEach(el=>{
+      el.style.opacity='';
+      el.style.transform='';
+    });
+  }
+
+  function playSlide(i){
+    const slide = slides[i];
+    if(!slide) return;
+    lastIdx = i;
+    const recipe = slide.dataset.animate || (slide.classList.contains('hero') ? 'hero' : 'cascade');
+
+    if(recipe === 'pipeline'){
+      pipeStep = -1;
+      slide.querySelectorAll('[data-anim]').forEach(el=>{
+        el.style.opacity='0.15';
+        el.style.transform='none';
+      });
+      return;
+    }
+
+    resetAnims(slide);
+    const all = [...slide.querySelectorAll('[data-anim]')];
+    if(!all.length) return;
+
+    if(recipe === 'directional'){
+      const lefts  = all.filter(el=>el.dataset.anim==='left');
+      const divs   = all.filter(el=>el.dataset.anim==='divider');
+      const rights = all.filter(el=>el.dataset.anim==='right');
+      const others = all.filter(el=>!['left','right','divider'].includes(el.dataset.anim));
+      if(others.length) animate(others, {opacity:[0,1], y:[12,0]}, {duration:.6, delay:stagger(.1, {start:.15}), easing:EASE});
+      if(lefts.length)  animate(lefts,  {opacity:[0,1], x:[-24,0]}, {duration:.8, delay:.35, easing:EASE});
+      if(divs.length)   animate(divs,   {opacity:[0,.25]},          {duration:.5, delay:.9});
+      if(rights.length) animate(rights, {opacity:[0,1], x:[24,0]},  {duration:.8, delay:1.0, easing:EASE});
+      return;
+    }
+
+    if(recipe === 'quote'){
+      const lines = all.filter(el=>el.dataset.anim==='line');
+      const others = all.filter(el=>el.dataset.anim!=='line');
+      if(others.length) animate(others, {opacity:[0,1], y:[8,0]},    {duration:.6, delay:stagger(.12, {start:.2}), easing:EASE});
+      if(lines.length)  animate(lines,  {opacity:[.35,1], y:[10,0]}, {duration:.8, delay:stagger(.55, {start:.5}), easing:EASE});
+      return;
+    }
+
+    if(recipe === 'hero'){
+      animate(all, {opacity:[0,1], y:[14,0]}, {duration:.9, delay:stagger(.16, {start:.2}), easing:EASE});
+      return;
+    }
+
+    animate(all, {opacity:[0,1], y:[16,0]}, {duration:.75, delay:stagger(.1, {start:.15}), easing:EASE});
+  }
+
+  function pipeAdvance(){
+    const slide = slides[lastIdx];
+    if(!slide || slide.dataset.animate !== 'pipeline') return false;
+    const steps  = [...slide.querySelectorAll('[data-anim="step"]')];
+    const arrows = [...slide.querySelectorAll('[data-anim="arrow"]')];
+    if(pipeStep >= steps.length - 1) return false;
+    pipeStep++;
+    animate(steps[pipeStep], {opacity:[0.15,1], y:[8,0]}, {duration:.5, easing:EASE});
+    if(pipeStep > 0 && arrows[pipeStep-1]){
+      animate(arrows[pipeStep-1], {opacity:[0.15,.7]}, {duration:.3, delay:.15});
+    }
+    return true;
+  }
+
+  window.__playSlide = playSlide;
+  window.__pipeAdvance = pipeAdvance;
+
+  playSlide(0);
+}
+</script>
+</body>
+</html>
