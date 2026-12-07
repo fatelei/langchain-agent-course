@@ -216,7 +216,7 @@
   .foot{font-family:var(--mono);font-size:max(11px,.78vw);letter-spacing:.18em;text-transform:uppercase;opacity:.5}
 
   /* ---------- 代码块（课程专用扩展） ---------- */
-  .codeblk{font-family:var(--mono);font-size:max(11px,.82vw);line-height:1.66;background:rgba(var(--ink-rgb),.045);border-left:3px solid currentColor;padding:2vh 1.5vw;border-radius:4px;white-space:pre;overflow:hidden;letter-spacing:0;text-transform:none}
+  .codeblk{font-family:var(--mono);font-size:max(10px,.68vw);line-height:1.66;background:rgba(var(--ink-rgb),.045);border-left:3px solid currentColor;padding:2vh 1.5vw;border-radius:4px;white-space:pre;overflow:hidden;letter-spacing:0;text-transform:none}
   .slide.dark .codeblk{background:rgba(var(--paper-rgb),.06)}
   .codeblk .cmt{opacity:.42}
   .codeblk .kw{font-weight:600}
@@ -1048,33 +1048,33 @@ THRESHOLD = <span class="str">2_000</span>
     <h2 class="h-xl" style="margin-bottom:1vh" data-anim>一张常量表，读懂 CC 的谨慎</h2>
     <p class="lead" style="margin-bottom:2vh" data-anim>compact.ts / autoCompact.ts / microCompact.ts 里，几乎每个环节都有一道上限：</p>
     <div>
-      <div class="rowline" data-anim style="grid-template-columns:24rem 9rem 1fr">
-        <div class="k" style="font-family:var(--mono);font-size:max(11px,.82vw)">AUTOCOMPACT_BUFFER_TOKENS</div>
+      <div class="rowline" data-anim style="grid-template-columns:28rem 9rem 1fr">
+        <div class="k" style="font-family:var(--mono);font-size:max(10px,.68vw)">AUTOCOMPACT_BUFFER_TOKENS</div>
         <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">13,000</div>
         <div class="v" style="opacity:.7">给压缩留的缓冲 · autoCompact.ts:62</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:24rem 9rem 1fr">
-        <div class="k" style="font-family:var(--mono);font-size:max(11px,.82vw)">MAX_OUTPUT_TOKENS_FOR_SUMMARY</div>
+      <div class="rowline" data-anim style="grid-template-columns:28rem 9rem 1fr">
+        <div class="k" style="font-family:var(--mono);font-size:max(10px,.68vw)">MAX_OUTPUT_TOKENS_FOR_SUMMARY</div>
         <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">20,000</div>
         <div class="v" style="opacity:.7">摘要本身允许写多长 · autoCompact.ts:30</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:24rem 9rem 1fr">
-        <div class="k" style="font-family:var(--mono);font-size:max(11px,.82vw)">MAX_CONSECUTIVE_AUTOCOMPACT_FAILURES</div>
+      <div class="rowline" data-anim style="grid-template-columns:28rem 9rem 1fr">
+        <div class="k" style="font-family:var(--mono);font-size:max(10px,.68vw)">MAX_CONSECUTIVE_AUTOCOMPACT_FAILURES</div>
         <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">3</div>
         <div class="v" style="opacity:.7">连败三次，熔断停手 · autoCompact.ts:70</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:24rem 9rem 1fr">
-        <div class="k" style="font-family:var(--mono);font-size:max(11px,.82vw)">MAX_COMPACT_STREAMING_RETRIES</div>
+      <div class="rowline" data-anim style="grid-template-columns:28rem 9rem 1fr">
+        <div class="k" style="font-family:var(--mono);font-size:max(10px,.68vw)">MAX_COMPACT_STREAMING_RETRIES</div>
         <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">2</div>
         <div class="v" style="opacity:.7">流式摘要的重试上限 · compact.ts:131</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:24rem 9rem 1fr">
-        <div class="k" style="font-family:var(--mono);font-size:max(11px,.82vw)">POST_COMPACT_TOKEN_BUDGET</div>
+      <div class="rowline" data-anim style="grid-template-columns:28rem 9rem 1fr">
+        <div class="k" style="font-family:var(--mono);font-size:max(10px,.68vw)">POST_COMPACT_TOKEN_BUDGET</div>
         <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">50,000</div>
         <div class="v" style="opacity:.7">压缩后恢复的总预算 · compact.ts:123</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:24rem 9rem 1fr">
-        <div class="k" style="font-family:var(--mono);font-size:max(11px,.82vw)">单条 tool_result 上限</div>
+      <div class="rowline" data-anim style="grid-template-columns:28rem 9rem 1fr">
+        <div class="k" style="font-family:var(--mono);font-size:max(10px,.68vw)">单条 tool_result 上限</div>
         <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">200,000 字符</div>
         <div class="v" style="opacity:.7">和教学版同一个数 · toolLimits.ts:49</div>
       </div>

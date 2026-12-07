@@ -434,22 +434,22 @@ s04 Hooks               <span class="kw">← 今天</span></div>
     <h2 class="h-xl" style="margin-bottom:1.5vh" data-anim>在循环上留几个插座</h2>
     <p class="lead" style="margin-bottom:2.5vh" data-anim>浏览器扩展、VS Code 插件、Webhook——全是同一招：核心保持稳定，行为挂在外面。落到我们的循环上，就是四个时机：</p>
     <div>
-      <div class="rowline" data-anim style="grid-template-columns:17rem 1fr 14rem">
+      <div class="rowline" data-anim style="grid-template-columns:20rem 1fr 14rem">
         <div class="k" style="font-size:1.25vw">UserPromptSubmit</div>
         <div class="v">用户输入之后，还没进大模型</div>
         <div class="m">打日志 · 注入信息</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:17rem 1fr 14rem">
+      <div class="rowline" data-anim style="grid-template-columns:20rem 1fr 14rem">
         <div class="k" style="font-size:1.25vw">PreToolUse</div>
         <div class="v">工具要执行了，还没执行</div>
         <div class="m">权限检查 · 日志</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:17rem 1fr 14rem">
+      <div class="rowline" data-anim style="grid-template-columns:20rem 1fr 14rem">
         <div class="k" style="font-size:1.25vw">PostToolUse</div>
         <div class="v">工具跑完了</div>
         <div class="m">自动 git add · 查输出</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:17rem 1fr 14rem">
+      <div class="rowline" data-anim style="grid-template-columns:20rem 1fr 14rem">
         <div class="k" style="font-size:1.25vw">Stop</div>
         <div class="v">循环准备退出了</div>
         <div class="m">收尾 · 也可以不让它退</div>
@@ -476,27 +476,27 @@ s04 Hooks               <span class="kw">← 今天</span></div>
     <h2 class="h-xl" style="margin-bottom:1vh" data-anim>循环只认识事件名</h2>
     <p class="lead" style="margin-bottom:2.5vh" data-anim>这是今天的终点，先给你看全貌：循环里没有任何一行具体业务，它只负责喊一嗓子"到 PreToolUse 了"，该干什么由注册表决定。</p>
     <div>
-      <div class="rowline" data-anim style="grid-template-columns:17rem 15rem 1fr">
+      <div class="rowline" data-anim style="grid-template-columns:20rem 18rem 1fr">
         <div class="k" style="font-size:1.2vw">事件</div>
         <div class="v" style="font-family:var(--mono);font-size:max(11px,.85vw);opacity:.6">触发时机</div>
         <div class="v" style="font-family:var(--mono);font-size:max(11px,.85vw);opacity:.6">挂了哪些回调</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:17rem 15rem 1fr">
+      <div class="rowline" data-anim style="grid-template-columns:20rem 18rem 1fr">
         <div class="k" style="font-size:1.2vw">UserPromptSubmit</div>
         <div class="v" style="font-family:var(--mono);font-size:max(11px,.85vw)">输入之后</div>
         <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">context_inject_hook</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:17rem 15rem 1fr">
+      <div class="rowline" data-anim style="grid-template-columns:20rem 18rem 1fr">
         <div class="k" style="font-size:1.2vw">PreToolUse</div>
         <div class="v" style="font-family:var(--mono);font-size:max(11px,.85vw)">执行之前</div>
         <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">permission_hook, log_hook</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:17rem 15rem 1fr">
+      <div class="rowline" data-anim style="grid-template-columns:20rem 18rem 1fr">
         <div class="k" style="font-size:1.2vw">PostToolUse</div>
         <div class="v" style="font-family:var(--mono);font-size:max(11px,.85vw)">执行之后</div>
         <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">large_output_hook</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:17rem 15rem 1fr">
+      <div class="rowline" data-anim style="grid-template-columns:20rem 18rem 1fr">
         <div class="k" style="font-size:1.2vw">Stop</div>
         <div class="v" style="font-family:var(--mono);font-size:max(11px,.85vw)">退出之前</div>
         <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">summary_hook</div>
@@ -590,22 +590,22 @@ s04 Hooks               <span class="kw">← 今天</span></div>
     <div class="kicker" data-anim>有一个人为约定要先说清</div>
     <h2 class="h-xl" style="margin-bottom:2.5vh" data-anim>None 和非 None，各是什么意思</h2>
     <div>
-      <div class="rowline" data-anim style="grid-template-columns:15rem 1fr 15rem">
+      <div class="rowline" data-anim style="grid-template-columns:20rem 1fr 15rem">
         <div class="k" style="font-size:1.25vw">PreToolUse</div>
         <div class="v">返回非 None = <span class="hi">这次工具别执行了</span>，返回的字符串会当作结果回填给模型</div>
         <div class="m">能拦截</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:15rem 1fr 15rem">
+      <div class="rowline" data-anim style="grid-template-columns:20rem 1fr 15rem">
         <div class="k" style="font-size:1.25vw">Stop</div>
         <div class="v">返回非 None = 把返回值当消息注入，<span class="hi">循环不许退，接着跑</span></div>
         <div class="m">能续命</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:15rem 1fr 15rem">
+      <div class="rowline" data-anim style="grid-template-columns:20rem 1fr 15rem">
         <div class="k" style="font-size:1.25vw">UserPromptSubmit</div>
         <div class="v">教学版不看返回值（真实的 Claude Code 在这里能拦截、能改写你的输入）</div>
         <div class="m">只看看</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:15rem 1fr 15rem">
+      <div class="rowline" data-anim style="grid-template-columns:20rem 1fr 15rem">
         <div class="k" style="font-size:1.25vw">PostToolUse</div>
         <div class="v">教学版不看返回值（真实版本能改写工具的输出）</div>
         <div class="m">只看看</div>
@@ -1022,27 +1022,27 @@ python s04_hooks/code.py
     <h2 class="h-xl" style="margin-bottom:2vh" data-anim>真实版的返回值，是一张控制面板</h2>
     <p class="lead" style="margin-bottom:2vh" data-anim>我们用 None / 非 None 两个值打天下；Claude Code 的 HookResult 有 14 个字段，挑五个最有意思的：</p>
     <div>
-      <div class="rowline" data-anim style="grid-template-columns:15rem 13rem 1fr">
+      <div class="rowline" data-anim style="grid-template-columns:20rem 13rem 1fr">
         <div class="k" style="font-size:1.15vw">permissionBehavior</div>
         <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw);opacity:.65">allow / deny / ask</div>
         <div class="v">钩子直接替你做权限决定</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:15rem 13rem 1fr">
+      <div class="rowline" data-anim style="grid-template-columns:20rem 13rem 1fr">
         <div class="k" style="font-size:1.15vw">updatedInput</div>
         <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw);opacity:.65">Record</div>
         <div class="v">放行，但改一下参数</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:15rem 13rem 1fr">
+      <div class="rowline" data-anim style="grid-template-columns:20rem 13rem 1fr">
         <div class="k" style="font-size:1.15vw">additionalContext</div>
         <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw);opacity:.65">string</div>
         <div class="v">往对话里补一段上下文</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:15rem 13rem 1fr">
+      <div class="rowline" data-anim style="grid-template-columns:20rem 13rem 1fr">
         <div class="k" style="font-size:1.15vw">blockingError</div>
         <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw);opacity:.65">object</div>
         <div class="v">报个错塞回对话，让模型自己改</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:15rem 13rem 1fr">
+      <div class="rowline" data-anim style="grid-template-columns:20rem 13rem 1fr">
         <div class="k" style="font-size:1.15vw">preventContinuation</div>
         <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw);opacity:.65">boolean</div>
         <div class="v">让 Agent 体面地收工，而不是崩溃</div>
