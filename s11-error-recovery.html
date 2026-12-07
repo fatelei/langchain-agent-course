@@ -274,7 +274,7 @@
   <div class="frame" style="padding-top:5vh">
     <div class="kicker" data-anim>先看看我们走到哪了</div>
     <h2 class="h-xl" style="margin-bottom:1vh" data-anim>这门课一共二十讲</h2>
-    <p class="lead" style="margin-bottom:2.5vh" data-anim>上一讲我们给模型立了规矩：system prompt 写清工具怎么用、边界在哪。但那个循环里有一处仍然裸奔——今天给它穿上救生衣。</p>
+    <p class="lead" style="margin-bottom:2.5vh" data-anim>上一讲我们给模型立了规矩：system prompt 写清工具怎么用、边界在哪。但调用失败了怎么办，循环里还没有任何处理——今天补上这一块。</p>
     <div class="grid-2-6-6" style="gap:2vh 3vw">
       <div data-anim>
         <div class="code-cap">规划与协作</div>
@@ -317,7 +317,7 @@ s11 Error Recovery      <span class="kw">← 今天</span></div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
       <div class="kicker" data-anim>s10 结束时的状态</div>
-      <h2 class="h-md" data-anim>规矩立好了，但调用还是裸的</h2>
+      <h2 class="h-md" data-anim>规矩立好了，但调用失败了呢</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 规矩写在上下文最前面——</span>
 SYSTEM_PROMPT = <span class="str">"""你是终端里的编码助手。
 读文件用 read_file，别用 cat。
@@ -452,7 +452,7 @@ response = client.messages.create(
     <div>
       <div class="kicker" data-anim>先看骨架怎么改</div>
       <h2 class="h-md" data-anim>裸调用 → try/except + continue</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># s10：裸奔——炸了就崩</span>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># s10：没有错误处理，炸了就崩</span>
 response = client.messages.create(...)
 
 <span class="cmt"># s11：包进 try/except，按错误类型走恢复路径</span>

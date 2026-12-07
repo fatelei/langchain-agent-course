@@ -576,7 +576,7 @@ output = run_bash(**block.input)</div>
       </div>
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.5vw">没有超时，没有过滤</div>
-        <div class="d">shell=True、不设 timeout、不做任何检查——命令跑多久它等多久。<span class="hi">第 3 讲权限和第 4 讲 Hooks，就是往这里加闸门</span>。先记住这个裸奔状态。</div>
+        <div class="d">shell=True、不设 timeout、不做任何检查——命令跑多久它等多久。<span class="hi">第 3 讲权限和第 4 讲 Hooks，就是往这里加闸门</span>。先记住：它现在没有任何防护。</div>
       </div>
       <div class="callout" data-anim>
         教学版就一个工具，是刻意的——今天的主角是循环，不是工具。
@@ -1025,7 +1025,7 @@ turn_count += <span class="str">1</span>
       </div>
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.5vw">你加的就是 CC 的第 ⑨ 个字段</div>
-        <div class="d">turnCount——上一页 State 表里的轮次计数。真实系统的 maxTurns 检查就是这三行的加强版：<span class="hi">你刚给裸奔的循环装了第一根保险丝。</span></div>
+        <div class="d">turnCount——上一页 State 表里的轮次计数。真实系统的 maxTurns 检查就是这三行的加强版：<span class="hi">你刚给这个没有上限的循环装了第一根保险丝。</span></div>
       </div>
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.5vw">那行 print 是最好的仪表盘</div>
@@ -1152,7 +1152,7 @@ turn_count += <span class="str">1</span>
       <span class="badge">教学版没做的：流式响应</span><span class="badge">needsFollowUp</span><span class="badge">10 字段 State</span><span class="badge">一排出口</span>
     </div>
     <p class="lead" style="max-width:62vw; opacity:.65" data-anim>
-      不过你也看见裸奔的代价了：run_bash 什么都执行，循环没有上限。而且它现在只有一个工具——读文件要现编 cat，写文件要 echo 重定向，丑且易错。下一讲 s02 Tool Use，给模型五个真正的工具。
+      不过你也看见了：run_bash 什么都执行，循环没有上限。而且它现在只有一个工具——读文件要现编 cat，写文件要 echo 重定向，丑且易错。下一讲 s02 Tool Use，给模型五个真正的工具。
     </p>
   </div>
   <div class="foot">

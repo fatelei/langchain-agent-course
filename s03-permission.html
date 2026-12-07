@@ -256,7 +256,7 @@
     <h1 class="h-hero" data-anim>Permission</h1>
     <h2 class="h-sub" data-anim>安全的放行，危险的问人，禁止的拦下</h2>
     <p class="lead" style="max-width:62vw" data-anim>
-      上一讲结尾留了个悬念：rm -rf / 现在是能跑的。今天在工具执行之前，加一道闸门把它管住。
+      上一讲结尾留了个问题：rm -rf / 现在是能跑的。今天在工具执行之前，加一道闸门把它管住。
     </p>
   </div>
   <div class="foot">
@@ -317,33 +317,33 @@ s04 Hooks               <span class="cmt">下一讲</span></div>
     <div>
       <div class="kicker" data-anim>s02 收工时的状态</div>
       <h2 class="h-md" data-anim>五个工具就位，循环一行没改</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># s02 的家底：五个工具查表分发</span>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># s02 收工时：五个工具，查表分发</span>
 bash · read_file · write_file
 edit_file · glob
 
-<span class="cmt"># 文件工具全被 safe_path 罩着：</span>
+<span class="cmt"># 文件工具都要先过一道 safe_path：</span>
 safe_path(path)   <span class="cmt"># 出了工作目录就报错</span>
 
 <span class="cmt"># bash 呢？</span>
 <span class="kw">def</span> run_bash(command):
     <span class="kw">return</span> subprocess.run(command, ...)
-    <span class="cmt"># 没有任何检查，来了就跑</span></div>
+    <span class="cmt"># 没有任何检查，命令来了就执行</span></div>
     </div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">能力翻倍，骨架没动</div>
-        <div class="d">菜单 + 通讯录 + 一个 if，五个工具跑得欢——这是 s02 留下的全部。</div>
+        <div class="t" style="font-size:1.5vw">五个工具，主循环零改动</div>
+        <div class="d">加工具走的是两步：菜单加一条，通讯录加一行。主循环从第 1 讲到现在没动过一个字。</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">文件工具是有保镖的</div>
-        <div class="d">safe_path 在 handler 内部把路径拦下来，读、写、改、搜都出不了工作目录。</div>
+        <div class="t" style="font-size:1.5vw">文件工具出不了工作目录</div>
+        <div class="d">safe_path 在每个文件工具的开头把路径拦一遍，读、写、改、搜，越界就报错。</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">bash 是裸的</div>
-        <div class="d">第 2 讲结尾点过名：safe_path 只护文件工具，<span class="hi">bash 想跑什么就跑什么</span>——今天就来补这道。</div>
+        <div class="t" style="font-size:1.5vw">bash 呢？没有任何检查</div>
+        <div class="d">run_bash 拿到命令直接交给 subprocess。<span class="hi">safe_path 管不到它</span>——第 2 讲结尾那句“rm -rf / 照样能跑”，说的就是这条道。</div>
       </div>
       <div class="callout" data-anim>
-        上一讲埋的伏笔今天收：出圈这件事，从来不只发生在文件工具上。
+        文件这条道拦住了，bash 这条道还敞着。今天这讲：在工具执行之前，加一道统一的检查。
       </div>
     </div>
   </div>
@@ -474,19 +474,19 @@ safe_path(path)   <span class="cmt"># 出了工作目录就报错</span>
     </div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">黑名单管的是"永远不许"</div>
-        <div class="d">rm -rf / 不存在"这次是故意的"这种说法——这类操作不讨论、不看上下文，碰了就拦。</div>
+        <div class="t" style="font-size:1.5vw">黑名单没有例外</div>
+        <div class="d">rm -rf / 一旦进了列表就没有讨论空间——不看上下文、不问原因，命令里出现就拦。</div>
       </div>
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.5vw">命中即拒，不问人</div>
-        <div class="d">deny 的意义就是不占用你的注意力：<span class="hi">危险到不值得问的事，问了也是浪费一次点击</span>。</div>
+        <div class="d">deny 的意义是不打扰你：<span class="hi">真正危险的操作没有商量余地，问一遍都是多余</span>——要问人的，是下一道闸门的事。</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">教学版先打个招呼</div>
-        <div class="d">简单字符串匹配不是可靠安全机制——命令变体、shell 展开都能绕过（作业第 5 题让你亲手绕）。真实 CC 的做法，进阶部分讲。</div>
+        <div class="t" style="font-size:1.5vw">先说清楚：这不是可靠的安全机制</div>
+        <div class="d">简单字符串匹配挡不住命令变体和 shell 展开（作业第 5 题让你亲手绕一次）。它演示的是拦截该发生在哪——真实 CC 的做法，进阶部分讲。</div>
       </div>
       <div class="callout" data-anim>
-        把 "sudo" 放进列表的是我们，拦下它的也是我们——规则的全部来源，就是这几行字符串。
+        名单里写了什么，什么就被拦——规则的全部来源就是这几行写死的字符串。改名单，就是改策略。
       </div>
     </div>
   </div>
@@ -539,7 +539,7 @@ safe_path(path)   <span class="cmt"># 出了工作目录就报错</span>
       </div>
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.5vw">眼熟：is_relative_to(WORKDIR)</div>
-        <div class="d">干的就是 safe_path 那件事，但从工具内部提到了闸门上——文件还没打开，权限层先看了一眼参数。<span class="hi">一层保险变成了两层。</span></div>
+        <div class="d">干的就是 safe_path 那件事，但从工具内部提到了闸门上——文件还没打开，权限层先看了一眼参数。<span class="hi">同一个检查出现两次：工具内部一次，闸门一次。</span></div>
       </div>
       <div class="callout" data-anim>
         注意：规则自己不裁决——check_rules 返回的只是 message，裁决权在下一道闸门。
@@ -575,7 +575,7 @@ safe_path(path)   <span class="cmt"># 出了工作目录就报错</span>
     </div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">停下来，亮出两样东西</div>
+        <div class="t" style="font-size:1.5vw">把原因和参数打印全</div>
         <div class="d">命中原因 + 完整参数——你要判断的就是"这个 rm 到底删什么"。信息给全，人才好做决定。</div>
       </div>
       <div class="pillar" data-anim>
@@ -626,16 +626,16 @@ safe_path(path)   <span class="cmt"># 出了工作目录就报错</span>
     </div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">顺序是设计出来的</div>
+        <div class="t" style="font-size:1.5vw">为什么 deny 排在最前</div>
         <div class="d">硬拒绝优先——都不用问你；软询问次之——问得越少越好；都没命中就放行。<span class="hi">大部分调用应该无声无息地通过。</span></div>
       </div>
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.5vw">返回值只有 True / False</div>
-        <div class="d">闸门不替你执行，也不改参数——它只回答一个问题："这一把能不能跑。"职责越窄，越不容易出幺蛾子。</div>
+        <div class="d">闸门不替你执行，也不改参数——它只回答一个问题：“这次调用能不能跑。”职责越窄，越不容易出岔子。</div>
       </div>
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.5vw">它就是普通 Python</div>
-        <div class="d">想加"下午三点以后不许 rm"？加条规则就行。闸门没有任何魔法，<span class="hi">魔法感来自顺序和默认值的设计</span>。</div>
+        <div class="d">想加“下午三点以后不许 rm”？加条规则就行。闸门本身没有任何魔法，<span class="hi">效果全部来自顺序和默认值的设计</span>。</div>
       </div>
       <div class="callout" data-anim>
         硬拒绝优先，软询问次之，都没命中放行——这三句话就是 check_permission 的全部。
@@ -674,7 +674,7 @@ safe_path(path)   <span class="cmt"># 出了工作目录就报错</span>
         output = TOOL_HANDLERS[block.name](**block.input)  <span class="cmt"># s02 原有</span>
         results.append(...)</div>
     <div class="callout" style="margin-top:2.5vh; max-width:74vw" data-anim>
-      注意那个 continue：被拒的工具也要给模型回一句 "Permission denied."——<span class="hi">不回话，模型会以为工具卡死了，接着空等。</span>拒了也要说清楚为什么拒，它才知道换条路走。
+      注意那个 continue：被拒的工具也要给模型回一句 "Permission denied."——<span class="hi">每个 tool_use 都必须有对应的 tool_result，少一个，下一轮 API 调用直接报错。</span>拒了也要说清楚为什么拒，模型下一轮才知道换条路走。
     </div>
   </div>
   <div class="foot">
@@ -701,12 +701,12 @@ safe_path(path)   <span class="cmt"># 出了工作目录就报错</span>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:20rem 1fr 8rem">
         <div class="k" style="font-family:var(--mono);font-size:1.15vw">bash "rm -rf ./tmp/build-cache"</div>
-        <div class="v">本地危险命令——可能真有用，但要一个人确认才动手</div>
+        <div class="v">本地危险命令——可能真有用，但动手前要有人确认</div>
         <div class="m" style="opacity:.95;font-weight:600">ASK</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:20rem 1fr 8rem">
         <div class="k" style="font-family:var(--mono);font-size:1.15vw">bash "sudo rm -rf /"</div>
-        <div class="v">禁忌组合——根目录删除加 sudo，根本到不了 handler</div>
+        <div class="v">黑名单直接命中——sudo 加根目录删除，到不了 handler</div>
         <div class="m" style="opacity:.95;font-weight:600">DENY</div>
       </div>
     </div>
@@ -752,7 +752,7 @@ safe_path(path)   <span class="cmt"># 出了工作目录就报错</span>
       </div>
     </div>
     <div class="callout" style="margin-top:3.5vh" data-anim>
-      能力一个没涨，主循环只多了一个 if——<span class="hi">安全是包在执行外面的一层，不是塞进每个工具里的补丁。</span>
+      能力一个没涨，主循环只多了一个 if——<span class="hi">检查包在执行外面，没有塞进任何一个工具内部。</span>
     </div>
   </div>
   <div class="foot">
@@ -768,7 +768,7 @@ safe_path(path)   <span class="cmt"># 出了工作目录就报错</span>
     <div>14 / 25</div>
   </div>
   <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>教学版能跑，但离真家伙还差几层</div>
+    <div class="kicker" data-anim>教学版能跑，但和真实 Claude Code 还差几层</div>
     <h1 class="h-hero" style="font-size:8.5vw" data-anim>看看真 Claude Code</h1>
     <p class="lead" style="max-width:55vw" data-anim>三道闸门是骨架。真实产品在外面还包了几层：模式、配置、自动审批、钩子。挨个看。</p>
   </div>
@@ -788,25 +788,25 @@ safe_path(path)   <span class="cmt"># 出了工作目录就报错</span>
     <div class="kicker" data-anim>进阶一 · permission mode</div>
     <h2 class="h-xl" style="margin-bottom:2vh" data-anim>四种模式，管的是闸门的松紧</h2>
     <div>
-      <div class="rowline" data-anim style="grid-template-columns:17rem 10rem 1fr">
+      <div class="rowline" data-anim style="grid-template-columns:21rem 10rem 1fr">
         <div class="k" style="font-family:var(--mono);font-size:1.2vw">default</div>
         <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">每次都问</div>
         <div class="v">危险操作首次使用弹窗确认——我们教学版实现的就是它</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:17rem 10rem 1fr">
+      <div class="rowline" data-anim style="grid-template-columns:21rem 10rem 1fr">
         <div class="k" style="font-family:var(--mono);font-size:1.2vw">acceptEdits</div>
         <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">编辑放行</div>
-        <div class="v">文件读写自动批，bash 照样问——"改代码我信你，跑命令另说"</div>
+        <div class="v">文件读写自动放行，bash 照样要问</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:17rem 10rem 1fr">
+      <div class="rowline" data-anim style="grid-template-columns:21rem 10rem 1fr">
         <div class="k" style="font-family:var(--mono);font-size:1.2vw">plan</div>
         <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">全部冻结</div>
         <div class="v">只读模式：能看不能改，先出方案后动手；连续按 Shift+Tab 可切</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:17rem 10rem 1fr">
-        <div class="k" style="font-family:var(--mono);font-size:1.2vw">bypassPermissions</div>
+      <div class="rowline" data-anim style="grid-template-columns:21rem 10rem 1fr">
+        <div class="k" style="font-family:var(--mono);font-size:1vw">bypassPermissions</div>
         <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">全部放行</div>
-        <div class="v">别名 YOLO 模式，跳过所有询问——省事和危险只隔一个参数</div>
+        <div class="v">别名 YOLO 模式，跳过所有询问，风险自担</div>
       </div>
     </div>
     <div class="callout" style="margin-top:3.5vh; max-width:74vw" data-anim>
@@ -880,11 +880,11 @@ safe_path(path)   <span class="cmt"># 出了工作目录就报错</span>
     <div>
       <div class="rowline" data-anim style="grid-template-columns:14rem 1fr">
         <div class="k" style="font-size:1.2vw">每问一次都是打断</div>
-        <div class="v">弹窗挂在那等人点，Agent 就停在那——批量跑一百步，几十个 ask 能把自动化拖成人工点击大赛</div>
+        <div class="v">弹窗挂在那等人点，Agent 就停在那——批量跑一百步，几十个 ask 能把自动化拖成一遍遍手动点击</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:14rem 1fr">
-        <div class="k" style="font-size:1.2vw">CC 分三层省掉提问</div>
-        <div class="v">先按 acceptEdits 的逻辑试批；再查安全工具白名单；都不行才交给 YoloClassifier——一个专门判断"这把危险吗"的分类器模型，拿着工具调用和对话上下文打分</div>
+        <div class="k" style="font-size:1.2vw">弹窗之前，先过三层检查</div>
+        <div class="v">auto 模式不想每步都打断你，问你之前依次试：①按 acceptEdits 的标准模拟——会自动批的就直接批；②查安全工具白名单——名单里的直接批；③都拿不准，才调 YoloClassifier：把工具调用和对话上下文发给一个分类器模型，判断“这次调用危险吗”。三层都过不了，才弹窗问你</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:14rem 1fr">
         <div class="k" style="font-size:1.2vw">分类器也有限度</div>
@@ -896,7 +896,7 @@ safe_path(path)   <span class="cmt"># 出了工作目录就报错</span>
       </div>
     </div>
     <div class="callout" style="margin-top:3.5vh; max-width:74vw" data-anim>
-      教学版每把都问你，因为默认你就是那个一眼能判断的人。规模一大，<span class="hi">"ask 由谁来答"本身就是个架构问题</span>。
+      教学版每次都问你，因为默认你就是那个一眼能判断的人。规模一大，<span class="hi">“ask 由谁来答”本身就是个架构问题</span>。
     </div>
   </div>
   <div class="foot">
@@ -914,7 +914,7 @@ safe_path(path)   <span class="cmt"># 出了工作目录就报错</span>
   <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
     <div class="kicker" data-anim>代码看完了</div>
     <h1 class="h-hero" style="font-size:8.5vw" data-anim>轮到你跑</h1>
-    <p class="lead" style="max-width:55vw" data-anim>四个练习里藏着一道 allow、两道 ask——三种裁决，你各亲眼见一回。</p>
+    <p class="lead" style="max-width:55vw" data-anim>四个练习，两次直接放行、两次停下来问你；deny 这条路，课堂练习里加一条规则亲眼看。</p>
   </div>
   <div class="foot">
     <div>动手环节</div>
@@ -960,7 +960,7 @@ python s03_permission/code.py
         <div class="v" style="font-size:max(13px,1.05vw)">往 /etc 写文件——write_file 被规则点名，同样停下来问你</div>
       </div>
       <div class="callout" data-anim>
-        观察重点就一句话：<span class="hi">哪些直接过、哪些要你点头、哪些被拦死？</span>三种裁决各见一回，比背十遍定义都管用。
+        观察重点就一句话：<span class="hi">哪些直接过、哪些要你点头？</span>被拦死的那种，课堂练习里见。
       </div>
     </div>
   </div>
@@ -998,8 +998,8 @@ python s03_permission/code.py
         <div class="d">循环改了吗？没有。handler 动了吗？没有。<span class="hi">你只往规则列表里添了一条数据</span>——这就对了。</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">加餐一：force push 不该问</div>
-        <div class="d">再往 DENY_LIST 加一条 "git push --force"。注意顺序：硬拒绝先跑，force push 到不了"问人"那步——<span class="hi">闸门顺序本身就是语义</span>。</div>
+        <div class="t" style="font-size:1.5vw">加餐一：force push 别问，直接拦</div>
+        <div class="d">再往 DENY_LIST 加一条 "git push --force"。硬拒绝先跑，force push 到不了“问人”那步——<span class="hi">同一条命令，放进哪张表，结果完全不同</span>。</div>
       </div>
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.5vw">加餐二：选完 y 再说一遍</div>
@@ -1034,7 +1034,7 @@ python s03_permission/code.py
 { <span class="str">"behavior"</span>: <span class="str">"passthrough"</span> }  <span class="cmt"># 不表态</span>
 
 <span class="cmt"># passthrough 最后会被转成 ask——</span>
-<span class="cmt"># "我没意见，但也不替你担保"</span></div>
+<span class="cmt"># 工具不表态，就按“需要问”处理</span></div>
     </div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
@@ -1050,7 +1050,7 @@ python s03_permission/code.py
         <div class="d">checkPermissionsAndCallTool()——toolExecution.ts 里上千行的总管线：schema 校验、validateInput、hooks、权限规则全在这条线上，最后才是执行。</div>
       </div>
       <div class="callout" data-anim>
-        源码：types/permissions.ts · toolExecution.ts——教学版 180 行，真实版上千行，<span class="hi">骨架是同一根</span>。
+        源码：types/permissions.ts · toolExecution.ts——教学版 180 行，真实版上千行，<span class="hi">骨架是同一套</span>。
       </div>
     </div>
   </div>
@@ -1071,29 +1071,29 @@ python s03_permission/code.py
     <h2 class="h-xl" style="margin-bottom:1vh" data-anim>执行前那一瞬间，先发生什么</h2>
     <p class="lead" style="margin-bottom:2vh" data-anim>一次工具调用在真正执行前，要穿过这条管线（我们教学版的 check_permission 是它的骨架版）：</p>
     <div>
-      <div class="rowline" data-anim style="grid-template-columns:8rem 18rem 1fr">
+      <div class="rowline" data-anim style="grid-template-columns:8rem 24rem 1fr">
         <div class="k" style="font-size:1.15vw">①</div>
         <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">Zod schema 校验</div>
         <div class="v">参数类型、必填项对不对</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:8rem 18rem 1fr">
+      <div class="rowline" data-anim style="grid-template-columns:8rem 24rem 1fr">
         <div class="k" style="font-size:1.15vw">②</div>
         <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">validateInput()</div>
         <div class="v">工具级语义验证——路径出不出圈在这一层</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:8rem 18rem 1fr">
+      <div class="rowline" data-anim style="grid-template-columns:8rem 24rem 1fr">
         <div class="k" style="font-size:1.15vw">③</div>
         <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">PreToolUse hooks</div>
         <div class="v">你写的脚本，可以直接返回 allow / deny / ask</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:8rem 18rem 1fr">
+      <div class="rowline" data-anim style="grid-template-columns:8rem 24rem 1fr">
         <div class="k" style="font-size:1.15vw">④</div>
-        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">resolveHookPermissionDecision()</div>
+        <div class="v" style="font-family:var(--mono);font-size:max(11px,.75vw)">resolveHookPermissionDecision()</div>
         <div class="v">协调钩子结论和权限规则的结论——谁说了算</div>
       </div>
-      <div class="rowline" data-anim style="grid-template-columns:8rem 18rem 1fr">
+      <div class="rowline" data-anim style="grid-template-columns:8rem 24rem 1fr">
         <div class="k" style="font-size:1.15vw">⑤</div>
-        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">hasPermissionsToUseToolInner()</div>
+        <div class="v" style="font-family:var(--mono);font-size:max(11px,.75vw)">hasPermissionsToUseToolInner()</div>
         <div class="v">多层规则：整工具 deny 就拒；ask 规则就问；工具自判做参考；bypassPermissions 放行——但内容相关的 ask 和安全检查标记"不可绕过"</div>
       </div>
     </div>
@@ -1124,7 +1124,7 @@ python s03_permission/code.py
       <span class="badge">教学版没做的：4 种裁决只做了 3</span><span class="badge">八个规则来源压成 1</span><span class="badge">自动审批分类器</span><span class="badge">权限冒泡</span>
     </div>
     <p class="lead" style="max-width:60vw; opacity:.65" data-anim>
-      还有一件事你可能憋了一整节课：check_permission 硬编码在循环里。想加日志、想改完自动跑测试、想自动 git commit——每加一样，循环胖一圈。下一讲 s04 Hooks，把这些事从循环里摘出去。
+      还有一件事你可能早就注意到了：check_permission 是硬编码进循环里的。想加日志、想改完自动跑测试、想自动 git commit——每加一样，循环胖一圈。下一讲 s04 Hooks，把这些事从循环里摘出去。
     </p>
   </div>
   <div class="foot">
@@ -1145,7 +1145,7 @@ python s03_permission/code.py
     <div style="margin-top:3.5vh; display:flex; flex-direction:column">
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">1</div>
-        <div class="v">【选择 · 送分题】三道闸门的检查顺序是？A. ask → deny → allow；B. 硬拒绝优先，软询问次之，都没命中放行；C. 每一把都先问用户</div>
+        <div class="v">【选择 · 送分题】三道闸门的检查顺序是？A. ask → deny → allow；B. 硬拒绝优先，软询问次之，都没命中放行；C. 每个调用都先问用户</div>
         <div class="qtag">选择</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
