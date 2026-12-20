@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>第7讲 · Skills：先报书名，要用再翻开 · Agent 开发课</title>
+<title>第7讲 · Skills · 让 Agent 按需读取团队规范 · Agent 开发课</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
@@ -235,6 +235,61 @@
     .pipeline{grid-template-columns:repeat(2,1fr)}
     .grid-2-7-5,.grid-2-6-6,.grid-2-8-4{grid-template-columns:1fr}
   }
+
+  .lesson{justify-content:center;gap:4.5vh}
+  .lesson.compact{gap:2.6vh}
+  .lesson h2{font:700 min(4.1vw,8vh)/1.23 var(--serif-zh)}
+  .lesson h1{font:700 min(8vw,14vh)/1.12 var(--serif-en)}
+  .lesson .kicker{margin-bottom:1.7vh}
+  .lesson p,.lesson li{font:400 min(1.65vw,3.35vh)/1.65 var(--sans-zh)}
+  .lesson .question{font:500 min(1.95vw,3.8vh)/1.5 var(--serif-zh)}
+  .lesson code,.lesson pre,.lesson button{font-family:var(--mono)}
+  .lesson pre{padding:2.4vh 1.7vw;background:var(--ink);color:var(--paper);font-size:min(1.32vw,2.68vh);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+  .dark .lesson pre{background:#152e50}
+  .lesson .duo{display:grid;grid-template-columns:1fr 1fr;gap:4vw;align-items:center}
+  .lesson .note + pre{margin-top:2.4vh}
+  .lesson .duo>*{min-width:0}
+  .lesson .note{padding-left:2vw;border-left:3px solid currentColor;font:500 min(2vw,4vh)/1.65 var(--serif-zh)}
+  .lesson h3{font:600 min(1.8vw,3.65vh)/1.35 var(--serif-zh);margin-bottom:1.6vh}
+  .lesson .line{display:grid;grid-template-columns:25% 1fr;gap:2vw;padding:2.3vh 0;border-top:1px solid #8694a766;align-items:baseline}
+  .lesson .line h3{margin:0}
+  .lesson .controls{display:flex;gap:1vw}
+  .lesson button{border:1px solid #8694a799;padding:1vh 1.3vw;font-size:min(1.35vw,2.8vh);background:transparent;color:inherit;cursor:pointer}
+  .lesson button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+  .lesson .trace pre{height:33vh;line-height:1.4;padding:1.8vh 1.4vw;font-size:min(1.25vw,2.5vh)}
+  @media(max-aspect-ratio:1/1){
+    .lesson{gap:2.5vh;overflow-y:auto;justify-content:safe center}
+    .lesson .duo{grid-template-columns:1fr;gap:2vh}
+    .lesson h2{font-size:6vw}
+    .lesson p,.lesson li,.lesson .question,.lesson .note,.lesson h3{font-size:3.6vw}
+    .lesson pre,.lesson .trace pre,.lesson button{font-size:2.9vw}
+    .lesson .trace pre{height:auto;min-height:13vh}
+    .lesson .controls{flex-wrap:wrap}
+    #nav{gap:6px}
+  }
+  .cost-controls{display:flex;gap:3vw;align-items:center;font-size:min(1.6vw,3.2vh)}
+  .cost-controls input{width:36vw;accent-color:var(--ink)}
+  .cost-controls output{font:600 min(1.8vw,3.6vh) var(--mono)}
+  .cost-bars{display:grid;gap:2.4vh}
+  .cost-row{display:grid;align-items:center;grid-template-columns:18% 1fr 23%;gap:2vw;font-size:min(1.6vw,3.2vh)}
+  .cost-row div{background:#dce3ea}
+  .cost-row span{display:block;background:var(--ink);height:4vh}
+  .cost-row strong{font:600 min(1.7vw,3.4vh) var(--mono)}
+  .cost-row:last-child span{background:#20816e}
+  .lesson a{color:inherit;text-underline-offset:.2em}
+  @media(max-aspect-ratio:1/1){
+    .cost-controls,.cost-row,.cost-row strong,.cost-controls output{font-size:3vw}
+    .cost-row{grid-template-columns:22% 1fr 29%}
+  }
+  .slide.dark.skill-flow{background:#0d0d0d}
+  .skill-flow .lesson{align-items:center;gap:1.6vh}
+  .skill-flow h2{font-size:min(3vw,5vh)}
+  .skill-flow img{display:block;width:100%;height:min(60vh,39vw);object-fit:contain}
+  .skill-flow p{font-size:min(1.5vw,2.9vh);text-align:center}
+  @media(max-aspect-ratio:1/1){
+    .skill-flow h2{font-size:5vw}
+    .skill-flow p{font-size:3.5vw}
+  }
 </style>
 </head>
 <body>
@@ -245,1017 +300,351 @@
 
 <div id="deck">
 
-<!-- ========== S1 封面 ========== -->
-<section class="slide hero dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 7 讲</div>
-    <div>01 / 25</div>
-  </div>
-  <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>第 7 讲 · 50 分钟</div>
-    <h1 class="h-hero" data-anim>Skills</h1>
-    <h2 class="h-sub" data-anim>先报书名，要用再翻开</h2>
-    <p class="lead" style="max-width:62vw" data-anim>
-      第 6 讲把脏活外包给了子代理。今天解决剩下那半件事：领域知识怎么装进上下文，还不多占地方。
-    </p>
-  </div>
-  <div class="foot">
-    <div>跟着第 6 讲的代码往下走</div>
-    <div>第 7 讲</div>
-  </div>
-</section>
-
-<!-- ========== S2 课程地图 ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 7 讲</div>
-    <div>02 / 25</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>先看看我们走到哪了</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>这门课一共二十讲</h2>
-    <p class="lead" style="margin-bottom:2.5vh" data-anim>前六讲把 Agent 的骨架搭齐了：会调模型、五个文件工具、会记事、会把脏活外包。今天补一块新东西——知识怎么进上下文。</p>
-    <div class="grid-2-6-6" style="gap:2vh 3vw">
-      <div data-anim>
-        <div class="code-cap">规划与协作</div>
-        <div class="codeblk" style="border-left-color:rgba(127,127,127,.4)">s05 TodoWrite       <span class="cmt">已学</span>
-s06 Subagent        <span class="cmt">已学 · 上一讲</span>
-s07 Skills          <span class="kw">← 今天</span>
-s10 System Prompt   <span class="cmt">下一讲</span>
-s11 Error Recovery</div>
-      </div>
-      <div style="display:flex; flex-direction:column; gap:1.2vh; font-family:var(--mono); font-size:max(11px,.85vw); opacity:.75">
-        <div data-anim style="opacity:.9; font-weight:600">工具与执行 · 已学</div>
-        <div data-anim>s01 The Agent Loop · s02 Tool Use · s03 Permission · s04 Hooks</div>
-        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">记忆管理</div>
-        <div data-anim>s08 Context Compact · s09 Memory</div>
-        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">并发</div>
-        <div data-anim>s13 Background Tasks · s14 Cron Scheduler</div>
-        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">多智能体平台</div>
-        <div data-anim>s12 Task System · s15 Agent Teams · s16 Team Protocols</div>
-        <div data-anim>s17 Autonomous Agents · s18 Worktree Isolation</div>
-        <div data-anim>s19 MCP Tools · s20 综合实战</div>
-      </div>
-    </div>
-    <div class="callout" style="margin-top:3vh; max-width:70vw" data-anim>
-      老规矩，代码接着第 6 讲写——<span class="hi">先把 s06 的 code.py 跑通再往下。</span>
-    </div>
-  </div>
-  <div class="foot">
-    <div>二十讲的第 7 讲</div>
-    <div>课程地图</div>
-  </div>
-</section>
-
-<!-- ========== S3 上一讲回顾 ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 7 讲</div>
-    <div>03 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>s06 结束时的状态</div>
-      <h2 class="h-md" data-anim>七个工具，脏活已经会外包了</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># s06 结束时，Agent 手里有 7 个工具：</span>
-<span class="cmt"># bash / read_file / write_file / edit_file</span>
-<span class="cmt"># glob / todo_write / task</span>
-
-<span class="cmt"># 大活用 task 外包：</span>
-[tool_use] task
-    prompt: <span class="str">"找出所有没写测试的模块"</span>
-
-<span class="cmt"># 子代理自己开一份上下文翻文件、跑命令，</span>
-<span class="cmt"># 干完只把总结带回主对话</span></div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">第 6 讲解决的是"干活"</div>
-        <div class="d">过程再乱——搜索、报错、来回试错——都关在子代理自己的上下文里。主对话只收一份总结，不被淹。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">但"章法"还没着落</div>
-        <div class="d">这个项目怎么跑测试、提交信息什么格式、代码规范是哪一派——Agent 一概不知。提醒一句能顶一阵，规范一多就放不下。</div>
-      </div>
-      <div class="callout" data-anim>
-        干活的上下文隔出去了，<span class="hi">知识的上下文还没着落</span>——这就是今天的缺口。
-      </div>
-    </div>
-  </div>
-  <div class="foot">
-    <div>上讲 · s06 Subagent</div>
-    <div>第 7 讲</div>
-  </div>
-</section>
-
-<!-- ========== S4 问题引入 ========== -->
+<!-- S1 · Skills -->
 <section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 7 讲</div>
-    <div>04 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>天真做法先试一遍</div>
-      <h2 class="h-md" data-anim>把领域知识全写进系统提示？</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim>SYSTEM = <span class="str">"You are a coding agent."</span>
-
-SYSTEM += open(<span class="str">"docs/react-guide.md"</span>).read()
-          <span class="cmt"># 2000 行</span>
-SYSTEM += open(<span class="str">"docs/sql-style.md"</span>).read()
-          <span class="cmt"># 1500 行</span>
-SYSTEM += open(<span class="str">"docs/api-design.md"</span>).read()
-          <span class="cmt"># 3000 行</span>
-
-<span class="cmt"># —— 6500 行，每次调用全带上</span>
-<span class="cmt"># 改一行 CSS？也扛着 SQL 指南和 API 规范</span></div>
+  <div class="chrome"><div>Agent 开发课 · 第 7 讲</div><div>01 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">第 7 讲 · 50 分钟</div>
+      <h1>Skills</h1>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">每次调用，全量在场</div>
-        <div class="d">系统提示每一轮都原样进上下文。6500 行里跟当前任务相关的，往往不到一成——<span class="hi">99% 的 token 是在陪跑</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">可删掉又不行</div>
-        <div class="d">这些知识是真需要的：没有规范，产出风格乱、约定飘。删是删不掉的，只能换个放法。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">账很好算</div>
-        <div class="d">知识常驻 = 每轮付全款；知识按需 = 用哪本付哪本。<span class="hi">出路只有一个方向：把"常驻"改成"按需"。</span></div>
-      </div>
-      <div class="callout" data-anim>
-        这就是今天的主角：Skills——用到时再加载，别全塞 prompt 里。
-      </div>
-    </div>
+    <p data-anim style="font:600 3vw/1.5 var(--serif-zh)">把团队反复用到的做法写进 SKILL.md</p>
+    <p class="question" data-anim>从一份新同事拿到手就能用的启动指南讲起。</p>
   </div>
-  <div class="foot">
-    <div>知识 ≠ 常驻上下文</div>
-    <div>第 7 讲</div>
-  </div>
+  <div class="foot"><div>Skills · 第 7 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S5 解决思路 ========== -->
+<!-- S2 · 给两个项目写文档，我重复了这两句话 -->
 <section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 7 讲</div>
-    <div>05 / 25</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>解法还是朴素得让你想笑</div>
-    <h2 class="h-xl" style="margin-bottom:1.5vh" data-anim>一个技能 = 一个文件夹 + 一份说明书</h2>
-    <div class="grid-2-6-6" style="margin-top:2vh">
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">CATALOG</div>
-        <div class="t" style="font-size:1.7vw">第 1 层 · 目录 · 常驻</div>
-        <div class="d">启动时扫一遍 skills/，每个技能只取 name + description 两行元数据，拼成目录放进系统提示——约 100 tokens 一个，每轮都带，但小到可以忽略。</div>
-      </div>
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">CONTENT</div>
-        <div class="t" style="font-size:1.7vw">第 2 层 · 正文 · 按需</div>
-        <div class="d">模型觉得需要时调 load_skill，SKILL.md 全文（约 2000 tokens）作为一次 tool_result 进入当前对话——用完就跟着历史走，不常驻。</div>
-      </div>
+  <div class="chrome"><div>Agent 开发课 · 第 7 讲</div><div>02 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">团队里的两次对话</div>
+      <h2>给两个项目写文档，我重复了这两句话</h2>
     </div>
-    <div class="callout" style="margin-top:4vh" data-anim>
-      图书馆不把书全摊在桌上——只给你一张卡片目录，<span class="hi">借哪本，翻哪本。</span>平时只报书名，要用再翻开。
+    <div class="duo" data-anim>
+      <div><h3>订单服务</h3><pre>帮我写订单服务的启动指南。
+
+写清怎么启动，怎么检查，正常时会看到什么。
+资料里没写的地方标“待确认”。</pre></div>
+      <div><h3>库存服务</h3><pre>帮我写库存服务的启动指南。
+
+写清怎么启动，怎么检查，正常时会看到什么。
+资料里没写的地方标“待确认”。</pre></div>
     </div>
+    <p class="question" data-anim>下次写支付服务的指南，哪部分可以直接沿用？</p>
   </div>
-  <div class="foot">
-    <div>目录常驻 · 正文按需</div>
-    <div>第 7 讲</div>
-  </div>
+  <div class="foot"><div>Skills · 第 7 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S6 幕封 ========== -->
-<section class="slide hero dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 7 讲</div>
-    <div>06 / 25</div>
-  </div>
-  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>思路讲完了</div>
-    <h1 class="h-hero" style="font-size:8.5vw" data-anim>来看实现</h1>
-    <p class="lead" style="max-width:55vw" data-anim>一个文件夹、一份说明书、一张注册表。先看技能长什么样，再看它怎么被发现、被翻开。</p>
-  </div>
-  <div class="foot">
-    <div>实现部分</div>
-    <div>第 7 讲</div>
-  </div>
-</section>
-
-<!-- ========== S7 SKILL.md 与 frontmatter ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 7 讲</div>
-    <div>07 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>一个技能长什么样</div>
-      <h2 class="h-md" data-anim>文件夹 + 一份 SKILL.md</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim>skills/
-  code-review/SKILL.md
-  pdf/SKILL.md
-  mcp-builder/SKILL.md
-  agent-builder/SKILL.md
-
-<span class="cmt"># 打开其中一份看结构：</span>
+<!-- S3 · 如何编写一个 Skill？ -->
+<section class="slide dark">
+  <div class="chrome"><div>Agent 开发课 · 第 7 讲</div><div>03 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">第一个 Skill</div>
+      <h2>如何编写一个 Skill？</h2>
+    </div>
+    <div class="duo" data-anim>
+      <div><h3>skills/startup-guide/SKILL.md</h3><pre>---
+name: startup-guide
+description: 编写或更新本地启动指南时使用
 ---
-<span class="kw">name</span>: <span class="str">code-review</span>
-<span class="kw">description</span>: <span class="str">Review code for bugs and
-  style issues. Use when the user asks
-  to review or check code.</span>
----
-<span class="cmt"># 正文从这里开始（Markdown）：</span>
-<span class="cmt"># 1. 先跑 git diff，改动范围心里有数</span>
-<span class="cmt"># 2. 逐文件过：逻辑、边界、命名</span>
-<span class="cmt"># 3. 更细的清单见 references/checklist.md</span></div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">frontmatter 就两个字段</div>
-        <div class="d">教学版只解析 name 和 description——书名和一句话简介。正文是 Markdown，人和模型读的是同一份。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">缺省也有兜底</div>
-        <div class="d">name 没写就取文件夹名；description 没写就取正文第一行、去掉 # 号。<span class="hi">扫描器永远能凑出一张目录。</span></div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">最后一行是伏笔</div>
-        <div class="d">"见 references/checklist.md"——正文自己会把读者往附件引。第三级披露，讲到最后再说。</div>
-      </div>
-      <div class="callout" data-anim>
-        一个技能 = 文件夹 + 说明书。就这么简单，<span class="hi">复杂度全在被装进文件里的那一刻消化掉了。</span>
+1. 阅读 README 和 Makefile，确认启动方式。
+2. 写出启动命令、检查命令和预期响应。
+3. 缺少依据时标为待确认。</pre></div>
+      <div class="col">
+        <div><h3><code>name</code> · 技能名</h3>
+          <p>取一个能看出用途的名字，例如 <code>startup-guide</code>。</p></div>
+        <div><h3><code>description</code> · 什么时候用</h3>
+          <p>写清具体任务。“编写启动指南”比“处理文档”更容易和翻译、校对区分开。</p></div>
+        <div><h3>正文 · 具体怎么做</h3>
+          <p>写清去哪里查资料、指南要包含哪些内容，以及查不到时怎么处理。</p></div>
       </div>
     </div>
+    <p class="question" data-anim>如果项目里找不到检查地址，左边哪条规则能派上用场？</p>
   </div>
-  <div class="foot">
-    <div>SKILL.md × frontmatter</div>
-    <div>第 7 讲</div>
-  </div>
+  <div class="foot"><div>Skills · 第 7 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S8 启动扫描 ========== -->
-<section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 7 讲</div>
-    <div>08 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>第一级 · 发现</div>
-      <h2 class="h-md" data-anim>_scan_skills：启动时跑一次</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim>SKILL_REGISTRY: dict[str, dict] = {}
-
-<span class="kw">def</span> _scan_skills():
-    <span class="kw">if not</span> SKILLS_DIR.exists():
-        <span class="kw">return</span>
-    <span class="kw">for</span> d <span class="kw">in</span> sorted(SKILLS_DIR.iterdir()):
-        f = d / <span class="str">"SKILL.md"</span>
-        <span class="kw">if not</span> f.exists():
-            <span class="kw">continue</span>
-        meta, body = _parse_frontmatter(
-            f.read_text())
-        SKILL_REGISTRY[meta[<span class="str">"name"</span>]] = {
-            <span class="str">"name"</span>: meta[<span class="str">"name"</span>],
-            <span class="str">"description"</span>: meta[<span class="str">"description"</span>],
-            <span class="str">"content"</span>: f.read_text(),
-        }
-
-_scan_skills()  <span class="cmt"># runs once at startup</span></div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">又是"名字 → 内容"的字典</div>
-        <div class="d">第 2 讲 TOOL_HANDLERS、第 5 讲 todo 清单、今天的 SKILL_REGISTRY——<span class="hi">同一招第七讲了，依然好使</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">只在启动时跑一次</div>
-        <div class="d">模块加载时执行，之后每轮对话都直接用这张表。没有 skills/ 目录也不报错——安静的空表。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">此刻还没进上下文</div>
-        <div class="d">扫描只是把元数据和原文装进内存的注册表。<span class="hi">目录进系统提示、正文进对话，是后面两步的事。</span></div>
-      </div>
-      <div class="callout" data-anim>
-        注意 content 存的是原文全文——<span class="hi">注册表里躺着整本书，但桌上只摆卡片</span>。
-      </div>
-    </div>
-  </div>
-  <div class="foot">
-    <div>SKILL_REGISTRY · 启动填一次</div>
-    <div>第 7 讲</div>
-  </div>
-</section>
-
-<!-- ========== S9 目录进 SYSTEM ========== -->
+<!-- S4 · 当 Skill 需要访问外部系统时，怎么办？ -->
 <section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 7 讲</div>
-    <div>09 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>第一级 · 注入</div>
-      <h2 class="h-md" data-anim>目录拼进系统提示，一行一个书名</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> list_skills() -&gt; str:
-    <span class="kw">return</span> <span class="str">"\n"</span>.join(
-        f<span class="str">"- **{s['name']}**: {s['description']}"</span>
-        <span class="kw">for</span> s <span class="kw">in</span> SKILL_REGISTRY.values())
-
-<span class="kw">def</span> build_system() -&gt; str:
-    <span class="kw">return</span> BASE + <span class="str">"\n\nSkills available:\n"</span> \
-           + list_skills() \
-           + <span class="str">"\nUse load_skill for details."</span>
-
-<span class="cmt"># 注进系统提示的目录长这样：</span>
-<span class="out">Skills available:</span>
-<span class="out">- **code-review**: Review code for bugs...</span>
-<span class="out">- **pdf**: Work with PDF files...</span>
-<span class="out">- **mcp-builder**: Build MCP servers...</span>
-<span class="out">- **agent-builder**: Scaffold agents...</span></div>
+  <div class="chrome"><div>Agent 开发课 · 第 7 讲</div><div>04 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">库存服务 · 缺少项目资料</div>
+      <h2>当 Skill 需要访问外部系统时，怎么办？</h2>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">一个技能，就一行</div>
-        <div class="d">书名 + 一句话简介。四个技能也就百来个 token——<span class="hi">6500 行的账单，变成了几行卡片</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">结尾那句话是关键指示</div>
-        <div class="d">"Use load_skill to get full details when needed."——明确告诉模型：目录只是菜单，<span class="hi">点菜靠 load_skill</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">SYSTEM 不再是写死的</div>
-        <div class="d">s06 之前它是静态字符串；今天起由 build_system() 启动时拼出来——技能增删，目录自动跟着变。</div>
-      </div>
-      <div class="callout" data-anim>
-        菜单每轮都带（它小），<span class="hi">大菜按需上</span>——两级设计的第一级到这就完成了。
-      </div>
+    <div class="duo" data-anim>
+      <div><h3>项目已有的信息 · README 节选</h3><pre>本地启动
+$ make dev
+
+检查地址和预期响应请查公司内部服务目录。</pre></div>
+      <div><h3>Agent 根据 Skill 生成的启动指南草稿</h3><pre>启动命令    make dev
+检查地址    待确认
+预期响应    待确认</pre></div>
     </div>
+    <p class="question" data-anim>README 提供了启动命令。Agent 怎么从内部服务目录查到检查地址和预期响应？</p>
   </div>
-  <div class="foot">
-    <div>list_skills × build_system</div>
-    <div>第 7 讲</div>
-  </div>
+  <div class="foot"><div>Skills · 第 7 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S10 触发匹配 ========== -->
+<!-- S5 · 谁规定怎么写，谁提供查询接口？ -->
 <section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 7 讲</div>
-    <div>10 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>目录进了上下文，然后呢</div>
-      <h2 class="h-md" data-anim>触发：description 决定什么时候翻</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="out">你：</span>帮我 review 一下刚才的改动
-
-<span class="cmt"># 系统提示里躺着四行目录，</span>
-<span class="out">- **code-review**: Review code for bugs...</span>
-<span class="out">- **pdf**: Work with PDF files...</span>
-<span class="cmt"># "review" 的请求和哪行最相关，一目了然</span>
-
-<span class="out">模型：</span>tool_use — load_skill
-       name: <span class="str">"code-review"</span>
-
-<span class="cmt"># 换个任务——"把这个报告导出成 PDF"，</span>
-<span class="cmt"># 生成的就是 name: "pdf"</span></div>
+  <div class="chrome"><div>Agent 开发课 · 第 7 讲</div><div>05 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">Skill 与 MCP</div>
+      <h2>谁规定怎么写，谁提供查询接口？</h2>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">没有什么关键词匹配的机关</div>
-        <div class="d">目录和用户消息都在上下文里，load_skill 的参数就是在这些约束下最可能的输出。<span class="hi">第 2 讲讲过：菜单决定生成——今天换了个菜系。</span></div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">description 决定触发时机</div>
-        <div class="d">写得像"什么时候用"，触发就准；写得含糊，该翻的书不翻、八竿子打不着的乱翻。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">没需要的回合，一分钱不花</div>
-        <div class="d">今天不碰代码规范？那四个技能就只是目录里的四行——<span class="hi">正文一个 token 都不占</span>。</div>
-      </div>
-      <div class="callout" data-anim>
-        触发之后，书是怎么翻开、内容走哪条通道进上下文？下一页。
-      </div>
+    <div class="duo" data-anim>
+      <div><h3>Skill · 可复用的任务说明</h3><p class="note">团队把写指南的步骤放进 SKILL.md。还可以随附模板、参考资料和脚本。</p></div>
+      <div><h3>MCP · 模型上下文协议</h3><p class="note">Agent 应用通过 MCP 客户端连接服务器。服务器可以提供工具、资源和提示模板。</p></div>
     </div>
+    <p class="question" data-anim>这里用 Skill 规定指南要写哪些内容，再通过 MCP 服务器提供的工具查库存服务。</p>
   </div>
-  <div class="foot">
-    <div>description 是路由依据</div>
-    <div>第 7 讲</div>
-  </div>
+  <div class="foot"><div>Skills · 第 7 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S11 load_skill ========== -->
+<!-- S6 · 库存服务的 9100 端口从哪儿来？ -->
 <section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 7 讲</div>
-    <div>11 / 25</div>
+  <div class="chrome"><div>Agent 开发课 · 第 7 讲</div><div>06 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">调用记录 · 教学示例</div>
+      <h2>库存服务的 9100 端口从哪儿来？</h2>
+    </div>
+    <div class="duo" data-anim>
+      <div><h3>① 读取写作要求</h3><pre>load_skill("startup-guide")
+
+→ 阅读 README 和 Makefile，确认启动方式。
+→ 写出启动命令、检查命令和预期响应。
+→ 缺少依据时标为待确认。</pre></div>
+      <div><h3>② 通过 MCP 调用内部查询工具</h3><pre>get_service(name="inventory", env="local")
+
+→ url     http://localhost:9100/ready
+→ expect  HTTP 200</pre></div>
+    </div>
+    <p class="question" data-anim>查到的是本地环境的预期配置。要写“已验证通过”，还得实际发请求并检查结果。</p>
   </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>第二级 · 加载</div>
-      <h2 class="h-md" data-anim>load_skill：查表，不拼路径</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> run_load_skill(name: str) -&gt; str:
+  <div class="foot"><div>Skills · 第 7 讲</div><div>50 分钟</div></div>
+</section>
+
+<!-- S7 · 启动时，Python 先把文件读进字典 -->
+<section class="slide dark">
+  <div class="chrome"><div>Agent 开发课 · 第 7 讲</div><div>07 / 17</div></div>
+  <div class="frame lesson compact">
+    <div data-anim>
+      <div class="kicker">配套代码 · ch07/skill.py</div>
+      <h2>启动时，Python 先把文件读进字典</h2>
+    </div>
+    <div class="duo" data-anim>
+      <div><h3>_scan_skills() 节选</h3><pre>raw = manifest.read_text()
+meta, body = _parse_frontmatter(raw)
+name = meta.get("name", d.name)
+
+SKILL_REGISTRY[name] = {
+    "name": name,
+    "description": desc,
+    "content": raw,
+}</pre></div>
+      <div><h3>内存里的一条记录</h3><pre>name         startup-guide
+description  编写或更新本地启动指南时使用
+content      SKILL.md 全文</pre></div>
+    </div>
+    <p class="question" data-anim>到这一步还没调用模型。程序读过文件，模型能看到多少取决于接下来发出的请求。</p>
+  </div>
+  <div class="foot"><div>Skills · 第 7 讲</div><div>50 分钟</div></div>
+</section>
+
+<!-- S8 · 系统提示里放了整份技能目录 -->
+<section class="slide light">
+  <div class="chrome"><div>Agent 开发课 · 第 7 讲</div><div>08 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">第一次模型请求</div>
+      <h2>系统提示里放了整份技能目录</h2>
+    </div>
+    <div class="duo" data-anim>
+      <div><h3>list_skills() 的输出示例</h3><pre>startup-guide  编写或更新本地启动指南时使用
+commit-msg     根据改动起草提交说明
+code-review    检查代码改动中的缺陷</pre></div>
+      <div><h3>用户输入</h3><p class="note">“新同事照 README 能启动服务，但不知道怎么检查。帮我补上这一步。”</p></div>
+    </div>
+    <p class="question" data-anim>模型可以根据简介选择 startup-guide。此时它还没读到正文里的“待确认”规则。</p>
+  </div>
+  <div class="foot"><div>Skills · 第 7 讲</div><div>50 分钟</div></div>
+</section>
+
+<!-- S9 · load_skill 按名称取回原文 -->
+<section class="slide dark">
+  <div class="chrome"><div>Agent 开发课 · 第 7 讲</div><div>09 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">工具分发 · ch07/skill.py</div>
+      <h2>load_skill 按名称取回原文</h2>
+    </div>
+    <div class="duo" data-anim>
+      <div><h3>模型发出的请求</h3><pre>tool_use   id=s1
+name       load_skill
+input      {"name": "startup-guide"}</pre></div>
+      <div><h3>处理函数</h3><pre>def load_skill(name: str) -&gt; str:
     skill = SKILL_REGISTRY.get(name)
-    <span class="kw">if not</span> skill:
-        <span class="kw">return</span> f<span class="str">"Skill not found: {name}"</span>
-    <span class="kw">return</span> skill[<span class="str">"content"</span>]
-
-<span class="cmt"># 注册进通讯录——第 2 讲那套：</span>
-TOOL_HANDLERS[<span class="str">"load_skill"</span>] = run_load_skill
-
-TOOLS.append({
-    <span class="str">"name"</span>: <span class="str">"load_skill"</span>,
-    <span class="str">"description"</span>: <span class="str">"Load a skill's full"</span>
-                   <span class="str">" instructions by name."</span>,
-})
-
-<span class="cmt"># 正文不进 SYSTEM——它作为一次</span>
-<span class="cmt"># tool_result 进入当前 messages，</span>
-<span class="cmt"># 之后跟着历史走，直到压缩/截断/会话结束</span></div>
+    if not skill:
+        return f"Skill not found: {name}"
+    return skill["content"]</pre></div>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">为什么查表，不直接 open？</div>
-        <div class="d">要是写 open(f"skills/{name}/SKILL.md")，name 传个 "../secrets" 就读到目录外面去了——<span class="hi">路径遍历</span>。注册表只在启动扫描时填过合法条目，天然堵死。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">关键区别：进的是对话，不是系统提示</div>
-        <div class="d">正文作为 tool_result 进当前 messages——这轮用完就随历史滚动，不常驻。<span class="hi">"按需"两个字落在了通道上。</span></div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">老规矩：查不到就如实说</div>
-        <div class="d">"Skill not found" 返回字符串而不是抛异常——模型还有机会换个名字重试。<span class="hi">工具先如实，模型才能如实。</span></div>
-      </div>
-      <div class="callout" data-anim>
-        分发一行没改：<span class="hi">load_skill 还是走 TOOL_HANDLERS[block.name]</span>——第 2 讲那张表接住了第八个工具。
-      </div>
-    </div>
+    <p class="question" data-anim>外层的 load_skill 用来找处理函数，参数里的 startup-guide 用来找文件内容。</p>
   </div>
-  <div class="foot">
-    <div>第二级 · 按需</div>
-    <div>第 7 讲</div>
-  </div>
+  <div class="foot"><div>Skills · 第 7 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S12 渐进披露第三级 ========== -->
+<!-- S10 · 技能目录和正文怎样进入模型上下文 -->
+<section class="slide dark skill-flow">
+  <div class="chrome"><div>Agent 开发课 · 第 7 讲</div><div>10 / 17</div></div>
+  <div class="frame lesson">
+    <h2 data-anim>技能目录每轮都带，正文按需加载</h2>
+    <img src="assets/s07-skill-loading.png" alt="build_system 将技能目录写入系统提示。模型请求 load_skill 后，程序经过 PreToolUse 检查，调用处理函数，将技能全文作为 tool_result 追加到 messages，供下一轮模型读取。">
+    <p data-anim>配套代码在启动时就把 SKILL.md 全文存入注册表。<br>模型调用 <code>load_skill</code> 后，程序才把全文作为 <code>tool_result</code> 加入对话。</p>
+  </div>
+  <div class="foot"><div>Skills · 第 7 讲</div><div>50 分钟</div></div>
+</section>
+
+<!-- S11 · 看一次技能调用的输入和返回值 -->
 <section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 7 讲</div>
-    <div>12 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>还有第三级</div>
-      <h2 class="h-md" data-anim>references 与脚本：要用才碰</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># SKILL.md 正文里有一句：</span>
-<span class="cmt"># "更细的清单见 references/checklist.md"</span>
-
-[tool_use] load_skill  name=<span class="str">"code-review"</span>
-<span class="out">→ SKILL.md 全文进上下文（约 2000 tokens）</span>
-
-[tool_use] read_file
-    path=<span class="str">"skills/code-review/references/checklist.md"</span>
-<span class="out">→ 第三级：真用到才读的细节</span>
-
-<span class="cmt"># 能力包里还能放脚本：</span>
-[tool_use] bash
-    command: <span class="str">"python skills/pdf/extract.py a.pdf"</span></div>
+  <div class="chrome"><div>Agent 开发课 · 第 7 讲</div><div>11 / 17</div></div>
+  <div class="frame lesson compact">
+    <div data-anim>
+      <div class="kicker">互动演示 · 手动选择，使用内置样例</div>
+      <h2>看一次技能调用的输入和返回值</h2>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">三级披露，账各归各</div>
-        <div class="d">书脊（常驻，约 100 tokens）→ 正文（按需，约 2000 tokens）→ 附件与脚本（要用才碰，平时 0 占用）。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">那句"见 references/..."不是装饰</div>
-        <div class="d">说明书自己会把读者往附件引——模型顺着去 read_file，第三级才真正进上下文。<span class="hi">技能越厚，越该这么分层。</span></div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">能力包里连工具都带</div>
-        <div class="d">文件夹里放个 extract.py，需要时用 bash 跑——一个技能 = 说明书 + 附件 + 工具的打包。</div>
-      </div>
-      <div class="callout" data-anim>
-        而这一切的入口，还是第 2 讲那张通讯录——<span class="hi">新能力只是多了一行注册。</span>
-      </div>
+    <div class="controls" role="group" aria-label="切换加载示例">
+      <button>仅看目录</button><button>加载启动指南</button><button>加载提交规范</button><button>试一个错名</button>
     </div>
+    <div class="duo trace" aria-live="polite">
+      <div><h3>系统提示中的目录</h3><pre></pre></div>
+      <div><h3>本次工具回执</h3><pre></pre></div>
+    </div>
+    <p class="question" data-anim>选择一个技能，查看对应回执。</p>
   </div>
-  <div class="foot">
-    <div>三级：书脊 → 正文 → 附件</div>
-    <div>第 7 讲</div>
-  </div>
+  <div class="foot"><div>Skills · 第 7 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S13 变化清单 ========== -->
+<!-- S12 · 还没加载正文，目录就占了多少上下文？ -->
+<section class="slide light">
+  <div class="chrome"><div>Agent 开发课 · 第 7 讲</div><div>12 / 17</div></div>
+  <div class="frame lesson compact">
+    <div data-anim>
+      <div class="kicker">互动估算 · 假设平均每条目录占 50 个 token</div>
+      <h2>还没加载正文，目录就占了多少上下文？</h2>
+    </div>
+    <div class="cost-controls">
+      <label for="count-skills">技能总数</label><input type="range" id="count-skills" min="8" max="500" value="200">
+      <output for="count-skills" id="count-display">200</output>
+    </div>
+    <div class="cost-bars" aria-live="polite">
+      <div class="cost-row">全部列出<div><span></span></div><strong></strong></div>
+      <div class="cost-row">只列 8 个候选<div><span></span></div><strong></strong></div>
+    </div>
+    <p class="question" data-anim>这里仅估算单次请求中的目录。已加载的正文、工具定义和查询结果还要另算。</p>
+  </div>
+  <div class="foot"><div>Skills · 第 7 讲</div><div>50 分钟</div></div>
+</section>
+
+<!-- S13 · 从 200 个技能里挑出本次要用的 8 个 -->
 <section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 7 讲</div>
-    <div>13 / 25</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>冷静下来盘一盘</div>
-    <h2 class="h-xl" style="margin-bottom:2.5vh" data-anim>这一讲到底动了什么</h2>
+  <div class="chrome"><div>Agent 开发课 · 第 7 讲</div><div>13 / 17</div></div>
+  <div class="frame lesson compact">
+    <div data-anim>
+      <div class="kicker">改造方案 · 配套代码目前列出全部技能</div>
+      <h2>从 200 个技能里挑出本次要用的 8 个</h2>
+    </div>
     <div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
-        <div class="k" style="font-size:1.2vw">工具数量</div>
-        <div class="v" style="opacity:.55">7 个（bash / read / write / edit / glob / todo_write / task）</div>
-        <div class="v">8 个（+load_skill）</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
-        <div class="k" style="font-size:1.2vw">知识加载</div>
-        <div class="v" style="opacity:.55">没有——章法全靠人肉提醒</div>
-        <div class="v">两级：目录进 SYSTEM + load_skill 取正文</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
-        <div class="k" style="font-size:1.2vw">SYSTEM 提示</div>
-        <div class="v" style="opacity:.55">静态字符串，写死的</div>
-        <div class="v">build_system() 启动扫描 skills/ 拼出来</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
-        <div class="k" style="font-size:1.2vw">技能注册表</div>
-        <div class="v" style="opacity:.55">没有</div>
-        <div class="v">SKILL_REGISTRY（启动填一次，顺带防路径遍历）</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
-        <div class="k" style="font-size:1.2vw">主循环</div>
-        <div class="v" style="opacity:.55">while True + stop_reason</div>
-        <div class="v">一模一样，一行没改</div>
-      </div>
+      <div class="line" data-anim><h3>先缩小范围</h3><p>按当前项目和可用权限筛选。把简介里大段示例移回正文，留下能区分用途的描述。</p></div>
+      <div class="line" data-anim><h3>按请求找候选</h3><p>在程序里用名称和简介检索“补充启动自检”。按相关度取前 8 条，再按目录的 token 预算截断。</p></div>
+      <div class="line" data-anim><h3>找漏了怎么办</h3><p>保留按名称查找和扩大搜索范围的入口。用户明确点名且有权使用的技能优先保留。</p></div>
     </div>
-    <div class="callout" style="margin-top:3.5vh" data-anim>
-      6500 行常驻，变成四行目录加按需翻书——<span class="hi">能力往上摞，上下文的账反而变小了。</span>
-    </div>
+    <p class="question" data-anim>把筛选放在构造模型请求之前。模型看完 200 条再选，这一轮已经付出了全部目录的开销。</p>
   </div>
-  <div class="foot">
-    <div>s06 → s07</div>
-    <div>第 7 讲</div>
-  </div>
+  <div class="foot"><div>Skills · 第 7 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S14 幕封：进阶 ========== -->
-<section class="slide hero light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 7 讲</div>
-    <div>14 / 25</div>
-  </div>
-  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>教学版到这就讲完了</div>
-    <h1 class="h-hero" style="font-size:8.5vw" data-anim>不止一个书架</h1>
-    <p class="lead" style="max-width:55vw" data-anim>真实 Claude Code 里，技能从哪来？和斜杠命令什么关系？description 怎么写才灵？</p>
-  </div>
-  <div class="foot">
-    <div>进阶 · 真实世界的技能</div>
-    <div>第 7 讲</div>
-  </div>
-</section>
-
-<!-- ========== S15 技能来源 ========== -->
+<!-- S14 · 目录变短了，启动指南却没入选 -->
 <section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 7 讲</div>
-    <div>15 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>Deep Dive · 技能来源</div>
-      <h2 class="h-md" data-anim>来源四五个，目录只有一张</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim>~/.claude/skills/        <span class="cmt"># 用户级 · 跟着你走</span>
-.claude/skills/          <span class="cmt"># 项目级 · 跟着仓库走</span>
-plugins/&lt;pkg&gt;/skills/    <span class="cmt"># 插件自带</span>
-
-<span class="cmt"># 还有：内置技能（bundled）、</span>
-<span class="cmt"># MCP 远程技能、</span>
-<span class="cmt"># .claude/commands/（老式命令目录）、</span>
-<span class="cmt"># paths 条件激活、managed/policy 统一下发</span>
-
-<span class="cmt"># 扫描器（loadSkillsDir.ts）把所有来源</span>
-<span class="cmt"># 汇成同一份目录，模型看到的就是"书架"</span></div>
+  <div class="chrome"><div>Agent 开发课 · 第 7 讲</div><div>14 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">验证筛选效果 · 假设的一次试跑</div>
+      <h2>目录变短了，启动指南却没入选</h2>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">对模型来说没有区别</div>
-        <div class="d">不管来自哪个目录，进了目录就都是一行书名——<span class="hi">来源在扫描器那头就被抹平了</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">paths：按文件条件激活</div>
-        <div class="d">frontmatter 里写 glob，当前打开的文件匹配上才上目录——"这本书只在改前端时出现"。技能多了以后，这是控制目录体积的正路。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">教学版的简化是刻意的</div>
-        <div class="d">多来源压成一个 skills/ 目录——先把"一本书怎么被发现"看清楚，再多书架。</div>
-      </div>
-      <div class="callout" data-anim>
-        记住这个分工：<span class="hi">用户级装你的习惯，项目级装团队的约定，插件级装别人打包好的能力。</span>
-      </div>
+    <div class="duo" data-anim>
+      <div><h3>用户请求</h3><p class="note">“文档只讲了怎么把服务跑起来，再补一下怎么确认它正常。”</p></div>
+      <div><h3>检索记录 · 示例</h3><pre>检索词    确认正常
+旧简介    编写本地启动指南
+候选数    8
+命中      未找到 startup-guide</pre></div>
     </div>
+    <p class="question" data-anim>给简介补上“启动后自检、健康检查”，用同一批请求重跑。比较目录长度，也看目标技能有没有入选。</p>
   </div>
-  <div class="foot">
-    <div>用户级 · 项目级 · 插件 · 内置</div>
-    <div>第 7 讲</div>
-  </div>
+  <div class="foot"><div>Skills · 第 7 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S16 与 /command 的关系 ========== -->
+<!-- S15 · 给这次改动写一条提交标题 -->
 <section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 7 讲</div>
-    <div>16 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>一个常见疑问</div>
-      <h2 class="h-md" data-anim>技能和斜杠命令，什么关系？</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 同一份说明书，两种翻法：</span>
-
-<span class="cmt"># ① 手动——你点名：</span>
-<span class="out">/code-review 重点过一遍安全</span>
-<span class="cmt"># frontmatter 写了 user-invocable 的技能，</span>
-<span class="cmt"># 都能斜杠直接翻开</span>
-
-<span class="cmt"># ② 自动——模型挑：</span>
-<span class="out">你："帮我 review 一下刚才的改动"</span>
-<span class="cmt"># 模型看目录，自己 load_skill("code-review")</span>
-
-<span class="cmt"># 源码里两种入口最后汇进同一套</span>
-<span class="cmt"># Command 对象（commands.ts 聚合）</span></div>
+  <div class="chrome"><div>Agent 开发课 · 第 7 讲</div><div>15 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">课堂练习 · README 的一次改动</div>
+      <h2>给这次改动写一条提交标题</h2>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">不是两套系统</div>
-        <div class="d">.claude/commands/ 是早期的斜杠命令目录，后来整个并进了技能体系——所以技能也能用 / 点名。<span class="hi">一份说明书，两个入口。</span></div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">手动 vs 自动，分工会不同</div>
-        <div class="d">手动 = 你知道书在哪，点名就翻；自动 = 模型靠 description 找书。<span class="hi">自动触发是常态，手动是兜底。</span></div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">你其实早就在用了</div>
-        <div class="d">CC 里的 /init、/review 这些命令，都是这套体系的成员——只是内置的由官方写好，你的放在你自己的目录里。</div>
-      </div>
-      <div class="callout" data-anim>
-        description 写得越好，<span class="hi">你就越不用记命令</span>——点菜的活交给模型。
-      </div>
+    <div class="duo" data-anim>
+      <div><h3>文档差异</h3><pre>README.md
++ 启动后另开终端检查服务
++ curl http://localhost:8000/health
++ 预期响应 {"status":"ok"}</pre></div>
+      <div><h3>commit-msg 正文节选</h3><pre>1. 只描述差异中能确认的改动。
+2. 标题用 type(scope): 摘要。
+3. 只输出标题，不执行提交。</pre></div>
     </div>
+    <p class="question" data-anim>有人写了“feat(api): 新增健康检查接口”。这份差异能证明接口是这次加的吗？</p>
   </div>
-  <div class="foot">
-    <div>手动 /name × 自动触发</div>
-    <div>第 7 讲</div>
-  </div>
+  <div class="foot"><div>Skills · 第 7 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S17 description 手艺 ========== -->
+<!-- S16 · 给 commit-msg 做一次小测试 -->
 <section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 7 讲</div>
-    <div>17 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
+  <div class="chrome"><div>Agent 开发课 · 第 7 讲</div><div>16 / 17</div></div>
+  <div class="frame lesson compact">
+    <div data-anim>
+      <div class="kicker">课后练习 · 约 40 分钟</div>
+      <h2>给 commit-msg 做一次小测试</h2>
+    </div>
     <div>
-      <div class="kicker" data-anim>手艺活 · 一行值千金</div>
-      <h2 class="h-md" data-anim>description 怎么写才灵</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 同一个技能，两种写法：</span>
-
-<span class="cmt"># 写砸的——只说了"是什么"：</span>
-<span class="kw">description</span>: <span class="str">A tool for code review</span>
-
-<span class="cmt"># 写好的——说清"什么时候用"：</span>
-<span class="kw">description</span>: <span class="str">&gt;-
-  Review code for bugs, security issues
-  and style problems. Use when the user
-  asks to review or check code, or
-  before committing.</span>
-
-<span class="cmt"># CC 还留了 when_to_use 字段，</span>
-<span class="cmt"># 专门补路由提示</span></div>
+      <div class="line" data-anim><h3>写一份技能</h3><p>写好 SKILL.md。让读者只看简介，就能区分“写提交标题”和“审查代码缺陷”。</p></div>
+      <div class="line" data-anim><h3>准备一组请求</h3><p>写三种起草提交标题的说法，再加一条代码审查请求。分别记录期望选中的技能。</p></div>
+      <div class="line" data-anim><h3>比较两份目录</h3><p>对照完整目录和筛选后的目录。记录长度、漏选的请求，以及你准备怎么改。</p></div>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">模型选书，只看书脊</div>
-        <div class="d">正文写得再精彩，触发时机全由目录里这一行决定——<span class="hi">description 就是路由依据</span>，第 10 页那个机制的另一半。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">把触发词写全</div>
-        <div class="d">review / check / 提交前——用户会换着说法说。同义词、场景、时机都塞进去，路由才接得住。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">一行千金</div>
-        <div class="d">目录有预算（后面 Deep Dive 细说）：技能一多，每本分到的字更少——<span class="hi">最关键的触发信息放最前面</span>。</div>
-      </div>
-      <div class="callout" data-anim>
-        自查标准很简单：把这条 description 单独拿出来，<span class="hi">你能答出"什么时候该用它"吗？</span>答不出就重写。
-      </div>
-    </div>
+    <p class="question" data-anim>提交技能文件和对照表。可以手工模拟筛选，注明估算方法。</p>
   </div>
-  <div class="foot">
-    <div>写"什么时候用"，不是"是什么"</div>
-    <div>第 7 讲</div>
-  </div>
+  <div class="foot"><div>Skills · 第 7 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S18 幕封 ========== -->
-<section class="slide hero dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 7 讲</div>
-    <div>18 / 25</div>
-  </div>
-  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>代码看完了</div>
-    <h1 class="h-hero" style="font-size:8.5vw" data-anim>轮到你跑</h1>
-    <p class="lead" style="max-width:55vw" data-anim>三个练习热身，然后动手写一个你自己的技能。</p>
-  </div>
-  <div class="foot">
-    <div>动手环节</div>
-    <div>第 7 讲</div>
-  </div>
-</section>
-
-<!-- ========== S19 Try It ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 7 讲</div>
-    <div>19 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>跑教学版 s07</div>
-      <h2 class="h-md" data-anim>三个练习，各看一样东西</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim>cd learn-claude-code
-python s07_skill_loading/code.py
-
-<span class="cmt"># 三个练习提示词：</span>
-<span class="cmt"># ① What skills are available?</span>
-<span class="cmt"># ② Load the code-review skill and</span>
-<span class="cmt">#    follow its instructions</span>
-<span class="cmt"># ③ I need to do a code review --</span>
-<span class="cmt">#    load the relevant skill first</span></div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
-      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
-        <div class="k" style="font-size:1.1vw">① 看目录</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">它一个工具都不调也能答上来——技能名就在系统提示里躺着，第一级注入生效了</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
-        <div class="k" style="font-size:1.1vw">② 看加载</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">终端里出现 load_skill 调用（顺带留意有没有 [HOOK] load_skill 一行——第 4 讲的钩子还在站岗）；回答是否照着说明书走</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
-        <div class="k" style="font-size:1.1vw">③ 看触发</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">没点名，它该自己选对 code-review——description 在起路由作用</div>
-      </div>
-      <div class="callout" data-anim>
-        三个练习各看一样东西：<span class="hi">目录、加载、触发</span>。都亲眼看到了，这一讲就通了。
-      </div>
-    </div>
-  </div>
-  <div class="foot">
-    <div>三个练习</div>
-    <div>第 7 讲</div>
-  </div>
-</section>
-
-<!-- ========== S20 课堂动手 ========== -->
+<!-- S17 · 库存服务的启动指南写完了 -->
 <section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 7 讲</div>
-    <div>20 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>课堂练习 · 现在轮到你了</div>
-      <h2 class="h-md" data-anim>写一个你自己的技能：commit-msg</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 两个动作：建文件夹，写说明书</span>
-mkdir -p skills/commit-msg
-
-<span class="cmt"># skills/commit-msg/SKILL.md</span>
----
-<span class="kw">name</span>: <span class="str">commit-msg</span>
-<span class="kw">description</span>: <span class="str">Write commit messages in
-  this repo's format. Use when the user
-  asks to commit, 提交, or write a
-  commit message.</span>
----
-<span class="cmt"># 正文：本仓库提交信息规则——</span>
-<span class="cmt"># "type: 中文描述"，type 从 feat/fix/</span>
-<span class="cmt"># docs/refactor/test/chore 里选</span>
-
-<span class="cmt"># 写完重启 code.py，然后说："帮我提交一下"</span></div>
+  <div class="chrome"><div>Agent 开发课 · 第 7 讲</div><div>17 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">回到库存服务 · 下一讲 s10 System Prompt</div>
+      <h2>库存服务的启动指南写完了</h2>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">先记住：要重启</div>
-        <div class="d">扫描是启动时跑的——写完技能重启 code.py，目录里才会多出这一行。<span class="hi">"改了怎么没反应"多半是这个。</span></div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">自查三连</div>
-        <div class="d">不点名字说"帮我提交一下"，它加载了吗？系统提示里多了 commit-msg 这行吗？主循环动了吗？——<span class="hi">答案应该是：加载了、多了、没动。</span></div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">description 写全触发词</div>
-        <div class="d">commit / 提交 / 提交信息——用户会换着说法说，路由依据就得把这些都接住。</div>
-      </div>
-      <div class="callout" data-anim>
-        做完的同学加餐：再写一个 release-check，把你们团队的上线流程写成说明书。
-      </div>
+    <div class="duo" data-anim>
+      <div><h3>团队要求从哪里来</h3><p class="note">startup-guide 要求列出检查命令和预期响应。它的简介留在目录里，全文在选中后加载。</p></div>
+      <div><h3>项目数据从哪里来</h3><p class="note">Agent 通过 MCP 调用内部工具，查到本地检查地址和预期状态码。</p></div>
     </div>
+    <p class="question" data-anim>下次只改一个错别字，系统提示里还需要放多少团队资料？</p>
   </div>
-  <div class="foot">
-    <div>一个文件夹 · 循环零改动</div>
-    <div>第 7 讲</div>
-  </div>
+  <div class="foot"><div>Skills · 第 7 讲</div><div>50 分钟</div></div>
 </section>
-
-<!-- ========== S21 Deep Dive 1 ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 7 讲</div>
-    <div>21 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>Deep Dive · 深入 CC 源码（上）</div>
-      <h2 class="h-md" data-anim>真实 CC 的两级加载，精确版</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 第一级 · 目录（loadSkillsDir.ts）</span>
-<span class="cmt"># getSkillDirCommands() 扫描各来源，</span>
-<span class="cmt"># 每个技能注册成一条只带元数据的 Command</span>
-<span class="cmt"># getSkillListingAttachments() 把目录</span>
-<span class="cmt"># 格式化成附件——预算 ≈ 上下文窗口的 1%，</span>
-<span class="cmt"># 8000 字符封顶</span>
-
-<span class="cmt"># 第二级 · 正文（SkillTool.ts）</span>
-<span class="out">输入：{ skill: "code-review", args: "重点看安全" }</span>
-<span class="cmt"># getPromptForCommand() 展开全文；</span>
-<span class="cmt"># tool_result 只回一句回执：</span>
-<span class="out">"Launching skill: code-review"</span>
-<span class="cmt"># 真正的正文经 newMessages 注入对话</span></div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">回执和正文分开走</div>
-        <div class="d">教学版说"经 tool_result 注入"是合并写法；真实 CC 里 tool_result 只有一句 Launching skill，正文从消息数组那头进来——<span class="hi">上下文里先出现的是"技能已启动"</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">args 是顺手的能力</div>
-        <div class="d">调技能时能带参数——"用 code-review，重点看安全"。教学版简化成只有 name，简化是刻意的。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">目录是有预算的</div>
-        <div class="d">整体控制在窗口的约 1%、8000 字符封顶——技能再多也只占这一口。<span class="hi">这就是"一行千金"的出处。</span></div>
-      </div>
-      <div class="callout" data-anim>
-        四个文件各管一段：<span class="hi">loadSkillsDir.ts 扫描、SkillTool.ts 加载、bundledSkills.ts 内置、commands.ts 聚合</span>——教学版把它们压成了一个 _scan_skills。
-      </div>
-    </div>
-  </div>
-  <div class="foot">
-    <div>源码：loadSkillsDir.ts / SkillTool.ts</div>
-    <div>第 7 讲</div>
-  </div>
-</section>
-
-<!-- ========== S22 Deep Dive 2 ========== -->
-<section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 7 讲</div>
-    <div>22 / 25</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>Deep Dive · 深入 CC 源码（下）</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>frontmatter 远不止两个字段</h2>
-    <p class="lead" style="margin-bottom:2vh" data-anim>parseSkillFrontmatterFields() 解析的字段（随版本增减，教学版只解析 name / description）：</p>
-    <div>
-      <div class="rowline" data-anim style="grid-template-columns:14rem 1fr; padding:1.3vh 0">
-        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw);opacity:.9">name / description</div>
-        <div class="v">身份与路由——今天的主角</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:14rem 1fr; padding:1.3vh 0">
-        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw);opacity:.9">when_to_use</div>
-        <div class="v">补充"何时调用"，路由的第二提示</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:14rem 1fr; padding:1.3vh 0">
-        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw);opacity:.9">allowed-tools</div>
-        <div class="v">技能运行期间自动放行的工具（第 3 讲权限的延伸）</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:14rem 1fr; padding:1.3vh 0">
-        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw);opacity:.9">context: inline / fork</div>
-        <div class="v">默认在当前上下文展开；fork 则丢给子代理跑（第 6 讲的机制在这里复用）</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:14rem 1fr; padding:1.3vh 0">
-        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw);opacity:.9">model</div>
-        <div class="v">haiku / sonnet / opus / inherit——技能级覆盖模型选择</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:14rem 1fr; padding:1.3vh 0">
-        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw);opacity:.9">hooks</div>
-        <div class="v">技能级钩子——第 4 讲的机制挂到了书上</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:14rem 1fr; padding:1.3vh 0">
-        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw);opacity:.9">paths</div>
-        <div class="v">条件激活：当前文件匹配 glob 才上目录</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:14rem 1fr; padding:1.3vh 0">
-        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw);opacity:.9">user-invocable</div>
-        <div class="v">能否用 /name 手动翻开（第 16 页讲过）</div>
-      </div>
-    </div>
-    <div class="callout" style="margin-top:2.5vh" data-anim>
-      字段会增减，骨架不变：<span class="hi">一行元数据管路由，一份正文管章法，附件管细节</span>。教学版砍到只剩两个字段——砍是为了看清楚。
-    </div>
-  </div>
-  <div class="foot">
-    <div>parseSkillFrontmatterFields</div>
-    <div>第 7 讲</div>
-  </div>
-</section>
-
-<!-- ========== S22 收尾金句 ========== -->
-<section class="slide hero light" data-animate="quote">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 7 讲</div>
-    <div>23 / 25</div>
-  </div>
-  <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:78vh">
-    <div class="kicker" data-anim>今天的课，一句话带走</div>
-    <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:4.4vw; line-height:1.25; letter-spacing:-.01em; max-width:80vw">
-      <span data-anim="line" style="display:block">平时只报书名，</span>
-      <span data-anim="line" style="display:block">要用再翻开。</span>
-    </blockquote>
-    <div class="meta-row" data-anim style="max-width:80vw">
-      <span class="badge">教学版没做的：多来源扫描</span><span class="badge">when_to_use 路由</span><span class="badge">fork 子代理</span><span class="badge">paths 条件激活</span>
-    </div>
-    <p class="lead" style="max-width:60vw; opacity:.65" data-anim>
-      今天 build_system() 已经在往 SYSTEM 里拼目录了——但真实 Claude Code 的系统提示还有身份设定、环境信息、工具说明，一层层条件拼装。下一讲 s10 System Prompt，把这块每轮都在场的上下文拆开看。
-    </p>
-  </div>
-  <div class="foot">
-    <div>下节课带上你写的那个技能</div>
-    <div>第 7 讲</div>
-  </div>
-</section>
-
-<!-- ========== S24 作业 ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 7 讲</div>
-    <div>24 / 25</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>最后留五个作业，大约 40 分钟</div>
-    <h2 class="h-xl" data-anim>作业</h2>
-    <div style="margin-top:3.5vh; display:flex; flex-direction:column">
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
-        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">1</div>
-        <div class="v">【选择 · 送分题】新增一个技能，需要改主循环吗？A 需要 B 不需要 C 只在技能带脚本时需要 D 每次都要改 TOOLS 之外的东西</div>
-        <div class="qtag">选择</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
-        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">2</div>
-        <div class="v">【简答】目录层和内容层各在什么位置、什么时机进上下文？各自代价多少？如果把 6500 行规范全塞进 SYSTEM，对比两级加载，差在哪三件事上？</div>
-        <div class="qtag">简答</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
-        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">3</div>
-        <div class="v">【简答】run_load_skill 为什么查 SKILL_REGISTRY，而不是 open(f"skills/{name}/SKILL.md")？构造一个能打穿后者的 name，说说路径遍历是怎么回事，注册表为什么天然堵死它。</div>
-        <div class="qtag">简答</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
-        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">4</div>
-        <div class="v">【实操】跑通三个练习 + 写一个自己的技能（commit-msg 或自选）。交作业看三样截图：系统提示里的目录多了一行；不点名触发加载的对话；load 一个不存在的名字时的报错回复。</div>
-        <div class="qtag">实操</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
-        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">5</div>
-        <div class="v">【思考】给同一个技能写两条 description："A tool for code review" 和 "Review code for bugs, security issues and style problems. Use when the user asks to review, check code, or review a PR."——分别构造一句用户消息，让第二条能触发、第一条漏触发。再想想：目录预算只有窗口的 1%，这对你的写法意味着什么？</div>
-        <div class="qtag">思考</div>
-      </div>
-    </div>
-    <div class="callout" style="margin-top:3vh; max-width:70vw" data-anim>
-      卡住了就把报错贴到课程群，<span class="hi">别一个人闷半小时。</span>
-    </div>
-  </div>
-  <div class="foot">
-    <div>五道题 · 约 40 分钟</div>
-    <div>第 7 讲</div>
-  </div>
-</section>
-
-<!-- ========== S25 结尾预告 ========== -->
-<section class="slide hero dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 7 讲</div>
-    <div>25 / 25</div>
-  </div>
-  <div class="frame" style="display:grid; gap:4.5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>下一讲 · s10</div>
-    <h1 class="h-hero" style="font-size:8vw" data-anim>SYSTEM 是拼出来的</h1>
-    <p class="lead" style="max-width:58vw" data-anim>
-      系统提示是整个对话里最常驻的一段：身份设定、环境信息、工具清单、今天的技能目录——全在它身上付上下文的账。下一讲 System Prompt：拆开看它怎么组装、哪些常驻、哪些按条件拼进去。
-    </p>
-  </div>
-  <div class="foot">
-    <div>s07 Skills · 完</div>
-    <div>— 50 分钟 —</div>
-  </div>
-</section>
-
 
 </div>
 
@@ -1380,6 +769,47 @@ let idx=0,total=slides.length,lock=false;
 
 deck.style.width=(total*100)+'vw';
 
+// 课堂演示使用内置样例，每次独立查表，不访问本地仓库。
+const replay = deck.querySelector('.controls').closest('section');
+const stages = replay.querySelectorAll('button');
+const [catalog, receipt] = replay.querySelectorAll('pre');
+const skills = new Map([
+  ['startup-guide', ['编写或更新本地启动指南时使用', '1. 阅读 README 和 Makefile，确认启动方式。\n2. 写出启动命令、检查命令和预期响应。\n3. 缺少依据时标为待确认。']],
+  ['commit-msg', ['根据代码差异起草提交说明时使用', '1. 只描述差异中能确认的改动。\n2. 标题用 type(scope): 摘要。\n3. 只输出标题，不执行提交。']],
+  ['code-review', ['检查代码改动中的缺陷', '列出问题、位置和复现条件。']]
+]);
+catalog.textContent = Array.from(skills, ([name, [description]]) => name + '  ' + description).join('\n\n');
+function showStage(i){
+  const name = [null, 'startup-guide', 'commit-msg', 'commit-ms'][i];
+  const skill = skills.get(name);
+  receipt.textContent = !name ? '尚未调用 load_skill' : skill ?
+    `---\nname: ${name}\ndescription: ${skill[0]}\n---\n${skill[1]}` : 'Skill not found: ' + name;
+  replay.querySelector('.question').textContent = [
+    '请代替模型选一份技能。用户想补齐新同事的本地启动指南。',
+    '现在能看到“待确认”这条要求了。加载工具还没有编辑 README。',
+    '换成起草提交说明时，哪些要求发生了变化？',
+    '查表失败。请对照左侧目录，选择正确的提交规范重试。'
+  ][i];
+  stages.forEach((button,n)=>button.setAttribute('aria-pressed',String(n===i)));
+}
+stages.forEach((button,n)=>button.addEventListener('click',()=>showStage(n)));
+showStage(0);
+
+const countSkills = deck.querySelector('#count-skills');
+const costRows = deck.querySelectorAll('.cost-row');
+function updateCosts(){
+  const total = countSkills.valueAsNumber;
+  deck.querySelector('#count-display').value = total;
+  [total, 8].forEach((count,i)=>{
+    costRows[i].querySelector('strong').textContent = (count*50).toLocaleString('en-US')+' tokens';
+    costRows[i].querySelector('span').style.width = (100*count/total)+'%';
+  });
+}
+countSkills.addEventListener('input', updateCosts);
+countSkills.tabIndex=-1;
+updateCosts();
+
+
 slides.forEach((s,i)=>{
   const b=document.createElement('button');
   b.className='dot';b.dataset.i=i;b.setAttribute('aria-label','Page '+(i+1));
@@ -1393,6 +823,8 @@ function go(n){
   deck.style.transform=`translateX(${-idx*100}vw)`;
   nav.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
   const el=slides[idx];
+  countSkills.tabIndex=el.contains(countSkills) ? 0 : -1;
+  stages.forEach(button=>button.tabIndex=el===replay ? 0 : -1);
   const th=el.dataset.theme || (el.classList.contains('light')?'light':(el.classList.contains('dark')?'dark':'dark'));
   document.body.classList.toggle('light-bg',th==='light');
   if(window.__playSlide) setTimeout(()=>window.__playSlide(idx), 450);
@@ -1417,6 +849,8 @@ function buildOverview(){
     const wrap=document.createElement('div');
     wrap.style.cssText='width:100%;aspect-ratio:16/9;overflow:hidden;position:relative;pointer-events:none;background:'+(s.classList.contains('light')?'var(--paper)':'var(--ink)');
     const clone=s.cloneNode(true);
+    clone.inert=true;
+    clone.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
     clone.style.cssText='width:100vw;height:100vh;transform:scale('+(1/4.5)+');transform-origin:top left;position:absolute;top:0;left:0;pointer-events:none';
     wrap.appendChild(clone);
     const label=document.createElement('div');
@@ -1439,6 +873,8 @@ function toggleOverview(){
 addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();toggleOverview();return;}
   if(overviewOn)return;
+  if(e.target===countSkills && slides[idx].contains(countSkills))return;
+  if(e.key===' ' && e.target.closest?.('.controls'))return;
   if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '||e.key==='ArrowDown'){
     if(window.__pipeAdvance && window.__pipeAdvance()) return;
     go(idx+1);
@@ -1465,6 +901,7 @@ addEventListener('wheel',e=>{
 let tx=0,ty=0;
 addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 addEventListener('touchend',e=>{
+  if(e.target===countSkills)return;
   const dx=(e.changedTouches[0].clientX-tx);
   const dy=(e.changedTouches[0].clientY-ty);
   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){
@@ -1475,8 +912,7 @@ addEventListener('touchend',e=>{
 
 go(0);
 </script>
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-<script>lucide.createIcons();</script>
+
 
 <script type="module">
 let motion;

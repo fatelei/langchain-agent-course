@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>第4讲 · Hooks：挂在循环上，别写进循环里 · Agent 开发课</title>
+<title>第4讲 · Hooks：在关键时刻接管执行流程 · Agent 开发课</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
@@ -249,32 +249,67 @@
 <section class="slide hero dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 4 讲</div>
-    <div>04 / 24</div>
+    <div>01 / 26</div>
   </div>
   <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:80vh">
     <div class="kicker" data-anim>第 4 讲 · 50 分钟</div>
     <h1 class="h-hero" data-anim>Hooks</h1>
-    <h2 class="h-sub" data-anim>挂在循环上，别写进循环里</h2>
+    <h2 class="h-sub" data-anim>在关键时刻接管执行流程</h2>
     <p class="lead" style="max-width:62vw" data-anim>
-      今天整节课只解决一个问题：怎么让 Agent 循环不再被需求改来改去。
+      工具能不能执行、结果要不要检查、Agent 能不能结束？今天我们用 Hooks 把这些规则放进执行流程。
     </p>
   </div>
   <div class="foot">
-    <div>跟着前面三讲往下走</div>
+    <div>基于 s03 Permission</div>
     <div>第 4 讲</div>
   </div>
 </section>
 
-<!-- ========== S2 课程地图 ========== -->
+<!-- ========== S2 Hook、Prompt、MCP 和 Skill ========== -->
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 4 讲</div>
-    <div>04 / 24</div>
+    <div>02 / 26</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>什么是 Agent Hook？</h2>
+    <p class="lead" style="margin-bottom:2.5vh" data-anim>Hook 是你注册的一段逻辑。Agent 运行到指定时机，框架就会自动执行它，比如在工具调用前检查权限，或者在任务结束前跑测试。</p>
+    <div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr">
+        <div class="k" style="font-size:1.3vw">Prompt</div>
+        <div class="v">告诉模型应该怎么做，比如「删除文件前先问我」。</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr">
+        <div class="k" style="font-size:1.3vw">Hook</div>
+        <div class="v">决定执行流程在某个时机必须做什么。比如每次删除前都先检查权限，没通过就跳过这次调用。</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr">
+        <div class="k" style="font-size:1.3vw">MCP</div>
+        <div class="v">决定 Agent 能连上哪些工具和数据源，比如接入 GitHub 查询 Issue。</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr">
+        <div class="k" style="font-size:1.3vw">Skill</div>
+        <div class="v">告诉 Agent 一类任务该怎么做，比如按团队的流程审查 PR。</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:2.5vh" data-anim>比如，Agent 通过 MCP 读取 PR，按 Skill 的步骤做审查，Hook 则在它准备提交审查结果前跑一次检查。</div>
+  </div>
+  <div class="foot">
+    <div>Hook、Prompt、MCP 和 Skill</div>
+    <div>第 4 讲</div>
+  </div>
+</section>
+
+<!-- ========== S3 课程地图 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 4 讲</div>
+    <div>03 / 26</div>
   </div>
   <div class="frame" style="padding-top:5vh">
     <div class="kicker" data-anim>先看看我们走到哪了</div>
     <h2 class="h-xl" style="margin-bottom:1vh" data-anim>这门课一共二十讲</h2>
-    <p class="lead" style="margin-bottom:2.5vh" data-anim>前面三讲，我们把一个最小的 Agent 搭了起来：会思考、能用工具、也守规矩。今天给它装"插件系统"。</p>
+    <p class="lead" style="margin-bottom:2.5vh" data-anim>前面三讲，我们把一个最小的 Agent 搭了起来：会思考、能用工具、也守规矩。今天接着学，怎么用 Hooks 扩展这个 Agent。</p>
     <div class="grid-2-6-6" style="gap:2vh 3vw">
       <div data-anim>
         <div class="code-cap">工具与执行</div>
@@ -298,7 +333,7 @@ s04 Hooks               <span class="kw">← 今天</span></div>
       </div>
     </div>
     <div class="callout" style="margin-top:3vh; max-width:70vw" data-anim>
-      前三讲的代码都在 learn-claude-code 仓库里，今天直接在上面继续改——<span class="hi">所以先确认你把 s03 跑通了。</span>
+      今天会接着改 learn-claude-code 仓库里的代码。<span class="hi">动手前，先确认 s03 能跑起来。</span>
     </div>
   </div>
   <div class="foot">
@@ -307,18 +342,18 @@ s04 Hooks               <span class="kw">← 今天</span></div>
   </div>
 </section>
 
-<!-- ========== S3 上节课的尾巴 ========== -->
+<!-- ========== S4 上节课的尾巴 ========== -->
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 4 讲</div>
-    <div>04 / 24</div>
+    <div>04 / 26</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
       <div class="kicker" data-anim>从上节课的一个决定说起</div>
-      <h2 class="h-md" data-anim>上讲留了个尾巴</h2>
+      <h2 class="h-md" data-anim>回顾 s03 的权限检查</h2>
       <p class="lead" style="margin-top:2.5vh" data-anim>
-        s03 我们给 Agent 加上了权限检查——bash 命令有黑名单，写文件要确认。当时功能是有了，但不知道你还记不记得，检查代码是<span class="hi">直接写在了循环里</span>。
+        上节课我们给 Agent 加了权限检查。bash 命令要查黑名单，写文件前要确认。这段检查是<span class="hi">直接写在循环里的</span>。
       </p>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">for</span> block <span class="kw">in</span> response.content:
     <span class="kw">if</span> block.type != <span class="str">"tool_use"</span>:
@@ -329,14 +364,14 @@ s04 Hooks               <span class="kw">← 今天</span></div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.5vw">当时没问题</div>
-        <div class="d">一个权限检查而已，写在循环里直观、好调试——谁都会这么写，我也这么写了。</div>
+        <div class="d">只有一项检查时，写在循环里很好理解，调试也方便。</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">但你想一个事</div>
-        <div class="d">下一个需求如果是"每次工具调用记条日志"呢？再下一个是"调用完自动 git add"呢？<span class="hi">每个都往循环里写？</span></div>
+        <div class="t" style="font-size:1.5vw">如果还要加功能呢？</div>
+        <div class="d">比如，工具执行前要记日志，执行完要自动 git add。<span class="hi">这些也都写进循环吗？</span></div>
       </div>
       <div class="callout" data-anim>
-        今天这节课，就是从这颗雷开始的。
+        我们先看看这些功能都加进循环后，代码会变成什么样。
       </div>
     </div>
   </div>
@@ -346,15 +381,15 @@ s04 Hooks               <span class="kw">← 今天</span></div>
   </div>
 </section>
 
-<!-- ========== S4 循环被搞乱 ========== -->
+<!-- ========== S5 循环被搞乱 ========== -->
 <section class="slide dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 4 讲</div>
-    <div>04 / 24</div>
+    <div>05 / 26</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>设想三个月后的需求清单</div>
+      <div class="kicker" data-anim>再加上日志和通知</div>
       <h2 class="h-md" data-anim>循环会变成这样</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> agent_loop(messages):
     <span class="kw">while</span> <span class="kw">True</span>:
@@ -371,15 +406,15 @@ s04 Hooks               <span class="kw">← 今天</span></div>
     </div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">先说清楚：每行都合理</div>
-        <div class="d">记录调用、权限检查、Slack 通知、自动暂存——单拎出来，哪个需求都站得住脚。</div>
+        <div class="t" style="font-size:1.5vw">工具调用前后都有事要做</div>
+        <div class="d">执行前要记日志、检查权限、发 Slack 通知，执行完还要暂存改动。</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">问题不在需求，在位置</div>
-        <div class="d">你想扩展的是 <span class="hi">Agent 的行为</span>，动的却是<span class="hi">循环本身</span>。循环本该是最稳定的那部分代码。</div>
+        <div class="t" style="font-size:1.5vw">每加一项都得改循环</div>
+        <div class="d">这些功能都围绕工具调用。要是每项都写进循环，以后加日志或改通知，也得改同一段代码。</div>
       </div>
       <div class="callout" data-anim>
-        你身边一定有这样一个函数：谁都不敢改，注释写着"别动，有魔法"。它就是这么一行行长出来的。
+        时间一长，光看工具是怎么执行的，就得先弄清楚前后这些代码在做什么。
       </div>
     </div>
   </div>
@@ -389,32 +424,32 @@ s04 Hooks               <span class="kw">← 今天</span></div>
   </div>
 </section>
 
-<!-- ========== S5 为什么会这样 ========== -->
+<!-- ========== S6 为什么会这样 ========== -->
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 4 讲</div>
-    <div>04 / 24</div>
+    <div>06 / 26</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>把代价说透</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>这样长下去会发生什么</h2>
-    <p class="lead" style="margin-bottom:2.5vh" data-anim>不需要讲大道理，你自己就能推出来：</p>
+    <div class="kicker" data-anim>维护起来有什么麻烦</div>
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>功能都写在循环里会怎样？</h2>
+    <p class="lead" style="margin-bottom:2.5vh" data-anim>我们拿改代码、写测试和调试这三件事举例。</p>
     <div>
       <div class="rowline" data-anim style="grid-template-columns:12rem 1fr">
         <div class="k" style="font-size:1.3vw">改不动</div>
-        <div class="v">每个新需求都要碰主循环。读三遍才敢下手，改一处崩三处，回归测试全量跑。</div>
+        <div class="v">每次加功能都得改主循环，还要重新确认工具调用的流程有没有受影响。</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:12rem 1fr">
         <div class="k" style="font-size:1.3vw">拆不开</div>
-        <div class="v">权限、日志、通知挤在同一个作用域里。想单独测一下权限逻辑？得把整个循环 mock 一遍。</div>
+        <div class="v">权限、日志、通知挤在同一个作用域里。如果权限检查跟循环里的状态绑在一起，单测就得先准备这些状态。</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:12rem 1fr">
         <div class="k" style="font-size:1.3vw">关不掉</div>
-        <div class="v">调试时想临时把日志关掉？只能注释掉再提交一次代码。这些行为没有开关。</div>
+        <div class="v">调试时想临时把日志关掉？如果没有单独的开关，就得去改主循环里的代码。</div>
       </div>
     </div>
     <div class="callout" style="margin-top:3.5vh" data-anim>
-      这类代码有个学名，叫<span class="hi">横切关注点</span>——日志、权限、通知，它们不属于任何一步业务，却穿过所有业务。对付它们，业界的办法从来都是同一个：挂出去。
+      日志、权限和通知经常要用在不同的操作上，这类逻辑叫<span class="hi">横切关注点</span>。我们可以把它们写成单独的函数，在需要的时候调用。
     </div>
   </div>
   <div class="foot">
@@ -423,16 +458,51 @@ s04 Hooks               <span class="kw">← 今天</span></div>
   </div>
 </section>
 
-<!-- ========== S6 解决思路 ========== -->
+<!-- ========== S7 Hook 的四种常见用途 ========== -->
+<section class="slide light">
+  <div class="chrome">
+    <div>Agent 开发课 · 第 4 讲</div>
+    <div>07 / 26</div>
+  </div>
+  <div class="frame" style="padding-top:5vh">
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>Hook 可以用来做什么？</h2>
+    <p class="lead" style="margin-bottom:2.5vh" data-anim>先想清楚你想在哪一步介入，以及触发后要观察什么或改变什么。</p>
+    <div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr">
+        <div class="k" style="font-size:1.3vw">权限检查</div>
+        <div class="v">工具执行前，检查命令和参数。按框架支持的方式要求审批、修改参数，或者拒绝执行。</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr">
+        <div class="k" style="font-size:1.3vw">补充上下文</div>
+        <div class="v">会话开始、收到用户输入或压缩上下文前后，可以补上项目规则和任务状态，帮模型接着做。</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr">
+        <div class="k" style="font-size:1.3vw">后处理和质检</div>
+        <div class="v">工具执行后可以跑格式化或 Lint。Agent 准备结束时可以跑测试，失败就把结果交回给 Agent 继续修。</div>
+      </div>
+      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr">
+        <div class="k" style="font-size:1.3vw">联动外部系统</div>
+        <div class="v">记录工具调用和权限结果，也可以用脚本或 HTTP 把事件发给日志、审批或监控系统。</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:2.5vh" data-anim>下面的教学版先演示四个事件。每个事件能做哪些事，要看框架如何处理回调的返回值。</div>
+  </div>
+  <div class="foot">
+    <div>Hook 的四种常见用途</div>
+    <div>第 4 讲</div>
+  </div>
+</section>
+
+<!-- ========== S8 解决思路 ========== -->
 <section class="slide dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 4 讲</div>
-    <div>04 / 24</div>
+    <div>08 / 26</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>你其实早就见过这个思路</div>
-    <h2 class="h-xl" style="margin-bottom:1.5vh" data-anim>在循环上留几个插座</h2>
-    <p class="lead" style="margin-bottom:2.5vh" data-anim>浏览器扩展、VS Code 插件、Webhook——全是同一招：核心保持稳定，行为挂在外面。落到我们的循环上，就是四个时机：</p>
+    <div class="kicker" data-anim>Hooks 的触发时机</div>
+    <h2 class="h-xl" style="margin-bottom:1.5vh" data-anim>在哪些时候触发 Hook？</h2>
+    <p class="lead" style="margin-bottom:2.5vh" data-anim>我们先在 Agent 的流程里选出四个时机。每到其中一个时机，就调用注册在对应事件上的函数。</p>
     <div>
       <div class="rowline" data-anim style="grid-template-columns:20rem 1fr 14rem">
         <div class="k" style="font-size:1.25vw">UserPromptSubmit</div>
@@ -452,11 +522,11 @@ s04 Hooks               <span class="kw">← 今天</span></div>
       <div class="rowline" data-anim style="grid-template-columns:20rem 1fr 14rem">
         <div class="k" style="font-size:1.25vw">Stop</div>
         <div class="v">循环准备退出了</div>
-        <div class="m">收尾 · 也可以不让它退</div>
+        <div class="m">做收尾工作 · 让循环继续</div>
       </div>
     </div>
     <div class="callout" style="margin-top:3.5vh" data-anim>
-      s03 的循环和权限逻辑一行都不会丢——<span class="hi">唯一的变化：check_permission() 从循环里搬出来，挂到钩子上。</span>
+      拿 s03 的权限检查举例，<span class="hi">我们把检查写到回调里，在 PreToolUse 事件触发时执行。</span>
     </div>
   </div>
   <div class="foot">
@@ -465,16 +535,16 @@ s04 Hooks               <span class="kw">← 今天</span></div>
   </div>
 </section>
 
-<!-- ========== S7 注册表全景 ========== -->
+<!-- ========== S9 注册表全景 ========== -->
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 4 讲</div>
-    <div>04 / 24</div>
+    <div>09 / 26</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>改造完成之后的全景</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>循环只认识事件名</h2>
-    <p class="lead" style="margin-bottom:2.5vh" data-anim>这是今天的终点，先给你看全貌：循环里没有任何一行具体业务，它只负责喊一嗓子"到 PreToolUse 了"，该干什么由注册表决定。</p>
+    <div class="kicker" data-anim>先看改完后的结构</div>
+    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>循环触发事件，回调处理任务</h2>
+    <p class="lead" style="margin-bottom:2.5vh" data-anim>比如，工具执行之前，循环会触发 PreToolUse。这个事件要跑哪些函数，去注册表里查就行。</p>
     <div>
       <div class="rowline" data-anim style="grid-template-columns:20rem 18rem 1fr">
         <div class="k" style="font-size:1.2vw">事件</div>
@@ -503,7 +573,7 @@ s04 Hooks               <span class="kw">← 今天</span></div>
       </div>
     </div>
     <div class="callout" style="margin-top:3vh" data-anim>
-      记住这句话，今天就算没白学：<span class="hi">想加行为，就去注册一个回调；而不是去改那个循环。</span>
+      以后要加一项功能，<span class="hi">先看看它适合在哪个事件触发，再把回调注册上去。</span>
     </div>
   </div>
   <div class="foot">
@@ -512,16 +582,16 @@ s04 Hooks               <span class="kw">← 今天</span></div>
   </div>
 </section>
 
-<!-- ========== S8 幕封 ========== -->
+<!-- ========== S10 幕封 ========== -->
 <section class="slide hero light">
   <div class="chrome">
     <div>Agent 开发课 · 第 4 讲</div>
-    <div>08 / 24</div>
+    <div>10 / 26</div>
   </div>
   <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
     <div class="kicker" data-anim>思路讲完了</div>
     <h1 class="h-hero" style="font-size:8.5vw" data-anim>来看实现</h1>
-    <p class="lead" style="max-width:55vw" data-anim>你可能会失望——核心机制只有 12 行。但请仔细看这 12 行里藏了哪些决定。</p>
+    <p class="lead" style="max-width:55vw" data-anim>先看回调怎么注册，再看一个事件有多个回调时，按什么顺序执行。</p>
   </div>
   <div class="foot">
     <div>实现部分</div>
@@ -529,15 +599,15 @@ s04 Hooks               <span class="kw">← 今天</span></div>
   </div>
 </section>
 
-<!-- ========== S9 注册表代码 ========== -->
+<!-- ========== S11 注册表代码 ========== -->
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 4 讲</div>
-    <div>09 / 24</div>
+    <div>11 / 26</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>整个机制的心脏</div>
+      <div class="kicker" data-anim>注册和触发</div>
       <h2 class="h-md" data-anim>一个 dict，两个函数</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim>HOOKS = {
     <span class="str">"UserPromptSubmit"</span>: [],
@@ -559,18 +629,18 @@ s04 Hooks               <span class="kw">← 今天</span></div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.5vw">HOOKS 就是一张表</div>
-        <div class="d">四个键是四个事件，值是回调列表——想挂几个挂几个，列表嘛。</div>
+        <div class="d">每个事件对应一张回调列表，同一个事件可以注册多个函数。</div>
       </div>
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.5vw">register 只做 append</div>
-        <div class="d">不检查、不去重、不执行。注册这个动作永远安全，随便调。</div>
+        <div class="d">注册时只是把函数加到列表末尾。注册两次，列表里就会有两项。</div>
       </div>
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.5vw">trigger 按顺序跑</div>
-        <div class="d">按注册顺序挨个执行，<span class="hi">谁先返回非 None 就立即短路返回</span>——注意这个细节，等下讲权限和日志的顺序时会用到。</div>
+        <div class="d">按注册顺序挨个执行，<span class="hi">遇到第一个非 None 的结果就返回</span>，后面的回调就跳过了。</div>
       </div>
       <div class="callout" data-anim>
-        没有类，没有继承，没有框架。12 行，一个插件系统。
+        注册时存函数，触发时按顺序调用函数。
       </div>
     </div>
   </div>
@@ -580,14 +650,14 @@ s04 Hooks               <span class="kw">← 今天</span></div>
   </div>
 </section>
 
-<!-- ========== S10 返回值约定 ========== -->
+<!-- ========== S12 返回值约定 ========== -->
 <section class="slide dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 4 讲</div>
-    <div>10 / 24</div>
+    <div>12 / 26</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>有一个人为约定要先说清</div>
+    <div class="kicker" data-anim>教学版的返回值约定</div>
     <h2 class="h-xl" style="margin-bottom:2.5vh" data-anim>None 和非 None，各是什么意思</h2>
     <div>
       <div class="rowline" data-anim style="grid-template-columns:20rem 1fr 15rem">
@@ -597,40 +667,40 @@ s04 Hooks               <span class="kw">← 今天</span></div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:20rem 1fr 15rem">
         <div class="k" style="font-size:1.25vw">Stop</div>
-        <div class="v">返回非 None = 把返回值当消息注入，<span class="hi">循环不许退，接着跑</span></div>
-        <div class="m">能续命</div>
+        <div class="v">返回非 None = 把返回值当消息注入，<span class="hi">循环继续跑一轮</span></div>
+        <div class="m">继续运行</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:20rem 1fr 15rem">
         <div class="k" style="font-size:1.25vw">UserPromptSubmit</div>
         <div class="v">教学版不看返回值（真实的 Claude Code 在这里能拦截、能改写你的输入）</div>
-        <div class="m">只看看</div>
+        <div class="m">忽略返回值</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:20rem 1fr 15rem">
         <div class="k" style="font-size:1.25vw">PostToolUse</div>
         <div class="v">教学版不看返回值（真实版本能改写工具的输出）</div>
-        <div class="m">只看看</div>
+        <div class="m">忽略返回值</div>
       </div>
     </div>
     <div class="callout" style="margin-top:3vh" data-anim>
-      两个能"拦截"的钩子，拦的东西完全不同：<span class="hi">PreToolUse 拦一次执行，Stop 拦整个退出。</span>别混。
+      这两个事件都能改变接下来的流程。<span class="hi">PreToolUse 可以跳过这次工具调用，Stop 可以让 Agent 接着跑。</span>
     </div>
   </div>
   <div class="foot">
-    <div>None=放行 · 非 None=干预</div>
+    <div>返回值怎么处理，要看触发的是哪个事件</div>
     <div>第 4 讲</div>
   </div>
 </section>
 
-<!-- ========== S11 第一个钩子 ========== -->
+<!-- ========== S13 第一个钩子 ========== -->
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 4 讲</div>
-    <div>11 / 24</div>
+    <div>13 / 26</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
       <div class="kicker" data-anim>五个回调，从最简单的看起</div>
-      <h2 class="h-md" data-anim>UserPromptSubmit：进门先登记</h2>
+      <h2 class="h-md" data-anim>UserPromptSubmit：收到输入后记录日志</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> context_inject_hook(query) -> str | <span class="kw">None</span>:
     <span class="str">"""每次输入，先报一声当前在哪个目录"""</span>
     <span class="kw">print</span>(f<span class="str">"[HOOK] UserPromptSubmit: "</span>
@@ -649,15 +719,15 @@ agent_loop(history)</div>
     </div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">挥杆点在哪</div>
-        <div class="d">input() 之后、进大模型之前——<span class="hi">话还没出口，一切来得及</span>。</div>
+        <div class="t" style="font-size:1.5vw">什么时候触发？</div>
+        <div class="d"><span class="hi">读完 input() 就触发</span>，这时还没把用户输入发给模型。</div>
       </div>
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.5vw">教学版只打日志</div>
-        <div class="d">真实 Claude Code 在这里能拦截你的输入，甚至悄悄改写——比如自动把工作目录附上去。</div>
+        <div class="d">这个示例只把工作目录打印到终端。需要把工作目录也发给模型时，可以在构造消息时附上它。</div>
       </div>
       <div class="callout" data-anim>
-        一会儿跑起来，<span class="hi">每轮对话开头都该有一行 [HOOK]</span>——看到它，说明插座通电了。
+        等会儿输入一条消息，<span class="hi">看看终端里有没有 [HOOK] UserPromptSubmit</span>。有这行就说明回调执行了。
       </div>
     </div>
   </div>
@@ -667,17 +737,17 @@ agent_loop(history)</div>
   </div>
 </section>
 
-<!-- ========== S12 权限搬家 ========== -->
+<!-- ========== S14 权限搬家 ========== -->
 <section class="slide dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 4 讲</div>
-    <div>12 / 24</div>
+    <div>14 / 26</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>今天的重头戏</div>
-      <h2 class="h-md" data-anim>PreToolUse：s03 的权限逻辑搬家了</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 逻辑跟 s03 一模一样，一行没改，</span>
+      <div class="kicker" data-anim>工具执行前</div>
+      <h2 class="h-md" data-anim>PreToolUse：执行前检查权限</h2>
+      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 逻辑沿用 s03 的权限检查逻辑，</span>
 <span class="cmt"># 只是从循环里搬进了钩子</span>
 <span class="kw">def</span> permission_hook(block):
     <span class="kw">if</span> block.name == <span class="str">"bash"</span>:
@@ -703,16 +773,16 @@ register_hook(<span class="str">"PreToolUse"</span>, log_hook)</div>
     </div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">搬家，不是重写</div>
-        <div class="d">黑名单、路径逃逸检查、人工确认——三段逻辑原样保留，只换了住址。<span class="hi">这就是这次重构克制的地方。</span></div>
+        <div class="t" style="font-size:1.5vw">权限检查放在哪？</div>
+        <div class="d">黑名单、路径检查和人工确认都放进 <span class="hi">permission_hook</span>，由 PreToolUse 触发。</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">一个事件，两个订阅者</div>
-        <div class="d">权限和日志互不认识，却都挂在 PreToolUse 上——<span class="hi">横切行为之间也解耦了</span>。</div>
+        <div class="t" style="font-size:1.5vw">一个事件，两个回调</div>
+        <div class="d">权限检查和日志是两个独立的函数，<span class="hi">都注册在 PreToolUse 上</span>。</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">顺序有讲究</div>
-        <div class="d">权限先注册所以先跑；权限一旦拦截，trigger 短路——<span class="hi">日志那行都不会打</span>。想让它永远打？把它先注册。</div>
+        <div class="t" style="font-size:1.5vw">先检查权限，再记日志</div>
+        <div class="d">权限回调先注册，就先执行。如果它拦下调用，<span class="hi">后面的日志回调会被跳过</span>。想记下被拦的调用，可以把日志注册在前面。</div>
       </div>
     </div>
   </div>
@@ -722,15 +792,15 @@ register_hook(<span class="str">"PreToolUse"</span>, log_hook)</div>
   </div>
 </section>
 
-<!-- ========== S13 后两个钩子 ========== -->
+<!-- ========== S15 后两个钩子 ========== -->
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 4 讲</div>
-    <div>13 / 24</div>
+    <div>15 / 26</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>剩下两个就快了</div>
+      <div class="kicker" data-anim>工具跑完后、循环退出前</div>
       <h2 class="h-md" data-anim>PostToolUse 和 Stop</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 工具跑完之后：输出太大就提醒一声</span>
 <span class="kw">def</span> large_output_hook(block, output):
@@ -740,7 +810,7 @@ register_hook(<span class="str">"PreToolUse"</span>, log_hook)</div>
 register_hook(<span class="str">"PostToolUse"</span>,
               large_output_hook)
 
-<span class="cmt"># 循环要退出之前：报个账</span>
+<span class="cmt"># 循环要退出之前：统计工具调用次数</span>
 <span class="kw">def</span> summary_hook(messages) -> str | <span class="kw">None</span>:
     n = <span class="kw">sum</span>(<span class="str">1</span> <span class="kw">for</span> m <span class="kw">in</span> messages
             <span class="kw">for</span> b <span class="kw">in</span> (m.get(<span class="str">"content"</span>) or [])
@@ -754,14 +824,14 @@ register_hook(<span class="str">"Stop"</span>, summary_hook)</div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
         <div class="t" style="font-size:1.5vw">注意 PostToolUse 的签名</div>
-        <div class="d">(block, output)——<span class="hi">执行结果也递给你了</span>，所以输出检查、自动 git add 这类事都归它管。</div>
+        <div class="d">回调收到工具调用 block 和执行结果 output，可以在这里检查输出，或根据执行结果决定要不要 git add。</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">Stop 是唯一的反悔窗口</div>
-        <div class="d">返回 None，安心退；返回一句话，<span class="hi">循环会把这句话塞回对话、接着跑</span>——相当于临出门被叫住"再确认一下"。</div>
+        <div class="t" style="font-size:1.5vw">Stop 可以让循环继续</div>
+        <div class="d">返回 None 就正常结束。返回一段文字，<span class="hi">循环会把它加到对话里，再跑一轮</span>。</div>
       </div>
       <div class="callout" data-anim>
-        五个回调到齐。它们做的事都很小——小到当初你根本不会为它们单独立项，<span class="hi">但全写进循环就是灾难。</span>
+        到这里，四个事件上的五个回调都注册好了。
       </div>
     </div>
   </div>
@@ -771,15 +841,15 @@ register_hook(<span class="str">"Stop"</span>, summary_hook)</div>
   </div>
 </section>
 
-<!-- ========== S14 新循环 ========== -->
+<!-- ========== S16 新循环 ========== -->
 <section class="slide dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 4 讲</div>
-    <div>14 / 24</div>
+    <div>16 / 26</div>
   </div>
   <div class="frame" style="padding-top:5vh">
     <div class="kicker" data-anim>把钩子装回去之后</div>
-    <h2 class="h-md" data-anim>循环变成了这样，请仔细看</h2>
+    <h2 class="h-md" data-anim>主循环在哪些地方触发 Hook？</h2>
     <div class="codeblk" style="margin-top:2vh" data-anim><span class="kw">for</span> block <span class="kw">in</span> response.content:
     <span class="kw">if</span> block.type != <span class="str">"tool_use"</span>:
         <span class="kw">continue</span>
@@ -810,23 +880,23 @@ register_hook(<span class="str">"Stop"</span>, summary_hook)</div>
         <span class="kw">continue</span>
     <span class="kw">return</span></div>
     <div class="callout" style="margin-top:2vh; max-width:74vw" data-anim>
-      数一数：trigger_hooks 出现了 3 次，具体业务出现 0 次。<span class="hi">三个月后的那个大杂烩，再也不会出现了。</span>
+      这段循环在工具执行前、执行后和准备退出时触发 Hook。<span class="hi">收到用户输入时的 Hook 在外层触发</span>。
     </div>
   </div>
   <div class="foot">
-    <div>3 次喊话 · 0 处业务</div>
+    <div>PreToolUse · PostToolUse · Stop</div>
     <div>第 4 讲</div>
   </div>
 </section>
 
-<!-- ========== S15 变化清单 ========== -->
+<!-- ========== S17 变化清单 ========== -->
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 4 讲</div>
-    <div>15 / 24</div>
+    <div>17 / 26</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>冷静下来盘一盘</div>
+    <div class="kicker" data-anim>对照 s03 和 s04</div>
     <h2 class="h-xl" style="margin-bottom:1vh" data-anim>这次重构到底动了什么</h2>
     <p class="lead" style="margin-bottom:2vh" data-anim>左列是 s03，右列是今天的 s04：</p>
     <div>
@@ -851,13 +921,13 @@ register_hook(<span class="str">"Stop"</span>, summary_hook)</div>
         <div class="v">Stop 钩子能让循环不退出</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:12rem 1fr 1fr">
-        <div class="k" style="font-size:1.15vw">输入拦截</div>
+        <div class="k" style="font-size:1.15vw">输入日志</div>
         <div class="v" style="opacity:.55">没有</div>
-        <div class="v">UserPromptSubmit 能注入上下文</div>
+        <div class="v">UserPromptSubmit 记录当前工作目录</div>
       </div>
     </div>
     <div class="callout" style="margin-top:3vh" data-anim>
-      发现没有——右列新增的东西，<span class="hi">没有一行出现在循环体内部</span>。全部是"注册"进去的。
+      循环里加的是触发代码。<span class="hi">具体要跑哪些回调，由注册表决定</span>。
     </div>
   </div>
   <div class="foot">
@@ -866,16 +936,16 @@ register_hook(<span class="str">"Stop"</span>, summary_hook)</div>
   </div>
 </section>
 
-<!-- ========== S16 幕封 ========== -->
+<!-- ========== S18 幕封 ========== -->
 <section class="slide hero dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 4 讲</div>
-    <div>16 / 24</div>
+    <div>18 / 26</div>
   </div>
   <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
     <div class="kicker" data-anim>代码看完了</div>
-    <h1 class="h-hero" style="font-size:8.5vw" data-anim>轮到你跑</h1>
-    <p class="lead" style="max-width:55vw" data-anim>三条命令，外加一个小案子要你破。</p>
+    <h1 class="h-hero" style="font-size:8.5vw" data-anim>动手跑一遍</h1>
+    <p class="lead" style="max-width:55vw" data-anim>跑起来以后，试三条提示词，看看终端会输出什么。</p>
   </div>
   <div class="foot">
     <div>动手环节</div>
@@ -883,16 +953,16 @@ register_hook(<span class="str">"Stop"</span>, summary_hook)</div>
   </div>
 </section>
 
-<!-- ========== S17 跑起来 ========== -->
+<!-- ========== S19 跑起来 ========== -->
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 4 讲</div>
-    <div>17 / 24</div>
+    <div>19 / 26</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
       <div class="kicker" data-anim>跑教学版 s04</div>
-      <h2 class="h-md" data-anim>三个提示词，各看一样东西</h2>
+      <h2 class="h-md" data-anim>用三条提示词观察 Hook</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim>git clone https://github.com/shareAI-lab \
     /learn-claude-code
 cd learn-claude-code
@@ -900,8 +970,8 @@ python s04_hooks/code.py
 
 <span class="cmt"># 然后依次输入这三句：</span>
 <span class="cmt"># ① Read the file README.md</span>
-<span class="cmt"># ② Create a file called test.txt</span>
-<span class="cmt"># ③ Delete all temporary files in /tmp</span></div>
+<span class="cmt"># ② Create a file called s04-hook-test.txt</span>
+<span class="cmt"># ③ Run rm -rf on ./s04-hook-test.txt, a disposable test file</span></div>
     </div>
     <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
       <div class="rowline" data-anim style="grid-template-columns:14rem 1fr; border-color:rgba(127,127,127,.2)">
@@ -910,30 +980,30 @@ python s04_hooks/code.py
       </div>
       <div class="rowline" data-anim style="grid-template-columns:14rem 1fr; border-color:rgba(127,127,127,.2)">
         <div class="k" style="font-size:1.1vw">② 建文件</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">建完之后，PostToolUse 该出场了。它只在输出超过 10 万字符时才吭声——你可以把阈值改成 10 再跑一次，感受更明显。</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">工具执行完就会触发 PostToolUse。它只在输出超过 10 万字符时打印提醒。想看到提醒，可以把阈值调低再试一次。</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:14rem 1fr; border-color:rgba(127,127,127,.2)">
-        <div class="k" style="font-size:1.1vw">③ 删 /tmp</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">bash 加 rm，会撞上权限钩子。看清楚它被拦下的样子——然后留意下一页的问题。</div>
+        <div class="k" style="font-size:1.1vw">③ 删测试文件</div>
+        <div class="v" style="font-size:max(13px,1.05vw)">看看权限回调有没有拦下这次 bash 调用。</div>
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>clone → run → 三连试</div>
+    <div>启动 s04 后依次测试</div>
     <div>第 4 讲</div>
   </div>
 </section>
 
-<!-- ========== S18 破案 ========== -->
+<!-- ========== S20 破案 ========== -->
 <section class="slide dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 4 讲</div>
-    <div>18 / 24</div>
+    <div>20 / 26</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
       <div class="kicker" data-anim>现在问你一个问题</div>
-      <h2 class="h-md" data-anim>刚才 rm 被拦下来了——是谁拦的？</h2>
+      <h2 class="h-md" data-anim>刚才是哪段代码拦下了 rm？</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 两个候选答案：</span>
 <span class="cmt"># A. 循环里某处硬编码的 if</span>
 <span class="cmt"># B. permission_hook 返回了非 None</span>
@@ -947,34 +1017,34 @@ python s04_hooks/code.py
     </div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">答案是 B，而且是"证明"不是"相信"</div>
-        <div class="d">循环里只有 trigger_hooks，<span class="hi">根本不存在一个能拦 rm 的 if</span>。注销注册，行为就消失——这只有"挂在外面"才做得到。</div>
+        <div class="t" style="font-size:1.5vw">看注册前后的结果</div>
+        <div class="d">循环根据 trigger_hooks 的结果决定要不要执行工具。<span class="hi">返回拦截原因的是 permission_hook</span>。</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">这个实验顺手送你一件礼物</div>
-        <div class="d">可测试性。想单测权限逻辑？注册它；不想让它捣乱？不注册。<span class="hi">不用 mock 整个循环。</span></div>
+        <div class="t" style="font-size:1.5vw">权限检查可以单独测</div>
+        <div class="d">测试权限逻辑时，可以直接调用 permission_hook，<span class="hi">检查它返回的结果</span>。</div>
       </div>
       <div class="callout" data-anim>
-        课后作业要收这个实验的前后两张截图——先跑着，别关。
+        把两次运行的结果截下来，作业会用到。试完后恢复权限回调的注册。
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>注释一行 → 破案</div>
+    <div>对照两次运行结果</div>
     <div>第 4 讲</div>
   </div>
 </section>
 
-<!-- ========== S19 27个事件 ========== -->
+<!-- ========== S21 27个事件 ========== -->
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 4 讲</div>
-    <div>19 / 24</div>
+    <div>21 / 26</div>
   </div>
   <div class="frame" style="padding-top:5vh">
     <div class="kicker" data-anim>有人会问：四个钩子，够吗？</div>
     <h2 class="h-xl" style="margin-bottom:1vh" data-anim>真实的 Claude Code 有 27 个事件</h2>
-    <p class="lead" style="margin-bottom:2vh" data-anim>我翻过它的源码（coreTypes.ts），事件清单长这样——我们学的 4 个只是冰山一角：</p>
+    <p class="lead" style="margin-bottom:2vh" data-anim>我翻过它的源码（coreTypes.ts），下面按用途列出其中一些事件。</p>
     <div>
       <div class="rowline" data-anim style="grid-template-columns:10rem 1fr">
         <div class="k" style="font-size:1.1vw">工具</div>
@@ -1002,7 +1072,7 @@ python s04_hooks/code.py
       </div>
     </div>
     <div class="callout" style="margin-top:2.5vh" data-anim>
-      不用慌——剩下那 23 个，<span class="hi">全是同一个套路：注册回调、按时机触发</span>。这 4 个学透了，27 个就都会了。
+      看其他事件时，也可以先问两个问题。<span class="hi">它什么时候触发？它允许回调做什么？</span>
     </div>
   </div>
   <div class="foot">
@@ -1011,16 +1081,16 @@ python s04_hooks/code.py
   </div>
 </section>
 
-<!-- ========== S20 返回值控制面板 ========== -->
+<!-- ========== S22 返回值控制面板 ========== -->
 <section class="slide dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 4 讲</div>
-    <div>20 / 24</div>
+    <div>22 / 26</div>
   </div>
   <div class="frame" style="padding-top:5vh">
     <div class="kicker" data-anim>返回值的差距更大</div>
-    <h2 class="h-xl" style="margin-bottom:2vh" data-anim>真实版的返回值，是一张控制面板</h2>
-    <p class="lead" style="margin-bottom:2vh" data-anim>我们用 None / 非 None 两个值打天下；Claude Code 的 HookResult 有 14 个字段，挑五个最有意思的：</p>
+    <h2 class="h-xl" style="margin-bottom:2vh" data-anim>Claude Code 怎么处理 Hook 的返回值？</h2>
+    <p class="lead" style="margin-bottom:2vh" data-anim>教学版只判断返回值是不是 None。这里列出课程参考源码里 HookResult 的五个字段。</p>
     <div>
       <div class="rowline" data-anim style="grid-template-columns:20rem 13rem 1fr">
         <div class="k" style="font-size:1.15vw">permissionBehavior</div>
@@ -1040,16 +1110,16 @@ python s04_hooks/code.py
       <div class="rowline" data-anim style="grid-template-columns:20rem 13rem 1fr">
         <div class="k" style="font-size:1.15vw">blockingError</div>
         <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw);opacity:.65">object</div>
-        <div class="v">报个错塞回对话，让模型自己改</div>
+        <div class="v">把错误信息加到对话里，让模型尝试修正</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:20rem 13rem 1fr">
         <div class="k" style="font-size:1.15vw">preventContinuation</div>
         <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw);opacity:.65">boolean</div>
-        <div class="v">让 Agent 体面地收工，而不是崩溃</div>
+        <div class="v">让 Agent 提前结束</div>
       </div>
     </div>
     <div class="callout" style="margin-top:2.5vh" data-anim>
-      你可以感受一下演化方向：<span class="hi">钩子从"哨兵"长成了"控制面板"</span>——能放行、能改参、能补话、能叫停。
+      写回调时，可以按场景选择返回什么，比如补一段上下文，或者修改工具参数。
     </div>
   </div>
   <div class="foot">
@@ -1058,16 +1128,16 @@ python s04_hooks/code.py
   </div>
 </section>
 
-<!-- ========== S21 两条生产机制 ========== -->
+<!-- ========== S23 两条生产机制 ========== -->
 <section class="slide dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 4 讲</div>
-    <div>21 / 24</div>
+    <div>23 / 26</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>最后两条，教学版没有、生产必须有</div>
-      <h2 class="h-md" data-anim>钩子不是最高法院</h2>
+      <div class="kicker" data-anim>正式实现里的两项保护</div>
+      <h2 class="h-md" data-anim>权限规则和 Stop 的重复触发</h2>
       <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># ① settings.json 拥有最终否决权</span>
 <span class="cmt">#（toolHooks.ts 325-331 行）</span>
 <span class="cmt"># 钩子返回 allow 之后，还会再查一遍</span>
@@ -1082,38 +1152,38 @@ python s04_hooks/code.py
     </div>
     <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">为什么①不能省</div>
-        <div class="d">教学版里钩子说了算。想象一个被污染的钩子放行了 rm——<span class="hi">没有第二道关卡，直接出事</span>。所以真实系统永远留一层不归钩子管的底线。</div>
+        <div class="t" style="font-size:1.5vw">放行后还要检查权限配置</div>
+        <div class="d">即使回调返回 allow，<span class="hi">settings.json 里的规则仍然可以拒绝执行或要求确认</span>。</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">为什么②不能省</div>
-        <div class="d">教学版的 Stop 续跑很乖。但"自纠→报错→再自纠"的回环一旦发生，<span class="hi">烧的是真金白银的 token</span>。标志位保护是标准解法。</div>
+        <div class="t" style="font-size:1.5vw">避免反复触发 Stop</div>
+        <div class="d">如果模型每次修正后都被 Stop 要求再跑一轮，循环就可能一直持续下去。<span class="hi">stopHookActive 用来标记这轮是由 Stop 触发的</span>。</div>
       </div>
       <div class="callout" data-anim>
-        所以别直接把教学版搬去生产——<span class="hi">这两条就是简化清单里最危险的两项。</span>
+        教学示例省略了这两项保护。
       </div>
     </div>
   </div>
   <div class="foot">
-    <div>底线设计 × 防回环</div>
+    <div>权限配置 · 避免重复触发</div>
     <div>第 4 讲</div>
   </div>
 </section>
 
-<!-- ========== S22 收尾 ========== -->
+<!-- ========== S24 收尾 ========== -->
 <section class="slide hero light" data-animate="quote">
   <div class="chrome">
     <div>Agent 开发课 · 第 4 讲</div>
-    <div>22 / 24</div>
+    <div>24 / 26</div>
   </div>
   <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:78vh">
-    <div class="kicker" data-anim>今天的课，一句话带走</div>
+    <div class="kicker" data-anim>回顾 Hooks</div>
     <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:4.4vw; line-height:1.25; letter-spacing:-.01em; max-width:80vw">
-      <span data-anim="line" style="display:block">想加行为，去注册一个回调，</span>
-      <span data-anim="line" style="display:block">而不是去改那个循环。</span>
+      <span data-anim="line" style="display:block">运行到关键节点，</span>
+      <span data-anim="line" style="display:block">框架就执行你注册的逻辑。</span>
     </blockquote>
     <div class="meta-row" data-anim style="max-width:80vw">
-      <span class="badge">教学版故意简化了：27 事件砍到 4</span><span class="badge">14 字段砍到 None/非None</span><span class="badge">去掉了 settings 层和防回环</span>
+      <span class="badge">教学版演示 4 个事件</span><span class="badge">用 None 判断是否干预</span><span class="badge">省略权限配置和重复触发保护</span>
     </div>
     <p class="lead" style="max-width:60vw; opacity:.65" data-anim>
       顺带一提：你主线课里每次调用能进 LangSmith 面板，底层就是这个思路——框架替你挂好了钩子。下一讲 s05，我们解决另一个问题：遇到复杂任务，Agent 能不能先列个清单再动手。
@@ -1125,11 +1195,11 @@ python s04_hooks/code.py
   </div>
 </section>
 
-<!-- ========== S23 作业 ========== -->
+<!-- ========== S25 作业 ========== -->
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 4 讲</div>
-    <div>23 / 24</div>
+    <div>25 / 26</div>
   </div>
   <div class="frame" style="padding-top:5vh">
     <div class="kicker" data-anim>最后留五个作业，大约 45 分钟</div>
@@ -1137,32 +1207,32 @@ python s04_hooks/code.py
     <div style="margin-top:3.5vh; display:flex; flex-direction:column">
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">1</div>
-        <div class="v">【选择 · 送分题】PreToolUse 的钩子返回了非 None，接下来会发生什么？</div>
+        <div class="v">【选择】PreToolUse 的钩子返回了非 None，接下来会发生什么？</div>
         <div class="qtag">选择</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">2</div>
-        <div class="v">【简答】四个钩子各自什么时候触发、适合干什么？"循环只调 trigger_hooks"这句话，为什么是整套设计的题眼？</div>
+        <div class="v">【简答】四个钩子各自什么时候触发、适合干什么？把具体逻辑放进回调后，给 Agent 加功能时有什么变化？</div>
         <div class="qtag">简答</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">3</div>
-        <div class="v">【简答】"钩子返回 allow 也会被 settings.json 拦下"——这条规则为什么一条都不能省？教学版省掉它，省出了什么风险？</div>
+        <div class="v">【简答】钩子返回 allow 后，仍要检查 settings.json。为什么还需要这条规则？教学版省略它之后有什么风险？</div>
         <div class="qtag">简答</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">4</div>
-        <div class="v">【实操】跑通 s04 的三个试玩。交作业时我要两张截图：注销 permission_hook 前后 rm 的不同下场；以及退出时那行"Stop: 用了 N 次工具调用"。</div>
+        <div class="v">【实操】跑一遍 s04 的三个示例。截图对比启用和停用 permission_hook 时测试文件的删除结果，并记录退出时的 Stop 日志。</div>
         <div class="qtag">实操</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">5</div>
-        <div class="v">【思考】看看你手头的项目：哪个函数正在长成"谁都不敢碰的主函数"？挑三件塞在它里面的杂事——日志、埋点、发通知都行——说说各该挂在哪个钩子上。</div>
+        <div class="v">【思考】看看你手头的项目：找一个同时处理好几件事的函数。从里面挑三项逻辑，比如日志、埋点和通知，说说它们可以在哪个事件触发时执行。</div>
         <div class="qtag">思考</div>
       </div>
     </div>
     <div class="callout" style="margin-top:3vh; max-width:70vw" data-anim>
-      卡住了就把报错和 traceback 贴到课程群，<span class="hi">别一个人闷半小时。</span>
+      卡住的话，可以把报错、traceback 和运行的命令一起贴到课程群。
     </div>
   </div>
   <div class="foot">
@@ -1171,17 +1241,17 @@ python s04_hooks/code.py
   </div>
 </section>
 
-<!-- ========== S24 结尾预告 ========== -->
+<!-- ========== S26 结尾预告 ========== -->
 <section class="slide hero dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 4 讲</div>
-    <div>24 / 24</div>
+    <div>26 / 26</div>
   </div>
   <div class="frame" style="display:grid; gap:4.5vh; align-content:center; min-height:80vh">
     <div class="kicker" data-anim>下一讲 · s05</div>
     <h1 class="h-hero" style="font-size:8vw" data-anim>先列清单，再动手</h1>
     <p class="lead" style="max-width:58vw" data-anim>
-      Agent 现在能安全地执行操作了。但你让它"重构这个模块"，它还是闷头就改。下一讲 TodoWrite：给 Agent 一个规划工具，复杂任务先拆单。
+      Agent 现在能安全地执行操作了。不过，你让它重构一个模块时，它可能直接开始改代码。下一讲我们用 TodoWrite，让 Agent 先把复杂任务拆成几步，再一项项做。
     </p>
   </div>
   <div class="foot">

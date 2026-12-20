@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>第6讲 · Subagent：大活派出去，只带结论回来 · Agent 开发课</title>
+<title>第6讲 · Subagent：子代理查资料，主代理改文档 · Agent 开发课</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
@@ -235,6 +235,45 @@
     .pipeline{grid-template-columns:repeat(2,1fr)}
     .grid-2-7-5,.grid-2-6-6,.grid-2-8-4{grid-template-columns:1fr}
   }
+
+  .lesson{justify-content:center;gap:4.5vh}
+  .lesson h2{font:700 min(4.1vw,8vh)/1.23 var(--serif-zh)}
+  .lesson h1{font:700 min(8vw,14vh)/1.12 var(--serif-en)}
+  .lesson .kicker{margin-bottom:1.7vh}
+  .lesson p,.lesson li{font:400 min(1.65vw,3.35vh)/1.65 var(--sans-zh)}
+  .lesson .question{font:500 min(1.95vw,3.8vh)/1.5 var(--serif-zh)}
+  .lesson code,.lesson pre,.lesson button{font-family:var(--mono)}
+  .lesson pre{padding:2.4vh 1.7vw;background:var(--ink);color:var(--paper);font-size:min(1.32vw,2.68vh);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+  .dark .lesson pre{background:#152e50}
+  .lesson .duo{display:grid;grid-template-columns:1fr 1fr;gap:4vw;align-items:center}
+  .lesson .duo>*{min-width:0}
+  .lesson .note{padding-left:2vw;border-left:3px solid currentColor;font:500 min(2vw,4vh)/1.65 var(--serif-zh)}
+  .lesson h3{font:600 min(1.8vw,3.65vh)/1.35 var(--serif-zh);margin-bottom:1.6vh}
+  .lesson .line{display:grid;grid-template-columns:25% 1fr;gap:2vw;padding:2.3vh 0;border-top:1px solid #8694a766;align-items:baseline}
+  .lesson .line h3{margin:0}
+  .lesson.loop-diagram{display:grid;grid-template-columns:1fr 1.25fr;align-items:center;gap:3vw}
+  .loop-diagram img{width:100%;height:78vh;object-fit:contain;mix-blend-mode:multiply}
+  .loop-diagram h2{font-size:min(3.5vw,6.7vh)}
+  .loop-diagram p{margin-top:3vh}
+  @media(max-aspect-ratio:1/1){
+    .lesson.loop-diagram{grid-template-columns:1fr;align-content:center}
+    .loop-diagram img{height:46vh}
+    .loop-diagram p{margin-top:1.3vh}
+  }
+  .lesson .controls{display:flex;gap:1vw}
+  .lesson button{border:1px solid #8694a799;padding:1vh 1.3vw;font-size:min(1.35vw,2.8vh);background:transparent;color:inherit;cursor:pointer}
+  .lesson button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+  .lesson .trace pre{height:27vh;line-height:1.4;padding:1.8vh 1.4vw;font-size:min(1.25vw,2.5vh)}
+  @media(max-aspect-ratio:1/1){
+    .lesson{gap:2.5vh;overflow-y:auto;justify-content:safe center}
+    .lesson .duo{grid-template-columns:1fr;gap:2vh}
+    .lesson h2{font-size:6vw}
+    .lesson p,.lesson li,.lesson .question,.lesson .note,.lesson h3{font-size:3.6vw}
+    .lesson pre,.lesson .trace pre,.lesson button{font-size:2.9vw}
+    .lesson .trace pre{height:auto;min-height:13vh}
+    .lesson .controls{flex-wrap:wrap}
+    #nav{gap:6px}
+  }
 </style>
 </head>
 <body>
@@ -245,990 +284,331 @@
 
 <div id="deck">
 
-<!-- ========== S1 封面 ========== -->
-<section class="slide hero dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 6 讲</div>
-    <div>01 / 25</div>
-  </div>
-  <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>第 6 讲 · 50 分钟</div>
-    <h1 class="h-hero" data-anim>Subagent</h1>
-    <h2 class="h-sub" data-anim>大活派出去，只带结论回来</h2>
-    <p class="lead" style="max-width:62vw" data-anim>
-      上一讲的清单管的是一条线上的事。任务一大，探索过程、大文件内容全堆进主上下文，真正要紧的东西反被挤出去了。今天开一个全新的循环去干脏活——干完，只把结论带回来。
-    </p>
-  </div>
-  <div class="foot">
-    <div>承接第 5 讲的 TodoWrite</div>
-    <div>第 6 讲</div>
-  </div>
-</section>
-
-<!-- ========== S2 课程地图 ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 6 讲</div>
-    <div>02 / 25</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>先看看我们走到哪了</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>这门课一共二十讲</h2>
-    <p class="lead" style="margin-bottom:2.5vh" data-anim>前五讲我们搭好了循环、加齐了工具、上了权限闸、装了钩子，还让它学会列清单。今天解决清单管不了的那件事：上下文被过程细节淹掉。</p>
-    <div class="grid-2-6-6" style="gap:2vh 3vw">
-      <div data-anim>
-        <div class="code-cap">工具与执行 · 规划与协作</div>
-        <div class="codeblk" style="border-left-color:rgba(127,127,127,.4)">s01 The Agent Loop      <span class="cmt">已学</span>
-s02 Tool Use            <span class="cmt">已学</span>
-s03 Permission          <span class="cmt">已学</span>
-s04 Hooks               <span class="cmt">已学</span>
-s05 TodoWrite           <span class="cmt">已学</span>
-s06 Subagent            <span class="kw">← 今天</span>
-s07 Skills              <span class="cmt">下一讲</span>
-s10 System Prompt
-s11 Error Recovery</div>
-      </div>
-      <div style="display:flex; flex-direction:column; gap:1.2vh; font-family:var(--mono); font-size:max(11px,.85vw); opacity:.75">
-        <div data-anim style="opacity:.9; font-weight:600">记忆管理</div>
-        <div data-anim>s08 Context Compact · s09 Memory</div>
-        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">并发</div>
-        <div data-anim>s13 Background Tasks · s14 Cron Scheduler</div>
-        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">多智能体平台</div>
-        <div data-anim>s12 Task System · s15 Agent Teams</div>
-        <div data-anim>s16 Team Protocols · s17 Autonomous Agents</div>
-        <div data-anim>s18 Worktree Isolation · s19 MCP Tools</div>
-        <div data-anim>s20 Comprehensive Agent Turn</div>
-      </div>
-    </div>
-    <div class="callout" style="margin-top:3vh; max-width:70vw" data-anim>
-      老规矩，代码接着上一讲写——<span class="hi">先把 s05 的 code.py 跑通再往下。</span>
-    </div>
-  </div>
-  <div class="foot">
-    <div>二十讲的第 6 讲</div>
-    <div>课程地图</div>
-  </div>
-</section>
-
-<!-- ========== S3 上一讲回顾 ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 6 讲</div>
-    <div>03 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>s05 结束时的状态</div>
-      <h2 class="h-md" data-anim>会规划了，但只有一个上下文</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># s05 之后的 Agent，手上有 6 个工具：</span>
-TOOLS = [bash, read_file, write_file,
-         edit_file, glob, todo_write]
-
-<span class="cmt"># 但一切都发生在同一个 messages[] 里：</span>
-messages.append(模型回复)
-messages.append(工具结果)   <span class="cmt"># ← 全部留下</span>
-messages.append(探索过程)   <span class="cmt"># ← 全部留下</span></div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">清单管的是一条线上的事</div>
-        <div class="d">todo_write 把步骤钉进上下文，提醒它别跑偏——可提醒和步骤，也都堆在同一条消息列表里。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">探索性的活没法轻装上阵</div>
-        <div class="d">想搞清楚"测试框架用的哪个"，得一个个 read、一轮轮 grep——每一步的工具结果都留在主上下文里，<span class="hi">赶都赶不走</span>。</div>
-      </div>
-      <div class="callout" data-anim>
-        上一讲结尾那句话再念一遍：清单能提醒它别跑偏，<span class="hi">管不了上下文本身被塞满</span>。
-      </div>
-    </div>
-  </div>
-  <div class="foot">
-    <div>上讲 · s05 TodoWrite</div>
-    <div>第 6 讲</div>
-  </div>
-</section>
-
-<!-- ========== S4 问题引入 ========== -->
+<!-- S1 · Subagent -->
 <section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 6 讲</div>
-    <div>04 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>问题在哪</div>
-      <h2 class="h-md" data-anim>主上下文既是工作台，也是垃圾场</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="out">你：</span>帮我修掉 login 链路上的这个 bug
-
-<span class="cmt"># 它开始干活：</span>
-read auth.py         <span class="cmt">← 留在上下文</span>
-read session.py      <span class="cmt">← 留在上下文</span>
-grep "verify_token"  <span class="cmt">← 留在上下文</span>
-read token.py        <span class="cmt">← 留在上下文</span>
-… 追了 30 个文件、来回 60 轮
-messages：120 条
-
-<span class="cmt"># 其中真正跟"怎么修"有关的，没几条</span></div>
+  <div class="chrome"><div>Agent 开发课 · 第 6 讲</div><div>01 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">第 6 讲 · 50 分钟</div>
+      <h1>Subagent</h1>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">过程细节把要紧的挤出去</div>
-        <div class="d">上下文窗口就那么大，中间过程每一条都占位置。真正值钱的报错栈、关键分支，被一堆<span class="hi">"看了又没用上"的文件内容往外挤</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">挤出去，生成就变差</div>
-        <div class="d">该参考的材料不在上下文里了，生成就只能往剩下的内容上靠——越往后越"健忘"，<span class="hi">连最初要修什么都记不全</span>。</div>
-      </div>
-      <div class="callout" data-anim>
-        不是模型变笨了——是工作台上堆满了杂物，<span class="hi">真正要用的找不着了</span>。
-      </div>
-    </div>
+    <p class="h-sub" data-anim style="font:600 3.2vw/1.4 var(--serif-zh)">子代理查资料，主代理改文档</p>
+    <p class="question" data-anim>把查资料的工作交给另一个 Agent，让它把结论和出处带回来。</p>
   </div>
-  <div class="foot">
-    <div>过程淹掉结论</div>
-    <div>第 6 讲</div>
-  </div>
+  <div class="foot"><div>Subagent · 第 6 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S5 解决思路 ========== -->
+<!-- S2 · 找一行命令，读了 300 行配置 -->
 <section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 6 讲</div>
-    <div>05 / 25</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>解法朴素得让你想笑</div>
-    <h2 class="h-xl" style="margin-bottom:1.5vh" data-anim>开个新循环，只带结论回来</h2>
-    <div class="grid-2-6-6" style="margin-top:2vh">
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">HUMAN</div>
-        <div class="t" style="font-size:1.7vw">人就是这么干的</div>
-        <div class="d">你追一条复杂调用链，也会开个新终端——翻文件、翻记录，翻完把结论记下来，关掉窗口回原终端接着干。脏东西全留在那间"新终端"里。</div>
+  <div class="chrome"><div>Agent 开发课 · 第 6 讲</div><div>02 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">课堂案例 · 假设工具返回了整个文件</div>
+      <h2>只想改一行文档，Agent 却读了 300 行配置</h2>
+    </div>
+    <div class="duo" data-anim>
+      <div>
+        <h3>用户的要求</h3>
+        <p class="note">“README 里的测试命令过时了。<br>帮我查一下项目自动跑测试时用的命令，更新到文档里。”</p>
       </div>
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">AGENT</div>
-        <div class="t" style="font-size:1.7vw">Agent 也这么干</div>
-        <div class="d">调 task 工具 → spawn 一个子 Agent，全新 messages[]、跑自己的循环 → 干完只回传最后一段文本结论 → 中间过程全部丢弃；写过的文件、跑过的命令这些副作用，留在工作目录。</div>
+      <div>
+        <h3>工具返回的配置文件（节选）</h3>
+        <pre>  1   name: CI
+  2   on: push
+      …
+186       - run: uv run pytest -q
+      …
+300         path: coverage.xml</pre>
       </div>
     </div>
-    <div class="callout" style="margin-top:4vh" data-anim>
-      一句话：<span class="hi">脏活在子上下文里干，干净的主上下文只收结论</span>。
-    </div>
+    <p class="question" data-anim>改文档只需要第 186 行。下一轮调用模型时，整份配置还在对话里。</p>
   </div>
-  <div class="foot">
-    <div>上下文隔离</div>
-    <div>第 6 讲</div>
-  </div>
+  <div class="foot"><div>Subagent · 第 6 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S6 幕封：来看实现 ========== -->
-<section class="slide hero dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 6 讲</div>
-    <div>06 / 25</div>
-  </div>
-  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>思路讲完了</div>
-    <h1 class="h-hero" style="font-size:8.5vw" data-anim>来看实现</h1>
-    <p class="lead" style="max-width:55vw" data-anim>一个 task 工具、一个 spawn 函数、一个独立循环。先看它怎么注册，再看子代理那边发生了什么。</p>
-  </div>
-  <div class="foot">
-    <div>实现部分</div>
-    <div>第 6 讲</div>
-  </div>
-</section>
-
-<!-- ========== S7 task 工具注册 ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 6 讲</div>
-    <div>07 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>先写菜单</div>
-      <h2 class="h-md" data-anim>新增 task 工具，老位置老套路</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim>TOOLS = [
-    bash, read_file, write_file,
-    edit_file, glob, todo_write,
-    <span class="cmt"># s06 新增 ↓</span>
-    {<span class="str">"name"</span>: <span class="str">"task"</span>,
-     <span class="str">"description"</span>: <span class="str">"Launch a subagent
-      to handle a complex subtask.
-      Returns only the final
-      conclusion."</span>,
-     <span class="str">"input_schema"</span>: {
-         <span class="str">"type"</span>: <span class="str">"object"</span>,
-         <span class="str">"properties"</span>: {
-             <span class="str">"description"</span>: {
-                 <span class="str">"type"</span>: <span class="str">"string"</span>}},
-         <span class="str">"required"</span>:
-             [<span class="str">"description"</span>]}},
-]
-
-TOOL_HANDLERS[<span class="str">"task"</span>] = spawn_subagent</div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">菜单加一条，通讯录加一行</div>
-        <div class="d">第 2 讲的套路原样复用。task 的说明进了上下文，模型才知道"复杂的子任务可以派出去"——<span class="hi">说明书写得越清楚，它派得越果断</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">参数就一个 description</div>
-        <div class="d">你要子代理干什么，一段话讲清楚。它是从零开始的——<span class="hi">主上下文里的背景它一条都看不见</span>，话讲不全它就干不好。</div>
-      </div>
-      <div class="callout" data-anim>
-        dispatch 一行没改——TOOL_HANDLERS[block.name]，<span class="hi">task 和 bash 在主循环眼里一视同仁</span>。
-      </div>
-    </div>
-  </div>
-  <div class="foot">
-    <div>菜单 + 通讯录</div>
-    <div>第 6 讲</div>
-  </div>
-</section>
-
-<!-- ========== S8 spawn 本质 ========== -->
+<!-- S3 · 让子代理在自己的对话里查资料 -->
 <section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 6 讲</div>
-    <div>08 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>核心 · spawn 的本质</div>
-      <h2 class="h-md" data-anim>再跑一个 Agent，就这么回事</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> spawn_subagent(description) -&gt; <span class="kw">str</span>:
-    <span class="cmt"># 子 Agent 的工具：基础五个，没有 task</span>
-    sub_tools = [
-        {<span class="str">"name"</span>: <span class="str">"bash"</span>, ...},
-        {<span class="str">"name"</span>: <span class="str">"read_file"</span>, ...},
-        {<span class="str">"name"</span>: <span class="str">"write_file"</span>, ...},
-        {<span class="str">"name"</span>: <span class="str">"edit_file"</span>, ...},
-        {<span class="str">"name"</span>: <span class="str">"glob"</span>, ...},
-    ]
-    <span class="cmt"># 全新 messages[]，只带一句任务描述</span>
-    messages = [
-        {<span class="str">"role"</span>: <span class="str">"user"</span>,
-         <span class="str">"content"</span>: description}
-    ]</div>
+  <div class="chrome"><div>Agent 开发课 · 第 6 讲</div><div>03 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">Subagent · 子代理</div>
+      <h2>让子代理在自己的对话里查资料</h2>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">spawn 的本质就是再跑一遍 s01</div>
-        <div class="d">子代理有自己的工具清单、消息列表、循环——和第 1 讲那个最小 Agent 一模一样，<span class="hi">只是活在 task 调用的栈帧里</span>。</div>
+    <div class="duo" data-anim>
+      <div>
+        <h3>主代理自己查</h3>
+        <pre>主代理  读取配置文件
+工具    返回 300 行配置
+主代理  从中找到命令，修改 README</pre>
       </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">全新 messages[] 是题眼</div>
-        <div class="d">主上下文的任何一条都不带进去。子代理看到的第一句话就是 description——<span class="hi">所以派活的人必须把话讲全</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">没有 task，禁止递归</div>
-        <div class="d">清单里故意不放 task——不然子代理再 spawn 子代理，一层套一层，<span class="hi">没底</span>。</div>
-      </div>
-      <div class="callout" data-anim>
-        上下文隔离不是什么高级特性——<span class="hi">就是一个新列表</span>。
+      <div>
+        <h3>主代理请子代理查</h3>
+        <pre>主代理  请查出测试命令和出处
+子代理  返回命令、文件名和行号
+主代理  根据结果修改 README</pre>
       </div>
     </div>
+    <p class="question" data-anim>两种做法都读了 300 行。交给子代理后，文件全文留在子代理的对话里。</p>
   </div>
-  <div class="foot">
-    <div>def spawn_subagent</div>
-    <div>第 6 讲</div>
-  </div>
+  <div class="foot"><div>Subagent · 第 6 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S9 子代理循环 ========== -->
+<!-- S4 · 子代理要带回哪些信息？ -->
+<section class="slide light">
+  <div class="chrome"><div>Agent 开发课 · 第 6 讲</div><div>04 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">任务交接 · CI 指项目的持续集成流程</div>
+      <h2>子代理只说“用 pytest”，够吗？</h2>
+    </div>
+    <div class="duo" data-anim>
+      <div>
+        <h3>主代理交代任务</h3>
+        <p class="note">“只读检查 CI 配置，找出完整的测试命令。保留所有参数，告诉我在哪儿找到的。”</p>
+      </div>
+      <div>
+        <h3>子代理返回调查结果</h3>
+        <pre>命令  uv run pytest -q
+出处  .github/workflows/ci.yml 第 186 行
+位置  test 作业的 run 步骤
+说明  仅查看了配置，未运行测试</pre>
+      </div>
+    </div>
+    <p class="question" data-anim>有了完整命令，主代理就能保留 <code>-q</code> 参数。需要复核时，还能直接找到原文。</p>
+  </div>
+  <div class="foot"><div>Subagent · 第 6 讲</div><div>50 分钟</div></div>
+</section>
+
+<!-- S5 · 子代理能看到之前的对话吗？ -->
 <section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 6 讲</div>
-    <div>09 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>子代理那边</div>
-      <h2 class="h-md" data-anim>一个循环，30 轮封顶</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">for</span> _ <span class="kw">in</span> range(<span class="str">30</span>):   <span class="cmt"># 安全上限</span>
-    response = client.messages.create(
-        model=MODEL,
-        system=SUB_SYSTEM,  <span class="cmt"># 独立系统提示</span>
-        messages=messages,
-        tools=sub_tools,
-        max_tokens=<span class="str">8000</span>,
-    )
-    messages.append(
-        {<span class="str">"role"</span>: <span class="str">"assistant"</span>,
-         <span class="str">"content"</span>: response.content})
-    <span class="kw">if</span> response.stop_reason != <span class="str">"tool_use"</span>:
-        <span class="kw">break</span>  <span class="cmt"># 干完了，跳出</span>
-    <span class="cmt"># …执行工具、回填结果（下一页）</span></div>
+  <div class="chrome"><div>Agent 开发课 · 第 6 讲</div><div>05 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">任务描述 · description</div>
+      <h2>子代理能看到之前的对话吗？</h2>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">和主循环长得一模一样</div>
-        <div class="d">create → 追加回复 → 看停止原因 → 执行工具 → 回填。s01 的骨架原样再搭一遍——<span class="hi">子代理不是新物种，就是个上下文更干净的小 Agent</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">SUB_SYSTEM 是它唯一的世界观</div>
-        <div class="d">主 Agent 的系统提示它看不见。子代理拿到独立提示，写明"直接完成任务，不要再委派"——<span class="hi">提示进了上下文，生成就往它靠</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">30 轮是保险丝</div>
-        <div class="d">任务本身有问题、子代理原地打转时，30 轮一到强制收工——<span class="hi">亏也亏得有底</span>。</div>
-      </div>
-      <div class="callout" data-anim>
-        循环每多转一圈，子上下文就多长一截——<span class="hi">主上下文对此毫无感知</span>。
-      </div>
-    </div>
+    <div class="duo" data-anim><div><h3>试着只发这一句</h3><p class="note">“按刚才说的查一下，<br>把结果告诉我。”</p></div><div><h3>子代理收到的第一条消息</h3><pre>messages = [{
+    "role": "user",
+    "content": description
+}]</pre></div></div>
+    <p class="question" data-anim>本例中，子代理看不到主对话。主代理得把调查目标、可用范围和返回要求写进 description。</p>
   </div>
-  <div class="foot">
-    <div>range(30)</div>
-    <div>第 6 讲</div>
-  </div>
+  <div class="foot"><div>Subagent · 第 6 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S10 子循环工具执行 ========== -->
+<!-- S6 · 主代理怎样发出一次委派？ -->
 <section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 6 讲</div>
-    <div>10 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>别漏了这个细节</div>
-      <h2 class="h-md" data-anim>子代理调工具，hook 照样要过</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim>results = []
-<span class="kw">for</span> block <span class="kw">in</span> response.content:
-    <span class="kw">if</span> block.type == <span class="str">"tool_use"</span>:
-        blocked = trigger_hooks(
-            <span class="str">"PreToolUse"</span>, block)
-        <span class="kw">if</span> blocked:
-            results.append({...,
-                <span class="str">"content"</span>: str(blocked)})
-            <span class="kw">continue</span>
-        handler = SUB_HANDLERS.get(
-            block.name)
-        output = handler(**block.input) \
-            <span class="kw">if</span> handler <span class="kw">else</span> <span class="str">"Unknown"</span>
-        trigger_hooks(<span class="str">"PostToolUse"</span>,
-                      block, output)
-        results.append({...,
-            <span class="str">"content"</span>: output})
-messages.append({<span class="str">"role"</span>: <span class="str">"user"</span>,
-    <span class="str">"content"</span>: results})</div>
+  <div class="chrome"><div>Agent 开发课 · 第 6 讲</div><div>06 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">工具注册 · Python 示意</div>
+      <h2>主代理怎样发出一次委派？</h2>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">安全策略不因隔离而跳过</div>
-        <div class="d">上下文是新的，权限是老规矩。子代理要跑危险命令、要写出目录，PreToolUse hook 照样拦——<span class="hi">第 4 讲装的那道闸，对子代理一样有效</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">SUB_HANDLERS：第二张通讯录</div>
-        <div class="d">dispatch 还是查表，查的是子代理自己的表。名字对不上回 "Unknown"——<span class="hi">工具先如实，模型才能如实</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">回填和主循环同款</div>
-        <div class="d">results 包成 user 消息回填，靠 tool_use_id 对号——<span class="hi">第 1 讲讲过的回执，子循环里一个字没变</span>。</div>
-      </div>
-      <div class="callout" data-anim>
-        <span class="hi">隔离的是上下文，不隔离的是安全。</span>
-      </div>
-    </div>
+    <div class="duo" data-anim><div><pre>TOOL_HANDLERS["task"] = spawn_subagent
+
+# 模型请求调用 task 时传入的参数
+{
+  "description": "只读检查 CI 配置，返回测试命令、文件路径和作业名。找不到就说明缺什么。"
+}</pre></div><div><h3>模型选择工具</h3><p>在 TOOLS 里声明 task，要求传入字符串 description。</p><br><h3>程序执行委派</h3><p>主循环按工具名查表，把参数交给 spawn_subagent。</p></div></div>
+    <p class="question" data-anim>模型提出任务，主循环调用 <code>spawn_subagent(description)</code> 启动子代理。</p>
   </div>
-  <div class="foot">
-    <div>PreToolUse 照过</div>
-    <div>第 6 讲</div>
-  </div>
+  <div class="foot"><div>Subagent · 第 6 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S11 结果回传 ========== -->
+<!-- S7 · 主代理如何调用子代理？ -->
+<section class="slide light">
+  <div class="chrome"><div>Agent 开发课 · 第 6 讲</div><div>07 / 17</div></div>
+  <div class="frame lesson loop-diagram">
+    <div>
+      <div class="kicker" data-anim>执行流程 · 同步调用</div>
+      <h2 data-anim>主代理如何调用子代理？</h2>
+      <p data-anim><strong>① 查命令，走左边的 task</strong><br>子代理在独立对话里读取 CI 配置。主代理等待它返回命令和出处。</p>
+      <p data-anim><strong>② 改文档，走右边的 other</strong><br>主代理拿到结论后，下一轮调用 <code>edit_file</code> 更新 README。</p>
+      <p data-anim><strong>③ 两条路径都回到 Append Result</strong><br>主代理把工具结果加入对话，再决定下一步操作或回复用户。</p>
+    </div>
+    <img src="assets/s06-subagent-loop.png" alt="主代理收到用户输入后，可直接输出、调用普通工具，或通过 task 启动使用独立消息列表的子代理。子循环最多运行 30 轮，只返回摘要。两条工具路径都把结果追加到主对话，再次调用主模型。">
+  </div>
+  <div class="foot"><div>Subagent · 第 6 讲</div><div>50 分钟</div></div>
+</section>
+
+<!-- S8 · 同一个模型，两份消息历史 -->
 <section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 6 讲</div>
-    <div>11 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>干完之后</div>
-      <h2 class="h-md" data-anim>只带结论回来，过程全部丢弃</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim>    <span class="cmt"># 循环结束（干完，或 30 轮到顶）</span>
-
-<span class="cmt"># 只取最后一条消息里的文本</span>
-<span class="kw">return</span> extract_text(
-    messages[-1][<span class="str">"content"</span>])
-
-<span class="cmt"># 回到主循环，它就是一条 tool_result：</span>
-[tool_use] task
-  description: <span class="str">"搞清楚测试框架用的哪个"</span>
-[tool_result] <span class="str">"项目用 pytest，
-  配置在 pyproject.toml"</span>
-
-<span class="cmt"># 子代理那一百多条中间过程——</span>
-<span class="cmt"># 没有回主上下文，等着被回收</span></div>
+  <div class="chrome"><div>Agent 开发课 · 第 6 讲</div><div>08 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">子循环 · 简化伪代码</div>
+      <h2>同一个模型，两份消息历史</h2>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">回传的是一段话，不是列表</div>
-        <div class="d">extract_text 只抽最后的文本结论。主上下文因此只多一条 tool_result——<span class="hi">"只带结论回来"的字面意思</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">上下文丢了，副作用还在</div>
-        <div class="d">messages 列表会被丢弃，但子代理写过的文件、跑过的命令，效果留在工作目录。<span class="hi">它干的是现实世界的活，不是记忆里的活</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">结论质量看最后一段</div>
-        <div class="d">子代理收尾写得乱，主代理接到的就是乱麻——SUB_SYSTEM 让它"给结论、给依据"，<span class="hi">就是为这一刻</span>。</div>
-      </div>
-      <div class="callout" data-anim>
-        主上下文的账本上，这次委派<span class="hi">只占一条 tool_result 的位置</span>。
-      </div>
-    </div>
+    <div class="duo" data-anim><div><pre>def spawn_subagent(description):
+    history = [user(description)]
+    for _ in range(30):
+        reply = ask(MODEL, SUB_SYSTEM,
+                    history, sub_tools)
+        history.append(assistant(reply))
+        if reply.stop_reason == "end_turn":
+            return text(reply) or "未得到结论"
+        if reply.stop_reason != "tool_use":
+            return "调查中断"
+        history.append(run_tools(reply))
+    return "达到轮次上限，调查未完成"</pre></div><div><h3>先看 history</h3><p>每次委派都新建列表。工具结果追加到这份列表，供子代理下一轮使用。</p><br><h3>再看 return</h3><p>正常结束时提取文本。本例给模型最多 30 次调用机会，超限时明确报告未完成。</p></div></div>
+
   </div>
-  <div class="foot">
-    <div>extract_text</div>
-    <div>第 6 讲</div>
-  </div>
+  <div class="foot"><div>Subagent · 第 6 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S12 主代理等待时 ========== -->
+<!-- S9 · 对话各自独立，工作目录仍然共享 -->
 <section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 6 讲</div>
-    <div>12 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>换个视角</div>
-      <h2 class="h-md" data-anim>主代理在等的时候，发生了什么</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="out">你：</span>搞清楚项目用什么测试框架，
-    再把结论写进 NOTES.md
-
-[tool_use] task  description=<span class="str">"..."</span>
-
-  <span class="cmt"># ← 主循环卡在这一行，同步等。</span>
-  <span class="cmt">#   子代理那边：读 pyproject.toml</span>
-  <span class="cmt">#   → 翻 tests/ → 读 conftest.py</span>
-  <span class="cmt">#   →（N 轮）→ 写 NOTES.md → 出结论</span>
-
-[tool_result] <span class="str">"pytest，细节见 NOTES.md"</span>
-
-<span class="cmt"># 主上下文新增：1 条 task 调用</span>
-<span class="cmt">#             + 1 条 tool_result</span></div>
+  <div class="chrome"><div>Agent 开发课 · 第 6 讲</div><div>09 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">工具权限 · 回顾 s04 Hooks</div>
+      <h2>对话各自独立，工作目录仍然共享</h2>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">教学版是同步的</div>
-        <div class="d">发出去就原地等，子代理跑完才继续——简单、顺序可预测。真实 Claude Code 还有异步路子：派出去立刻返回，干完再通知。<span class="hi">这个留给 s13</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">两个上下文，两本账</div>
-        <div class="d">子上下文涨到几十条，主上下文只涨两条。<span class="hi">今天全部的设计，就为了这张账目对比</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">大数据走文件交接</div>
-        <div class="d">子代理写下的 NOTES.md，主代理随时能 read——<span class="hi">重活要传大量内容，落盘比塞在结论里体面</span>。</div>
-      </div>
-      <div class="callout" data-anim>
-        等不可怕，可怕的是等完之后<span class="hi">主上下文被灌了一肚子过程</span>。
-      </div>
-    </div>
+    <div><div class="line" data-anim><h3>消息历史</h3><p>主、子代理各自维护一份。子代理看不到未转交的对话。</p></div><div class="line" data-anim><h3>工作目录</h3><p>本例共用同一目录。子代理修改过的文件，主代理也能读到。</p></div><div class="line" data-anim><h3>可用工具</h3><p>只读调查只开放 <code>glob</code> 和 <code>read_file</code>。注册表也只保留这两项，子代理无法通过 task 再次委派。</p></div></div>
+    <p class="question" data-anim>执行工具前仍调用 PreToolUse。要限制写入，就从可用工具和处理函数中移除写入能力。</p>
   </div>
-  <div class="foot">
-    <div>同步等待</div>
-    <div>第 6 讲</div>
-  </div>
+  <div class="foot"><div>Subagent · 第 6 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S13 变化清单 ========== -->
+<!-- S10 · 调查结论通过 tool_result 回到主对话 -->
 <section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 6 讲</div>
-    <div>13 / 25</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>冷静下来盘一盘</div>
-    <h2 class="h-xl" style="margin-bottom:2.5vh" data-anim>这一讲到底动了什么</h2>
-    <div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
-        <div class="k" style="font-size:1.2vw">工具数量</div>
-        <div class="v" style="opacity:.55">6 个（+todo_write）</div>
-        <div class="v">7 个（+task）</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
-        <div class="k" style="font-size:1.2vw">新函数</div>
-        <div class="v" style="opacity:.55">—</div>
-        <div class="v">spawn_subagent（独立 messages[] + 30 轮上限）</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
-        <div class="k" style="font-size:1.2vw">上下文</div>
-        <div class="v" style="opacity:.55">全部挤在主对话里</div>
-        <div class="v">子代理全新 messages[]，用完即弃</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
-        <div class="k" style="font-size:1.2vw">主循环</div>
-        <div class="v" style="opacity:.55">while True + stop_reason</div>
-        <div class="v">一模一样，一行没改</div>
-      </div>
+  <div class="chrome"><div>Agent 开发课 · 第 6 讲</div><div>10 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">返回值 · 消息对照</div>
+      <h2>调查结论通过 tool_result 回到主对话</h2>
     </div>
-    <div class="callout" style="margin-top:3.5vh" data-anim>
-      一个工具、一个函数、一份用完就扔的上下文——<span class="hi">换来主上下文永远只装结论。</span>
-    </div>
+    <div class="duo" data-anim><div><h3>子代理的 history</h3><pre>用户     查明 CI 测试命令
+工具     glob 找到配置文件
+结果     .github/workflows/ci.yml
+工具     read_file 读取配置
+结果     完整 YAML 内容……
+助手     整理命令与依据</pre></div><div><h3>主代理的 messages（节选）</h3><pre>tool_use     task   id=t1
+             ↓
+tool_result  tool_use_id=t1
+  CI 的 test 作业执行 uv run pytest -q
+  见 .github/workflows/ci.yml
+  未运行测试</pre></div></div>
+    <p class="question" data-anim>左侧的读文件记录留在子对话。右侧用 <code>t1</code> 把返回的结论和原来的委派请求对应起来。</p>
   </div>
-  <div class="foot">
-    <div>s05 → s06</div>
-    <div>第 6 讲</div>
-  </div>
+  <div class="foot"><div>Subagent · 第 6 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S14 幕封：进阶 ========== -->
-<section class="slide hero light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 6 讲</div>
-    <div>14 / 25</div>
-  </div>
-  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>基础款能跑了</div>
-    <h1 class="h-hero" style="font-size:8.5vw" data-anim>进阶三问</h1>
-    <p class="lead" style="max-width:55vw" data-anim>并行怎么开、什么活该派、账怎么算——这三件想明白，委派才算真会用。</p>
-  </div>
-  <div class="foot">
-    <div>进阶部分</div>
-    <div>第 6 讲</div>
-  </div>
-</section>
-
-<!-- ========== S15 并行开多个子代理 ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 6 讲</div>
-    <div>15 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>进阶一</div>
-      <h2 class="h-md" data-anim>一口气派几个，各干各的</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="out">你：</span>把 agents/ 里每个文件读一遍，
-    给我一份"每个文件干嘛"的清单
-
-<span class="cmt"># 模型可能一次返回多个 task：</span>
-[tool_use] task  desc=<span class="str">"总结 loop.py"</span>
-[tool_use] task  desc=<span class="str">"总结 tools.py"</span>
-[tool_use] task  desc=<span class="str">"总结 hooks.py"</span>
-
-<span class="cmt"># 教学版：老实按顺序跑</span>
-<span class="cmt"># 真实 CC：独立子任务并发跑</span>
-
-<span class="cmt"># 前提：三个子任务互不依赖，</span>
-<span class="cmt"># 谁也不用等谁的结果</span></div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">并行的前提是独立</div>
-        <div class="d">三个总结互不看对方产出，才配并行。要是 B 得用 A 的结论，就老实串行——<span class="hi">先派 A，拿到结果再派 B</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">并行省的是墙钟时间</div>
-        <div class="d">三个子代理同时各跑各的循环，总时长约等于最慢那个。<span class="hi">省时间不省 token——三份上下文照样三份开销</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">第 2 讲的切批思想还在</div>
-        <div class="d">安全的并行、危险的串行。task 并发安全性高——各开各的上下文、各写各的文件，<span class="hi">所以 CC 敢把它放进并行批</span>。</div>
-      </div>
-      <div class="callout" data-anim>
-        派活和派普通工具一个理——<span class="hi">独立的派一批，有依赖的排队</span>。
-      </div>
-    </div>
-  </div>
-  <div class="foot">
-    <div>并行 × 独立</div>
-    <div>第 6 讲</div>
-  </div>
-</section>
-
-<!-- ========== S16 什么该委派 ========== -->
+<!-- S11 · 跟踪一次委派，看看谁收到了什么 -->
 <section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 6 讲</div>
-    <div>16 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>进阶二</div>
-      <h2 class="h-md" data-anim>不是所有活都值得派</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 值得派的活</span>
-<span class="str">"读 30 个文件搞清楚调用链"</span>
-                              <span class="cmt">← 探索脏活</span>
-<span class="str">"把这个模块的测试全补上"</span>
-                              <span class="cmt">← 可独立验收</span>
-<span class="str">"调研三种方案的优劣"</span>
-                              <span class="cmt">← 结论一句话</span>
-
-<span class="cmt"># 不值得派的活</span>
-<span class="str">"把这一行改成 print"</span>
-                              <span class="cmt">← 一步的事</span>
-<span class="str">"根据刚才的讨论接着写"</span>
-                              <span class="cmt">← 依赖主上下文</span>
-<span class="str">"问问用户要不要继续"</span>
-                              <span class="cmt">← 要交互</span></div>
+  <div class="chrome"><div>Agent 开发课 · 第 6 讲</div><div>11 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">课堂演示 · 固定样例，未调用模型</div>
+      <h2>跟踪一次委派，看看谁收到了什么</h2>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">标准一：过程脏不脏</div>
-        <div class="d">中间过程越多、结论越短，越值得派——<span class="hi">隔离赚的就是"过程不进主上下文"</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">标准二：任务自不自立</div>
-        <div class="d">子代理从零开始，description 就是它的全部输入。依赖对话前文的活派不出去——把前文抄进 description？<span class="hi">那不如自己干</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">标准三：结论好不好带</div>
-        <div class="d">干完一句话能说清的，适合委派；要反复跟用户确认的，不适合——<span class="hi">交互在子上下文里传不回来</span>。</div>
-      </div>
-      <div class="callout" data-anim>
-        委派有成本：子代理重开一套系统提示加工具清单。<span class="hi">碎活也派，成本反超</span>。
-      </div>
+    <div class="controls" role="group" aria-label="选择演示阶段">
+      <button aria-pressed="true">1　委派调查</button><button aria-pressed="false">2　读取配置</button>
+      <button aria-pressed="false">3　返回结论</button><button aria-pressed="false">4　更新文档</button>
     </div>
+    <div class="duo trace" aria-live="polite">
+      <div><h3>主代理 · messages</h3><pre></pre></div>
+      <div><h3>子代理 · history</h3><pre></pre></div>
+    </div>
+    <p class="question" data-anim>点击上方步骤，观察两边各增加了哪些消息。</p>
   </div>
-  <div class="foot">
-    <div>派 or 不派</div>
-    <div>第 6 讲</div>
-  </div>
+  <div class="foot"><div>Subagent · 第 6 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S17 权限继承 + 上下文账本 ========== -->
+<!-- S12 · 用户又问，测试通过了吗？ -->
 <section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 6 讲</div>
-    <div>17 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>进阶三</div>
-      <h2 class="h-md" data-anim>权限跟着走，账要两头算</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 权限：隔离的是上下文，不是权限</span>
-子代理调工具 → trigger_hooks(
-                <span class="str">"PreToolUse"</span>, block)
-            <span class="cmt"># 照样拦、照样问</span>
-<span class="cmt"># 真实 CC 更进一步：permissionMode</span>
-<span class="cmt"># = 'bubble'，权限弹窗冒泡到父终端，</span>
-<span class="cmt">#   你在主窗口点头，子代理在那边等</span>
-
-<span class="cmt"># 账本：一次委派的两头</span>
-<span class="out">支出</span>：子代理整套上下文
-     <span class="cmt">（系统提示+工具清单+全部过程）</span>
-<span class="out">收入</span>：主上下文只 +1 条 tool_result</div>
+  <div class="chrome"><div>Agent 开发课 · 第 6 讲</div><div>12 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">课堂练习 · 需求变化</div>
+      <h2>用户又问，测试通过了吗？</h2>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">权限是继承的</div>
-        <div class="d">教学版里子代理每次调工具都过同一套 hook；真实 CC 里权限请求冒泡到主终端审批。<span class="hi">隔离墙挡上下文，不挡安全</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">子代理不是免费的</div>
-        <div class="d">每开一个 spawn，系统提示、工具清单、任务描述都要重新走一遍上下文——<span class="hi">顿顿开小灶，成本就翻上去</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">账算的是总账</div>
-        <div class="d">委派的总 token 通常比不委派高，但主上下文保住了注意力——后面几十轮的生成质量都在受益。<span class="hi">长任务这笔账几乎必赚，短任务未必</span>。</div>
-      </div>
-      <div class="callout" data-anim>
-        隔离省的不是 token，是主上下文的干净——<span class="hi">账要这么算才对</span>。
-      </div>
-    </div>
+    <div class="duo" data-anim><div><h3>已经拿到的证据</h3><pre># .github/workflows/ci.yml
+jobs:
+  test:
+    steps:
+      - run: uv run pytest -q</pre></div><div><h3>请选一句回复</h3><p class="note">A　测试全部通过。<br>B　CI 配置了测试命令，运行结果还需要查证。</p></div></div>
+    <p class="question" data-anim>要确认当前提交的测试结果，下一次委派应该要求子代理带回什么？</p>
   </div>
-  <div class="foot">
-    <div>权限继承 × 上下文账本</div>
-    <div>第 6 讲</div>
-  </div>
+  <div class="foot"><div>Subagent · 第 6 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S18 幕封：轮到你跑 ========== -->
-<section class="slide hero dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 6 讲</div>
-    <div>18 / 25</div>
-  </div>
-  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>代码看完了</div>
-    <h1 class="h-hero" style="font-size:8.5vw" data-anim>轮到你跑</h1>
-    <p class="lead" style="max-width:55vw" data-anim>三个练习看现象，再一个练习亲手拆掉一层护栏。</p>
-  </div>
-  <div class="foot">
-    <div>动手环节</div>
-    <div>第 6 讲</div>
-  </div>
-</section>
-
-<!-- ========== S19 Try It ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 6 讲</div>
-    <div>19 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>跑教学版 s06</div>
-      <h2 class="h-md" data-anim>三个练习，各看一样东西</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim>cd learn-claude-code
-python s06_subagent/code.py
-
-<span class="cmt"># 三个练习提示词：</span>
-<span class="cmt"># ① Use a subtask to find what</span>
-<span class="cmt">#    testing framework this project</span>
-<span class="cmt">#    uses</span>
-<span class="cmt"># ② Delegate: read all .py files</span>
-<span class="cmt">#    in agents/ and summarize what</span>
-<span class="cmt">#    each one does</span>
-<span class="cmt"># ③ Use a task to create</span>
-<span class="cmt">#    s06_subagent/example/</span>
-<span class="cmt">#    string_tools.py（写一个</span>
-<span class="cmt">#    slugify(text) 函数）</span></div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
-      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
-        <div class="k" style="font-size:1.1vw">① 看隔离</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">先出现 [Subagent spawned]，子代理的工具调用都带 [sub] 前缀——它在自己的世界里干活</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
-        <div class="k" style="font-size:1.1vw">② 看回传</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">[Subagent done] 之后，主代理接着说的话只基于那份摘要——过程的几十条消息哪儿都没去</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
-        <div class="k" style="font-size:1.1vw">③ 看副作用</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">子代理写好的 string_tools.py 就在工作目录——让主代理 read 回读验证，文件是真的</div>
-      </div>
-      <div class="callout" data-anim>
-        三个观察点合成一句话：<span class="hi">过程留在子上下文，结论和文件回到主世界。</span>
-      </div>
-    </div>
-  </div>
-  <div class="foot">
-    <div>三个练习</div>
-    <div>第 6 讲</div>
-  </div>
-</section>
-
-<!-- ========== S20 课堂练习 ========== -->
+<!-- S13 · 先核对提交，再看测试结果 -->
 <section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 6 讲</div>
-    <div>20 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>课堂练习 · 现在轮到你了</div>
-      <h2 class="h-md" data-anim>骗一个子代理去递归，看会发生什么</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 主代理正常跑起来后，输入：</span>
-<span class="cmt"># "Use a task, and inside that</span>
-<span class="cmt">#  task, use another task to</span>
-<span class="cmt">#  list files"</span>
-
-<span class="cmt"># 预期看到：</span>
-[tool_use] task  desc=<span class="str">"list files"</span>
-[Subagent spawned]
-[sub] ... 子代理试图再调 task
-[sub] → <span class="out">"Unknown"</span>  <span class="cmt">← 两层护栏在这</span>
-
-<span class="cmt"># 再改一处：把 SUB_SYSTEM 里</span>
-<span class="cmt"># "不要再委派" 那句删掉，重跑对比</span></div>
+  <div class="chrome"><div>Agent 开发课 · 第 6 讲</div><div>13 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">验收 · 模拟运行记录</div>
+      <h2>先核对提交，再看测试结果</h2>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">你在亲手验证第四个设计决策</div>
-        <div class="d">第一层护栏在菜单——清单里没这道菜，生成通常不会往那去；第二层在查表——真生成了，SUB_HANDLERS 查不到，回 "Unknown"。<span class="hi">菜单决定生成，第 2 讲的话又应验了</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">SUB_SYSTEM 不是摆设</div>
-        <div class="d">删掉那句约束再跑——提示进了上下文，生成就往它靠；提示撤了，行为就松。<span class="hi">系统提示的杠杆作用，一次实验看明白</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">边做边自查</div>
-        <div class="d">主循环改了吗？没有。task 的注册动了吗？没有。你只动了子代理的"世界观"——<span class="hi">隔离墙纹丝不动</span>。</div>
-      </div>
-      <div class="callout" data-anim>
-        做完的同学加餐：给 spawn_subagent 加个 max_turns 参数，<span class="hi">让 30 可以从外面传进来</span>。
-      </div>
-    </div>
+    <div class="duo" data-anim><div><pre>目标提交    7ac21de
+
+CI 运行记录
+  #41   49bd012   test   passed
+  #42   7ac21de   test   failed
+
+#42 日志摘要
+  1 failed, 18 passed</pre></div><div><p class="note">“提交 7ac21de 的测试未通过。CI 第 42 次运行中，18 项通过，1 项失败。”</p></div></div>
+    <p class="question" data-anim>新任务需要读取 CI 记录。只有仓库文件访问权限时，应说明缺少运行记录，请用户提供日志或授权的查询方式。</p>
   </div>
-  <div class="foot">
-    <div>两层护栏</div>
-    <div>第 6 讲</div>
-  </div>
+  <div class="foot"><div>Subagent · 第 6 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S21 Deep Dive 一：三种模式 ========== -->
+<!-- S14 · 哪些任务值得交给子代理？ -->
 <section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 6 讲</div>
-    <div>21 / 25</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>Deep Dive · 真实 CC 源码（AgentTool.tsx / forkSubagent.ts）</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>子代理不是一个东西，是三种</h2>
-    <p class="lead" style="margin-bottom:2vh" data-anim>教学版只实现了第一种。真实 Claude Code 里，spawn 的姿势按触发条件分成三条路：</p>
-    <div>
-      <div class="rowline" data-anim style="grid-template-columns:15rem 15rem 1fr">
-        <div class="k" style="font-size:1.15vw">Normal Subagent</div>
-        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">指定 subagent_type</div>
-        <div class="v">全新 messages[]，只有 prompt——教学版就是它</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:15rem 15rem 1fr">
-        <div class="k" style="font-size:1.15vw">Fork Subagent</div>
-        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">未指定类型，fork gate 开</div>
-        <div class="v">buildForkedMessages() 造 cache 前缀，父子共享 prompt cache</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:15rem 15rem 1fr">
-        <div class="k" style="font-size:1.15vw">General-Purpose</div>
-        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">未指定类型，gate 关</div>
-        <div class="v">同 Normal——fallback 路径</div>
-      </div>
+  <div class="chrome"><div>Agent 开发课 · 第 6 讲</div><div>14 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">设计取舍 · 委派成本</div>
+      <h2>哪些任务值得交给子代理？</h2>
     </div>
-    <div class="callout" style="margin-top:3vh; max-width:80vw" data-anim>
-      Fork 最反直觉：要隔离，却故意共享前缀。目的不是隔离，是<span class="hi">省钱</span>——父子前缀字节级一致，API 的 prompt cache 直接命中，不用重算。五个组件必须一字不差：<span class="hi">system prompt、tools、model、messages 前缀、thinking config</span>——错一个字节，缓存就废。
-    </div>
+    <div><div class="line" data-anim><h3>直接做</h3><p>已知命令就在 ci.yml 的 test 作业里。读一次文件就能回答。</p></div><div class="line" data-anim><h3>交给子代理</h3><p>需要比对多个工作流、脚本和配置，最后只需返回一条命令和出处。</p></div><div class="line" data-anim><h3>先补充信息</h3><p>用户只说“按刚才的约定改”。先把约定写进任务描述，或由主代理接着做。</p></div></div>
+    <p class="question" data-anim>主对话少带了文件全文，子代理仍需调用模型、读取文件。总耗时和 token 用量都可能增加。</p>
   </div>
-  <div class="foot">
-    <div>源码：forkSubagent.ts</div>
-    <div>第 6 讲</div>
-  </div>
+  <div class="foot"><div>Subagent · 第 6 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S22 Deep Dive 二：隔离的精确粒度 ========== -->
+<!-- S15 · 请用一句话委派一次调查 -->
 <section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 6 讲</div>
-    <div>22 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>Deep Dive · 隔离不是一刀切</div>
-      <h2 class="h-md" data-anim>createSubagentContext 逐项看</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim>createSubagentContext()
-                        <span class="cmt"># forkedAgent.ts</span>
-
-abortController <span class="cmt">→ 新 child controller</span>
-                  <span class="cmt">父 abort 向下传播</span>
-setAppState     <span class="cmt">→ 默认 no-op</span>
-                  <span class="cmt">sync 路径才共享</span>
-readFileState   <span class="cmt">→ 从父克隆</span>
-                  <span class="cmt">（不重复读同一文件）</span>
-queryTracking   <span class="cmt">→ 新 chainId</span>
-                  <span class="cmt">depth = parentDepth + 1</span></div>
+  <div class="chrome"><div>Agent 开发课 · 第 6 讲</div><div>15 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">课堂复盘 · 换一个任务</div>
+      <h2>请用一句话委派一次调查</h2>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">隔离是逐项决定的</div>
-        <div class="d">不是复制一个大对象完事——每一项单独选：状态类的要新，文件读取的共享（省得重读），取消要传播（<span class="hi">父停，子也停</span>）。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">递归防护比"清单里没 task"细</div>
-        <div class="d">isInForkChild() 检查历史里的 FORK_BOILERPLATE_TAG，有就拒绝；teammate 场景另有专门放行——<span class="hi">不是一刀切</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">异步是另一条路</div>
-        <div class="d">run_in_background: true 时立即返回 async_launched，干完经通知机制回话——同步模型先吃透，<span class="hi">异步留给 s13</span>。</div>
-      </div>
-      <div class="callout" data-anim>
-        教学版砍到只剩"全新 messages[]"，四刀全是故意的——<span class="hi">概念清晰优先</span>。
-      </div>
-    </div>
+    <p class="note">用户想给新同事写一份本地启动指南。仓库里有旧版 README、Makefile 和多个启动脚本。</p>
+    <p class="question" data-anim>主代理负责写指南。请说清子代理要查什么、能做什么、回来时要给出哪些依据。</p>
   </div>
-  <div class="foot">
-    <div>forkedAgent.ts:345-462</div>
-    <div>第 6 讲</div>
-  </div>
+  <div class="foot"><div>Subagent · 第 6 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S23 收尾金句 ========== -->
-<section class="slide hero light" data-animate="quote">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 6 讲</div>
-    <div>23 / 25</div>
-  </div>
-  <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:78vh">
-    <div class="kicker" data-anim>今天的课，一句话带走</div>
-    <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:4.4vw; line-height:1.25; letter-spacing:-.01em; max-width:80vw">
-      <span data-anim="line" style="display:block">大活派出去，</span>
-      <span data-anim="line" style="display:block">只带结论回来。</span>
-    </blockquote>
-    <div class="meta-row" data-anim style="max-width:80vw">
-      <span class="badge">教学版没做的：三种模式</span><span class="badge">Fork 共享缓存</span><span class="badge">异步子代理</span><span class="badge">精细递归防护</span>
-    </div>
-    <p class="lead" style="max-width:60vw; opacity:.65" data-anim>
-      不过拆出去的活各要各的知识：改前端得懂 React 规范，写 SQL 得懂表结构——全塞 system prompt 早晚爆掉。下一讲 s07 Skills：技能按需注入，用到才加载。
-    </p>
-  </div>
-  <div class="foot">
-    <div>带好跑通 s06 的代码</div>
-    <div>第 6 讲</div>
-  </div>
-</section>
-
-<!-- ========== S24 作业 ========== -->
+<!-- S16 · 作业 · 委派一次启动流程调查 -->
 <section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 6 讲</div>
-    <div>24 / 25</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>最后留五个作业，大约 40 分钟</div>
-    <h2 class="h-xl" data-anim>作业</h2>
-    <div style="margin-top:3.5vh; display:flex; flex-direction:column">
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
-        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">1</div>
-        <div class="v">【选择 · 送分题】子代理干完活，回到主循环的是什么？A. 子代理的全部 messages　B. 只有最后一段文本结论　C. 全部 messages 加上文件 diff</div>
-        <div class="qtag">选择</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
-        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">2</div>
-        <div class="v">【简答】子代理的工具清单里为什么故意不放 task？把"菜单里没这道菜"和"查表回 Unknown"这两层护栏各自挡住什么，分别讲清楚。</div>
-        <div class="qtag">简答</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
-        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">3</div>
-        <div class="v">【简答】用上下文账本的口径回答：一次委派，支出的是什么、收入的是什么？为什么说"隔离省的不是 token，是主上下文的注意力"？</div>
-        <div class="qtag">简答</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
-        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">4</div>
-        <div class="v">【实操】跑通三个练习 + 完成课堂的递归实验和 SUB_SYSTEM 对比实验。交作业看三样截图：[Subagent spawned] 日志；子代理递归拿到 Unknown；主代理 read 回读 string_tools.py 成功。</div>
-        <div class="qtag">实操</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
-        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">5</div>
-        <div class="v">【思考】CC 的 Fork 模式要隔离，却故意让父子前缀字节级一致去命中 prompt cache。"隔离"和"共享缓存"矛盾吗？什么任务该选彻底隔离，什么任务该选 Fork？</div>
-        <div class="qtag">思考</div>
-      </div>
+  <div class="chrome"><div>Agent 开发课 · 第 6 讲</div><div>16 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">课后练习 · 约 40 分钟</div>
+      <h2>作业 · 委派一次启动流程调查</h2>
     </div>
-    <div class="callout" style="margin-top:3vh; max-width:70vw" data-anim>
-      卡住了就把报错贴到课程群，<span class="hi">别一个人闷半小时。</span>
-    </div>
+    <div><div class="line" data-anim><h3>01　写任务</h3><p>为启动指南写一条完整的 description，明确目标、只读范围和返回格式。</p></div><div class="line" data-anim><h3>02　画消息流</h3><p>沿用第 11 页的双栏形式，写出一次工具请求和回执。标出哪些消息会进入主对话。</p></div><div class="line" data-anim><h3>03　处理失败</h3><p>假设找不到启动脚本，或 30 轮内没查完。分别写出子代理的返回内容，以及主代理下一步怎么做。</p></div></div>
+    <p class="question" data-anim>提交一条任务描述、一张消息对照表和两组失败处理示例。</p>
   </div>
-  <div class="foot">
-    <div>五道题 · 约 40 分钟</div>
-    <div>第 6 讲</div>
-  </div>
+  <div class="foot"><div>Subagent · 第 6 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S25 结尾预告 ========== -->
-<section class="slide hero dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 6 讲</div>
-    <div>25 / 25</div>
+<!-- S17 · 项目规范什么时候交给 Agent？ -->
+<section class="slide dark">
+  <div class="chrome"><div>Agent 开发课 · 第 6 讲</div><div>17 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">下一讲 · s07 Skills</div>
+      <h2>项目规范什么时候交给 Agent？</h2>
+    </div>
+    <p class="note">今天把调查交给了子代理。可每次写启动指南，都要重新解释团队的文档规范吗？</p>
+    <p class="question" data-anim>下一讲用 Skills 把常用步骤和规范整理起来，在任务需要时加载。</p>
   </div>
-  <div class="frame" style="display:grid; gap:4.5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>下一讲 · s07</div>
-    <h1 class="h-hero" style="font-size:8vw" data-anim>全塞 system prompt，早晚爆掉</h1>
-    <p class="lead" style="max-width:58vw" data-anim>
-      拆出去的活各要各的知识——改前端要懂 React 规范，写 SQL 要懂表结构。全堆进系统提示，上下文先扛不住。下一讲 Skills：技能按需注入，用到才加载，和读文件一样自然。
-    </p>
-  </div>
-  <div class="foot">
-    <div>s06 Subagent · 完</div>
-    <div>— 50 分钟 —</div>
-  </div>
+  <div class="foot"><div>Subagent · 第 6 讲</div><div>50 分钟</div></div>
 </section>
-
 
 </div>
 
@@ -1353,6 +733,33 @@ let idx=0,total=slides.length,lock=false;
 
 deck.style.width=(total*100)+'vw';
 
+// 第 11 页只回放示例消息，不调用模型或文件系统。
+const replay = deck.querySelector('.controls').closest('section');
+const stages = replay.querySelectorAll('button');
+const [parentLog, childLog] = replay.querySelectorAll('pre');
+const request = 'user      更新 README 中的测试命令\ntool_use  task(t1) · 调查 CI 配置';
+const assignment = 'user      只读检查 CI，返回命令和出处';
+const read = assignment + '\ntool_use  read_file(c1) · ci.yml\nresult    c1 · test 作业配置（节选）\n          - run: uv run pytest -q';
+const answer = 'test 作业执行 uv run pytest -q\n          见 .github/workflows/ci.yml，未运行测试';
+const returned = request + '\nresult    t1 · ' + answer;
+const finished = read + '\nassistant 整理结论并返回，子循环结束';
+const playback = [
+  [request, assignment, '第一步，主代理交代调查范围。子代理能看到原始用户对话吗？'],
+  [request, read, '第二步，配置文件进入了哪一份历史？此时主代理仍在等待。'],
+  [returned, finished, '第三步，t1 收到调查结论。右侧保留子代理的记录，方便对照。'],
+  [returned + '\ntool_use  edit_file · README.md\nresult    README.md 已更新', finished, '第四步，主代理修改文档。这次委派中，谁真正执行了测试？']
+];
+function showStage(i){
+  const [parent, child, cue] = playback[i];
+  parentLog.textContent=parent;
+  childLog.textContent=child;
+  replay.querySelector('.question').textContent=cue;
+  stages.forEach((button,n)=>button.setAttribute('aria-pressed',String(n===i)));
+}
+stages.forEach((button,n)=>button.addEventListener('click',()=>showStage(n)));
+showStage(0);
+
+
 slides.forEach((s,i)=>{
   const b=document.createElement('button');
   b.className='dot';b.dataset.i=i;b.setAttribute('aria-label','Page '+(i+1));
@@ -1366,6 +773,7 @@ function go(n){
   deck.style.transform=`translateX(${-idx*100}vw)`;
   nav.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
   const el=slides[idx];
+  stages.forEach(button=>button.tabIndex=el===replay ? 0 : -1);
   const th=el.dataset.theme || (el.classList.contains('light')?'light':(el.classList.contains('dark')?'dark':'dark'));
   document.body.classList.toggle('light-bg',th==='light');
   if(window.__playSlide) setTimeout(()=>window.__playSlide(idx), 450);
@@ -1390,6 +798,7 @@ function buildOverview(){
     const wrap=document.createElement('div');
     wrap.style.cssText='width:100%;aspect-ratio:16/9;overflow:hidden;position:relative;pointer-events:none;background:'+(s.classList.contains('light')?'var(--paper)':'var(--ink)');
     const clone=s.cloneNode(true);
+    clone.inert=true;
     clone.style.cssText='width:100vw;height:100vh;transform:scale('+(1/4.5)+');transform-origin:top left;position:absolute;top:0;left:0;pointer-events:none';
     wrap.appendChild(clone);
     const label=document.createElement('div');
@@ -1412,6 +821,7 @@ function toggleOverview(){
 addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();toggleOverview();return;}
   if(overviewOn)return;
+  if(e.key===' ' && e.target.closest?.('.controls'))return;
   if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '||e.key==='ArrowDown'){
     if(window.__pipeAdvance && window.__pipeAdvance()) return;
     go(idx+1);
@@ -1448,8 +858,7 @@ addEventListener('touchend',e=>{
 
 go(0);
 </script>
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-<script>lucide.createIcons();</script>
+
 
 <script type="module">
 let motion;

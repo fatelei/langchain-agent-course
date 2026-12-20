@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>第8讲 · Context Compact：便宜的先跑，贵的后跑 · Agent 开发课</title>
+<title>第8讲 · Context Compact：长对话里的上下文压缩 · Agent 开发课</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
@@ -235,6 +235,57 @@
     .pipeline{grid-template-columns:repeat(2,1fr)}
     .grid-2-7-5,.grid-2-6-6,.grid-2-8-4{grid-template-columns:1fr}
   }
+  .lesson{justify-content:center;gap:4.5vh}
+  .lesson.compact{gap:2.6vh}
+  .lesson h2{font:700 min(4.1vw,8vh)/1.23 var(--serif-zh)}
+  .lesson h1{font:700 min(8vw,14vh)/1.12 var(--serif-en)}
+  .lesson .kicker{margin-bottom:1.7vh}
+  .lesson p,.lesson li{font:400 min(1.65vw,3.35vh)/1.65 var(--sans-zh)}
+  .lesson .question{font:500 min(1.95vw,3.8vh)/1.5 var(--serif-zh)}
+  .lesson code,.lesson pre,.lesson button{font-family:var(--mono)}
+  .lesson pre{padding:2.4vh 1.7vw;background:var(--ink);color:var(--paper);font-size:min(1.32vw,2.68vh);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+  .dark .lesson pre{background:#152e50}
+  .lesson .duo{display:grid;grid-template-columns:1fr 1fr;gap:4vw;align-items:center}
+  .lesson .note + pre{margin-top:2.4vh}
+  .lesson .duo>*{min-width:0}
+  .lesson .note{padding-left:2vw;border-left:3px solid currentColor;font:500 min(2vw,4vh)/1.65 var(--serif-zh)}
+  .lesson h3{font:600 min(1.8vw,3.65vh)/1.35 var(--serif-zh);margin-bottom:1.6vh}
+  .lesson .line{display:grid;grid-template-columns:25% 1fr;gap:2vw;padding:2.3vh 0;border-top:1px solid #8694a766;align-items:baseline}
+  .lesson .line h3{margin:0}
+  .lesson .controls{display:flex;gap:1vw}
+  .lesson button{border:1px solid #8694a799;padding:1vh 1.3vw;font-size:min(1.35vw,2.8vh);background:transparent;color:inherit;cursor:pointer}
+  .lesson button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+  .lesson .trace pre{height:33vh;line-height:1.4;padding:1.8vh 1.4vw;font-size:min(1.25vw,2.5vh)}
+  @media(max-aspect-ratio:1/1){
+    .lesson{gap:2.5vh;overflow-y:auto;justify-content:safe center}
+    .lesson .duo{grid-template-columns:1fr;gap:2vh}
+    .lesson h2{font-size:6vw}
+    .lesson p,.lesson li,.lesson .question,.lesson .note,.lesson h3{font-size:3.6vw}
+    .lesson pre,.lesson .trace pre,.lesson button{font-size:2.9vw}
+    .lesson .trace pre{height:auto;min-height:13vh}
+    .lesson .controls{flex-wrap:wrap}
+    #nav{gap:6px}
+  }
+
+  .lesson .duo{gap:3vw}
+  .lesson .duo pre{font-size:min(1.26vw,2.55vh)}
+  .lesson .line{padding:1.9vh 0}
+  .lesson .line h3{font-size:min(1.65vw,3.2vh)}
+  .compact{gap:2.7vh}
+  .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:2vw}
+  .flow div{border-top:2px solid currentColor;padding-top:2vh}
+  .flow b{display:block;font:500 min(1.4vw,3vh) var(--mono);opacity:.7;margin-bottom:2vh}
+  .flow p{font-size:min(1.35vw,2.9vh)}
+  .lesson .controls{flex-wrap:wrap}
+  .lesson .controls button:focus-visible{outline:2px solid #9ed5fd;outline-offset:3px}
+  .lesson .demo-log{height:25vh;font-size:min(1.4vw,2.85vh);padding:1.5vh 2vw}
+  .lesson .question{font-size:min(1.8vw,3.6vh)}
+  @media(max-aspect-ratio:1/1){
+    .lesson .duo pre,.lesson .question,.lesson .line h3,.flow p,.flow b{font-size:3.1vw}
+    .flow{grid-template-columns:1fr 1fr}
+    .lesson .demo-log{height:auto;min-height:17vh;font-size:3vw}
+    .lesson .line{grid-template-columns:33% 1fr}
+  }
 </style>
 </head>
 <body>
@@ -245,986 +296,352 @@
 
 <div id="deck">
 
-<!-- ========== S01 封面 ========== -->
-<section class="slide hero dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 8 讲</div>
-    <div>01 / 25</div>
-  </div>
-  <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>第 8 讲 · 50 分钟</div>
-    <h1 class="h-hero" data-anim>Context Compact</h1>
-    <h2 class="h-sub" data-anim>便宜的先跑，贵的后跑</h2>
-    <p class="lead" style="max-width:62vw" data-anim>
-      上下文窗口是硬预算。Agent 干得越久，messages 堆得越高——总有一轮，请求直接被 API 拒收。今天装一套"腾地方"的机制。
-    </p>
-  </div>
-  <div class="foot">
-    <div>跟着第 7 讲的代码往下走</div>
-    <div>第 8 讲</div>
-  </div>
-</section>
-
-<!-- ========== S02 课程地图 ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 8 讲</div>
-    <div>02 / 25</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>先看看我们走到哪了</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>这门课一共二十讲</h2>
-    <p class="lead" style="margin-bottom:2.5vh" data-anim>从今天起换组：记忆管理。九讲下来，循环、工具、规划、纠错都齐了——只有 messages 越堆越大这件事，一直没人管。今天管起来。</p>
-    <div class="grid-2-6-6" style="gap:2vh 3vw">
-      <div data-anim>
-        <div class="code-cap">按授课顺序</div>
-        <div class="codeblk" style="border-left-color:rgba(127,127,127,.4)">s01 The Agent Loop    <span class="cmt">已学</span>
-s02 Tool Use          <span class="cmt">已学</span>
-s03 Permission        <span class="cmt">已学</span>
-s04 Hooks             <span class="cmt">已学</span>
-s05 TodoWrite         <span class="cmt">已学</span>
-s06 Subagent          <span class="cmt">已学</span>
-s07 Skills            <span class="cmt">已学</span>
-s10 System Prompt     <span class="cmt">已学</span>
-s11 Error Recovery    <span class="cmt">上一讲</span>
-s08 Context Compact   <span class="kw">← 今天</span>
-s09 Memory            <span class="cmt">下一讲</span></div>
-      </div>
-      <div style="display:flex; flex-direction:column; gap:1.2vh; font-family:var(--mono); font-size:max(11px,.85vw); opacity:.75">
-        <div data-anim style="opacity:.9; font-weight:600">工具与执行</div>
-        <div data-anim>s01 The Agent Loop · s02 Tool Use · s03 Permission · s04 Hooks</div>
-        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">规划与协作</div>
-        <div data-anim>s05 TodoWrite · s06 Subagent · s07 Skills</div>
-        <div data-anim>s10 System Prompt · s11 Error Recovery</div>
-        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">记忆管理</div>
-        <div data-anim>s08 Context Compact · s09 Memory</div>
-        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">并发</div>
-        <div data-anim>s13 Background Tasks · s14 Cron Scheduler</div>
-        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">多智能体平台</div>
-        <div data-anim>s12 Task System · s15 Agent Teams · s16 Team Protocols</div>
-        <div data-anim>s17 Autonomous Agents · s18 Worktree Isolation</div>
-        <div data-anim>s19 MCP Tools · s20 Comprehensive Agent Turn</div>
-      </div>
-    </div>
-    <div class="callout" style="margin-top:3vh; max-width:70vw" data-anim>
-      老规矩，代码接着第 7 讲写——<span class="hi">先把 s07 的 code.py 跑通再往下。</span>
-    </div>
-  </div>
-  <div class="foot">
-    <div>二十讲的第 8 讲</div>
-    <div>课程地图</div>
-  </div>
-</section>
-
-<!-- ========== S03 上一讲回顾 ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 8 讲</div>
-    <div>03 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>s11 结束时的状态</div>
-      <h2 class="h-md" data-anim>做砸了有预案——但上下文没人管</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 九讲下来，这个 Agent 已经很齐了：</span>
-<span class="out">循环 · 工具 · 权限 · hooks · 任务清单</span>
-<span class="out">子代理 · 技能 · 系统提示词 · 错误恢复</span>
-
-<span class="cmt"># 上一讲 s11 刚补上的一块：</span>
-<span class="out">工具报错 → 如实回填 → 换法重试</span>
-<span class="out">连续失败 → 熔断，停下来别硬扛</span>
-
-<span class="cmt"># 但有一件事，九讲里谁都没碰过：</span>
-<span class="out">messages 只进不出</span></div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">错误恢复管的是"这一步"</div>
-        <div class="d">某一步做砸了怎么办：如实上报、重试、熔断——全是单步粒度的事。上一讲已经补齐。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">今天换组：记忆管理</div>
-        <div class="d">先管"这一场会话"的上下文（今天），再管"跨会话"的记忆（下一讲）。<span class="hi">今天的主角是 messages 这个列表本身。</span></div>
-      </div>
-      <div class="callout" data-anim>
-        步子摔了会自己爬起来——可背包越来越沉，没人管。今天解决背包问题。
-      </div>
-    </div>
-  </div>
-  <div class="foot">
-    <div>上讲 · s11 Error Recovery</div>
-    <div>第 8 讲</div>
-  </div>
-</section>
-
-<!-- ========== S04 问题引入 ========== -->
+<!-- S1 · Context Compact -->
 <section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 8 讲</div>
-    <div>04 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>把账算给你看</div>
-      <h2 class="h-md" data-anim>每轮全量重发，窗口迟早爆</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 循环铁律（第 1 讲就定下的）：</span>
-<span class="cmt"># 每一轮，把整个 messages 原样发给模型</span>
-
-<span class="out">第  1 轮</span>   发 2,000 token
-<span class="out">第 10 轮</span>   发 20,000 token
-<span class="out">第 50 轮</span>   发 100,000 token
-<span class="cmt"># 数字是示意，趋势是真的：线性涨</span>
-
-<span class="cmt"># 读 1000 行文件 ≈ 4000 token。</span>
-<span class="cmt"># 30 个文件、20 条命令之后——</span>
-<span class="out">Error: prompt_too_long</span>
-<span class="cmt"># 请求被拒收，任务原地停摆</span></div>
+  <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>01 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">第 8 讲 · 50 分钟</div>
+      <h1>Context Compact</h1>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">涨的是每一轮的账单</div>
-        <div class="d">上下文每多一条消息，之后每一轮都带着它重发一次。<span class="hi">Agent 干得越久，单轮越贵</span>——后期每一轮都在为全部历史付费。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">窗口是硬预算</div>
-        <div class="d">上下文窗口是模型一次能读的总量，满了没有"挤一挤"的余地。工具越多、干得越猛，这一天来得越早。</div>
-      </div>
-      <div class="callout" data-anim>
-        满了之后 API 不是变慢，是<span class="hi">直接拒收</span>——prompt_too_long。不压缩，就没法在大项目里干活。
-      </div>
-    </div>
+    <p data-anim style="font:600 3.2vw/1.4 var(--serif-zh)">对话太长时，Agent 怎么接着干活？</p>
+    <p class="question" data-anim>今天我们跟着一次订单导出故障，看看压缩后还剩下哪些线索。</p>
   </div>
-  <div class="foot">
-    <div>线性涨 · 硬上限</div>
-    <div>第 8 讲</div>
-  </div>
+  <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S05 解决思路 ========== -->
+<!-- S2 · 用户只说了“继续”，请求却发不出去 -->
 <section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 8 讲</div>
-    <div>05 / 25</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>思路一句话</div>
-    <h2 class="h-xl" style="margin-bottom:1.5vh" data-anim>快爆之前，旧消息压成一份摘要</h2>
-    <div class="grid-2-6-6" style="margin-top:2vh">
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">KEEP</div>
-        <div class="t" style="font-size:1.7vw">近期的原样保留</div>
-        <div class="d">最近的消息一字不动：刚读的文件、刚跑的命令，干活的现场感全在——这部分是模型接着干活的手感来源。</div>
-      </div>
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">SUMMARIZE</div>
-        <div class="t" style="font-size:1.7vw">远期的压成摘要</div>
-        <div class="d">更早的历史总结成一条：任务目标、关键决定、文件状态。一条摘要，顶半屏消息。</div>
-      </div>
+  <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>02 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">案例 · 订单导出</div>
+      <h2>用户只说了“继续”，请求却发不出去</h2>
     </div>
-    <div class="callout" style="margin-top:4vh" data-anim>
-      用一次<span class="hi">有损压缩</span>换一次续命——丢的是细节，保住的是方向。什么能丢、什么必须留、按什么顺序做，接下来逐层拆。
+    <div class="duo" data-anim>
+      <div><h3>最初的任务</h3><p class="note">“导出的订单日期早了一天。帮我修一下，只改导出逻辑，别动数据库。”</p></div>
+      <div><h3>下一次请求里还带着这些内容</h3><pre>第 1 条    用户的要求
+第 2 条    请求读取代码
+第 3 条    导出模块全文
+   …       查询结果、调试记录、测试输出
+最新消息   继续</pre></div>
     </div>
+    <p class="question" data-anim>本例每次都把 messages 发给模型。输入超过上下文限制时，服务可能返回 prompt_too_long。</p>
   </div>
-  <div class="foot">
-    <div>有损 · 换续命</div>
-    <div>第 8 讲</div>
-  </div>
+  <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S06 幕封：来看实现 ========== -->
-<section class="slide hero dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 8 讲</div>
-    <div>06 / 25</div>
-  </div>
-  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>思路讲完了</div>
-    <h1 class="h-hero" style="font-size:8.5vw" data-anim>来看实现</h1>
-    <p class="lead" style="max-width:55vw" data-anim>四层管线，加一道应急保险。前三层零 API 调用，最后一层才动用模型——便宜的先跑，贵的后跑。</p>
-  </div>
-  <div class="foot">
-    <div>实现部分</div>
-    <div>第 8 讲</div>
-  </div>
-</section>
-
-<!-- ========== S07 触发时机与阈值 ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 8 讲</div>
-    <div>07 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>核心拆解 · 挂在哪、什么时候动</div>
-      <h2 class="h-md" data-anim>压缩挂在每轮调用之前，阈值说了算</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> agent_loop(messages):
-    <span class="kw">while</span> <span class="kw">True</span>:
-        <span class="cmt"># ① 每轮发请求前，先过三道预处理</span>
-        messages[:] = tool_result_budget(messages)
-        messages[:] = snip_compact(messages)
-        messages[:] = micro_compact(messages)
-
-        <span class="cmt"># ② 还超阈值？才动用 LLM 摘要</span>
-        <span class="kw">if</span> estimate_token_count(messages) &gt; THRESHOLD:
-            messages[:] = compact_history(messages)
-
-        response = client.messages.create(...)
-        <span class="cmt"># ……工具执行，继续循环</span></div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">压缩是循环的常规环节</div>
-        <div class="d">不是出了事才补救——每轮调用前先检查。三层预处理每轮都跑：<span class="hi">纯本地操作，零 API 调用</span>；真正花钱的摘要，只在超阈值那一轮触发。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">阈值怎么定</div>
-        <div class="d">教学版拿字符数粗估 token。真实 CC 算得精：窗口大小 − 最大输出 token − 13,000 的缓冲——<span class="hi">缓冲是留给压缩过程自己的生存空间</span>：压缩时还要读全部历史、写摘要，这中间都得有地方站。</div>
-      </div>
-      <div class="callout" data-anim>
-        <span class="hi">预防式，不是抢救式。</span>真到抢救那一步也有预案——第 12 页讲。
-      </div>
-    </div>
-  </div>
-  <div class="foot">
-    <div>触发 · 每轮调用前</div>
-    <div>第 8 讲</div>
-  </div>
-</section>
-
-<!-- ========== S08 L1 snip_compact ========== -->
+<!-- S3 · 下一轮请求前，程序按什么顺序压缩？ -->
 <section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 8 讲</div>
-    <div>08 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>核心拆解 · 第一层（0 API）</div>
-      <h2 class="h-md" data-anim>snip_compact：裁掉中间，留头留尾</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> snip_compact(messages, max_messages=<span class="str">50</span>):
-    <span class="kw">if</span> len(messages) &lt;= max_messages:
-        <span class="kw">return</span> messages
-    head_end = <span class="str">3</span>                       <span class="cmt"># 留最前 3 条</span>
-    tail_start = len(messages) - (max_messages - <span class="str">3</span>)
-    <span class="cmt"># ……两段边界处理（见右边）</span>
-
-    placeholder = {<span class="str">"role"</span>: <span class="str">"user"</span>,
-        <span class="str">"content"</span>: f<span class="str">"[snipped {snipped} messages from "
-                   f"conversation middle]"</span>}
-    <span class="kw">return</span> messages[:head_end] \
-         + [placeholder] + messages[tail_start:]</div>
+  <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>03 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">主循环 · 发出请求之前</div>
+      <h2>下一轮请求前，程序按什么顺序压缩？</h2>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">50 条才动刀</div>
-        <div class="d">没超 50 条原样返回。超了：留最前面 3 条（这件事怎么开始的），留最后 47 条（最近在干什么），中间整段裁掉。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">唯一的边界条件</div>
-        <div class="d">裁切线不许落在 tool_use 和它对应的 tool_result 中间——拆散这一对，API 直接报错。代码里那两段边界处理守的就是这一条，<span class="hi">多几行都别嫌啰嗦</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">中间不是挖空，是放占位</div>
-        <div class="d">"[snipped 23 messages from conversation middle]"——明说剪了多少条。上下文里留着"这里有过 23 条消息"的痕迹，内容本身不在了。</div>
-      </div>
-      <div class="callout" data-anim>
-        裁完列表短了，可留下的 tool_result 还在累积——<span class="hi">下一层管它</span>。
-      </div>
+    <div class="flow" data-anim>
+      <div><b>01　L3</b><h3>刚返回的长日志</h3><p>把原文存到磁盘，留一段预览。</p></div>
+      <div><b>02　L1</b><h3>过长的对话</h3><p>保留开头和最近的消息，裁掉中间部分。</p></div>
+      <div><b>03　L2</b><h3>以前读过的文件</h3><p>把较早的长回执换成简短提示。</p></div>
+      <div><b>04　L4</b><h3>剩下的历史</h3><p>估算仍超限时，请模型写摘要。</p></div>
     </div>
+    <p class="question" data-anim>前三步由程序直接处理。只有第四步需要额外请求模型。</p>
   </div>
-  <div class="foot">
-    <div>L1 · snip_compact</div>
-    <div>第 8 讲</div>
-  </div>
+  <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S09 L2 micro_compact ========== -->
+<!-- S4 · 三个工具一起返回了 24 万个字符 -->
 <section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 8 讲</div>
-    <div>09 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>核心拆解 · 第二层（0 API）</div>
-      <h2 class="h-md" data-anim>micro_compact：旧工具结果换占位符</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim>KEEP_RECENT_TOOL_RESULTS = <span class="str">3</span>
+  <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>04 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">L3 · tool_result_budget</div>
+      <h2>三个工具一起返回了 24 万个字符</h2>
+    </div>
+    <div class="duo" data-anim>
+      <div><h3>最后一条消息 · 三个工具结果</h3><pre>订单日志       160,000 字符
+测试输出        70,000 字符
+查询结果        10,000 字符
+─────────────────────
+合计           240,000 字符</pre></div>
+      <div><h3>先把最大的一份存到磁盘</h3><pre>订单日志       文件位置 + 前 2,000 字符
+测试输出       70,000 字符
+查询结果       10,000 字符
 
-<span class="kw">def</span> micro_compact(messages):
-    tool_results = collect_tool_result_blocks(messages)
-    <span class="kw">if</span> len(tool_results) &lt;= KEEP_RECENT_TOOL_RESULTS:
-        <span class="kw">return</span> messages
-    <span class="kw">for</span> _, _, block <span class="kw">in</span> tool_results[:-<span class="str">3</span>]:
-        <span class="kw">if</span> len(block.get(<span class="str">"content"</span>, <span class="str">""</span>)) &gt; <span class="str">120</span>:
-            block[<span class="str">"content"</span>] = <span class="str">"[Earlier tool result "</span> \
-                <span class="str">"compacted. Re-run if needed.]"</span>
-    <span class="kw">return</span> messages</div>
+留下约 82,000 字符，另加文件标记。</pre></div>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">只保最近 3 条完整</div>
-        <div class="d">刚读的文件、刚跑的命令原样在；更早的工具结果换成一行占位。但占位里留了后半句——<span class="hi">"Re-run if needed"：要细节就重跑一次工具，内容拿得回来</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">短的不动</div>
-        <div class="d">120 字符以下不清。"Wrote 128 bytes" 这种回执留着也不占地方，不值得为它费一次替换。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">便宜在哪、丢得值不值</div>
-        <div class="d">纯字符串替换，零 API。丢掉的内容<span class="hi">可恢复</span>——工具还在，再跑一次就有。这是"有损但可逆"的压缩。</div>
-      </div>
-      <div class="callout" data-anim>
-        老朋友眼熟吗？第 2 讲"大结果落盘留预览"、第 11 讲"如实上报"——<span class="hi">同一类手段，换了个岗位</span>。
-      </div>
-    </div>
+    <p class="question" data-anim>教学代码按 200,000 个字符检查合计长度。每存一份就重算一次，降到预算内便停止。</p>
   </div>
-  <div class="foot">
-    <div>L2 · micro_compact</div>
-    <div>第 8 讲</div>
-  </div>
+  <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S10 L3 tool_result_budget ========== -->
+<!-- S5 · 64 条消息，保留哪一段？ -->
+<section class="slide light">
+  <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>05 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">L1 · snip_compact</div>
+      <h2>64 条消息，保留哪一段？</h2>
+    </div>
+    <div class="duo" data-anim>
+      <div><h3>裁剪前 · 假设边界没有工具调用</h3><pre>01–03    原始要求、最初的排查
+04–17    早期尝试
+18–64    最近的工作</pre></div>
+      <div><h3>裁剪后</h3><pre>01–03    保留开头 3 条
+  …      用 1 条消息说明裁掉了 14 条
+18–64    保留末尾 47 条</pre></div>
+    </div>
+    <p class="question" data-anim>超过 50 条时触发裁剪。这个例子最后有 51 条，包含新增的那条提示。</p>
+  </div>
+  <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
+</section>
+
+<!-- S6 · 第 18 条是结果，第 17 条还得留着 -->
 <section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 8 讲</div>
-    <div>10 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>核心拆解 · 第三层（0 API）</div>
-      <h2 class="h-md" data-anim>tool_result_budget：大的先落盘</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> tool_result_budget(messages, max_bytes=<span class="str">200_000</span>):
-    <span class="cmt"># 只盯最后一条 user 消息里的 tool_result</span>
-    last = messages[-<span class="str">1</span>]
-    blocks = [(i, b) <span class="kw">for</span> i, b <span class="kw">in</span> enumerate(last[<span class="str">"content"</span>])
-              <span class="kw">if</span> b.get(<span class="str">"type"</span>) == <span class="str">"tool_result"</span>]
-    total = sum(len(str(b.get(<span class="str">"content"</span>, <span class="str">""</span>)))
-                <span class="kw">for</span> _, b <span class="kw">in</span> blocks)
-    <span class="kw">if</span> total &lt;= max_bytes:
-        <span class="kw">return</span> messages
-    ranked = sorted(blocks,              <span class="cmt"># 从最大的开始</span>
-        key=lambda p: len(str(p[<span class="str">1</span>].get(<span class="str">"content"</span>, <span class="str">""</span>))),
-        reverse=<span class="kw">True</span>)
-    <span class="kw">for</span> idx, block <span class="kw">in</span> ranked:
-        <span class="kw">if</span> total &lt;= max_bytes: <span class="kw">break</span>   <span class="cmt"># 够省就停</span>
-        block[<span class="str">"content"</span>] = persist_large_output(
-            block[<span class="str">"tool_use_id"</span>], str(block[<span class="str">"content"</span>]))
-        total = recalculate_total(blocks)
-    <span class="kw">return</span> messages</div>
+  <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>06 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">L1 · 工具调用的边界</div>
+      <h2>第 18 条是结果，第 17 条还得留着</h2>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">只管最新这条消息</div>
-        <div class="d">一条工具结果就可能 500KB。最新的 user 消息里所有 tool_result 加起来超 200KB 才动手——老结果，上一层已经处理过了。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">从大到小，落到刚好</div>
-        <div class="d">按大小降序逐个落盘，每落一个重算一次总量，够省就停。原文进 .task_outputs/tool-results/，上下文里只剩 <span class="hi">&lt;persisted-output&gt; 标记 + 2000 字符预览</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">顺序是设计出来的</div>
-        <div class="d">budget 必须排在 micro 前面：micro 会把旧结果换成占位符。先 budget 落盘、再 micro 占位；反了，<span class="hi">落盘的就是占位符</span>，原文再也拿不回来。</div>
-      </div>
-      <div class="callout" data-anim>
-        三层跑完，零 API 花费。但它们不理解内容，不知道哪些重要——<span class="hi">要懂内容，得请模型出场</span>。
-      </div>
+    <div class="duo" data-anim>
+      <div><h3>原计划从第 18 条开始保留</h3><pre>17   assistant · tool_use
+     id = r7，读取 export.py
+
+18   user · tool_result
+     tool_use_id = r7，返回文件内容</pre></div>
+      <div><h3>调整后的切点</h3><p class="note">把保留范围往前挪一条，从第 17 条开始。这样，模型能找到这份结果对应的请求。</p></div>
     </div>
+    <p class="question" data-anim>开头也要检查。若第 3 条发出了工具请求，就把紧随其后的结果一并留下。</p>
   </div>
-  <div class="foot">
-    <div>L3 · tool_result_budget</div>
-    <div>第 8 讲</div>
-  </div>
+  <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S11 L4 compact_history ========== -->
+<!-- S7 · 最近三份工具结果照原样保留 -->
 <section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 8 讲</div>
-    <div>11 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>核心拆解 · 第四层（1 API）</div>
-      <h2 class="h-md" data-anim>让模型自己总结，然后整个换掉</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> compact_history(messages):
-    <span class="cmt"># ① 完整对话先存档（JSONL）</span>
-    transcript_path = write_transcript(messages)
-
-    <span class="cmt"># ② 一次普通的 LLM 调用，产出摘要。</span>
-    <span class="cmt">#    摘要必须覆盖五类：</span>
-    <span class="cmt">#    当前任务目标 · 重要发现</span>
-    <span class="cmt">#    已改过的文件 · 剩余工作 · 用户约束</span>
-    summary = summarize_history(messages)
-
-    <span class="cmt"># ③ 整个列表换成一条摘要</span>
-    <span class="kw">return</span> [{<span class="str">"role"</span>: <span class="str">"user"</span>,
-             <span class="str">"content"</span>: f<span class="str">"[Compacted]\n\n{summary}"</span>}]</div>
+  <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>07 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">L2 · micro_compact</div>
+      <h2>最近三份工具结果照原样保留</h2>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">存档先行</div>
-        <div class="d">压缩是有损的，动手前先把完整对话写进 .transcripts/。教学版暂时没配检索工具，但底子留住——<span class="hi">第 9 讲 Memory 会回来用它</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">该在的必须在</div>
-        <div class="d">压缩之后，上下文里只剩摘要和近期消息，摘要就是方向本身：目标丢了，后面全在瞎干；文件状态丢了，就会重做或改坏；用户约束丢了，后面每一步都可能在违规。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">替换，不是追加</div>
-        <div class="d">返回的是全新列表：一条摘要顶掉全部历史。窗口瞬间腾出来。真实 CC 还会再附上最近的文件和计划——第 16 页细讲。</div>
-      </div>
-      <div class="callout" data-anim>
-        这一层贵——读全部历史、写一份摘要。所以配了熔断：<span class="hi">连续失败 3 次就停</span>，不做无脑重试。
-      </div>
+    <div class="duo" data-anim>
+      <div><h3>留下的 5 个工具结果 · 从旧到新</h3><pre>r1    导出模块旧版      8,000 字符
+r2    写入成功             12 字符
+r3    订单样本
+r4    最新代码
+r5    测试输出</pre></div>
+      <div><h3>处理后</h3><pre>r1    [较早的工具结果已压缩]
+r2    写入成功
+r3    订单样本全文
+r4    最新代码全文
+r5    测试输出全文</pre></div>
     </div>
+    <p class="question" data-anim>最近 3 个结果保持原样。更早的结果只有超过 120 个字符才被替换。</p>
   </div>
-  <div class="foot">
-    <div>L4 · compact_history</div>
-    <div>第 8 讲</div>
-  </div>
+  <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S12 应急与主动压缩 ========== -->
+<!-- S8 · 从 64 条消息到 51 条 -->
 <section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 8 讲</div>
-    <div>12 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>核心拆解 · 应急保险</div>
-      <h2 class="h-md" data-anim>预防失手了怎么办：reactive_compact</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> reactive_compact(messages):
-    write_transcript(messages)
-    summary = summarize_history(messages)
-    tail_start = max(<span class="str">0</span>, len(messages) - <span class="str">5</span>)
-    <span class="kw">if</span> _is_tool_result_message(messages[tail_start]) \
-       <span class="kw">and</span> _message_has_tool_use(messages[tail_start - <span class="str">1</span>]):
-        tail_start -= <span class="str">1</span>     <span class="cmt"># 不孤立 tool_result</span>
-    <span class="kw">return</span> [{<span class="str">"role"</span>: <span class="str">"user"</span>,
-             <span class="str">"content"</span>: f<span class="str">"[Reactive compact]\n\n{summary}"</span>},
-            *messages[tail_start:]]
-
-<span class="cmt"># 触发条件：API 亲自报 prompt_too_long</span>
-<span class="cmt"># 重试上限 MAX_REACTIVE_RETRIES = 1</span>
-<span class="cmt"># 再失败就 raise——s11 的老朋友来收场</span></div>
+  <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>08 / 17</div></div>
+  <div class="frame lesson compact">
+    <div data-anim>
+      <div class="kicker">课堂演示 · 浏览器内模拟</div>
+      <h2>从 64 条消息到 51 条</h2>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">抢救版的手下留情</div>
-        <div class="d">auto compact 没接住（估算失准、涨得太快），API 报 prompt_too_long 才轮到它。手法类似，但不清空：摘要 + 最后 5 条，<span class="hi">比全量压缩多留一点现场</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">重试有上限</div>
-        <div class="d">reactive 只有 1 次机会，再失败直接 raise，把错误体面地传出去——<span class="hi">怎么收场，s11 整讲都在讲</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">压缩也能"现场申请"</div>
-        <div class="d">compact 注册成了第 9 个工具。上下文太挤时模型可以主动调它，走同一条 compact_history——回执一句 "[Compacted. History summarized.]"，然后结束本轮，用压缩后的上下文开新一轮。</div>
-      </div>
-      <div class="callout" data-anim>
-        四层管线 + 两道保险，教学版全部。下一页盘账。
-      </div>
+    <div class="controls" role="group" aria-label="选择压缩步骤">
+      <button>原始历史</button><button>① 保存大结果</button><button>② 裁剪消息</button><button>③ 缩短旧回执</button>
     </div>
+    <div class="duo" aria-live="polite">
+      <div><h3>消息列表</h3><pre class="demo-log"></pre></div>
+      <div><h3>仍在对话里的工具结果</h3><pre class="demo-log"></pre></div>
+    </div>
+    <p class="question" data-anim>模拟数据，不写入磁盘。</p>
   </div>
-  <div class="foot">
-    <div>应急 · reactive_compact</div>
-    <div>第 8 讲</div>
-  </div>
+  <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S13 变化清单 ========== -->
+<!-- S9 · 剩下的对话仍然太长，才请模型写摘要 -->
 <section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 8 讲</div>
-    <div>13 / 25</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>冷静下来盘一盘</div>
-    <h2 class="h-xl" style="margin-bottom:2.5vh" data-anim>这一讲到底动了什么</h2>
+  <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>09 / 17</div></div>
+  <div class="frame lesson compact">
+    <div data-anim>
+      <div class="kicker">L4 · compact_history</div>
+      <h2>剩下的对话仍然太长，才请模型写摘要</h2>
+    </div>
     <div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
-        <div class="k" style="font-size:1.2vw">上下文管理</div>
-        <div class="v" style="opacity:.55">无，无限膨胀</div>
-        <div class="v">四层压缩管线 + reactive 应急</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
-        <div class="k" style="font-size:1.2vw">新函数</div>
-        <div class="v" style="opacity:.55">—</div>
-        <div class="v">snip_compact · micro_compact · tool_result_budget · compact_history · reactive_compact</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
-        <div class="k" style="font-size:1.2vw">工具</div>
-        <div class="v" style="opacity:.55">8 个</div>
-        <div class="v">9 个（+compact：压缩也能"现场申请"）</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
-        <div class="k" style="font-size:1.2vw">主循环</div>
-        <div class="v" style="opacity:.55">LLM 调用 → 工具执行</div>
-        <div class="v">前面多了三道预处理 + 阈值触发摘要</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
-        <div class="k" style="font-size:1.2vw">s07 骨架</div>
-        <div class="v" style="opacity:.55">while True + 查表分发</div>
-        <div class="v">一行没改，全在外面加</div>
-      </div>
+      <div class="line" data-anim><h3>保存当时的历史</h3><p>把此刻的 messages 按 JSONL 格式写到 <code>.transcripts/</code>。这份存档只包含压缩前仍在列表里的消息。</p></div>
+      <div class="line" data-anim><h3>生成摘要</h3><p>把现有历史交给模型，请它写清任务、限制、已改文件和待办。</p></div>
+      <div class="line" data-anim><h3>替换历史</h3><p>成功后，用一条带摘要的 user 消息替换旧列表。下一轮就从这里继续。</p></div>
     </div>
-    <div class="callout" style="margin-top:3.5vh; max-width:74vw" data-anim>
-      五个新函数，三层零 API——<span class="hi">便宜的先跑，贵的后跑，整套设计就这一条原则。</span>
-    </div>
+    <p class="question" data-anim>触发条件是估算的 token 数超过设定阈值。摘要本身也要占用上下文，得提前留出空间。</p>
   </div>
-  <div class="foot">
-    <div>s07 → s08</div>
-    <div>第 8 讲</div>
-  </div>
+  <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S14 幕封：进阶 ========== -->
-<section class="slide hero light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 8 讲</div>
-    <div>14 / 25</div>
-  </div>
-  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>教学版到这里够用了</div>
-    <h1 class="h-hero" style="font-size:8.5vw" data-anim>真实的 CC 更细</h1>
-    <p class="lead" style="max-width:55vw" data-anim>压缩提示词怎么写？压完怎么把文件现场捡回来？还有一层更细的 microcompact。三个问题，逐个看。</p>
-  </div>
-  <div class="foot">
-    <div>进阶部分</div>
-    <div>第 8 讲</div>
-  </div>
-</section>
-
-<!-- ========== S15 压缩提示词 ========== -->
+<!-- S10 · 只给你这份摘要，能接着修吗？ -->
 <section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 8 讲</div>
-    <div>15 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>进阶 · 之一</div>
-      <h2 class="h-md" data-anim>压缩提示词：先防呆，再分两段</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># CC 的 compact prompt，两条硬性要求：</span>
-
-<span class="out">① 绝对禁止调工具</span>
-<span class="cmt"># 开头一次，结尾再提醒一次：</span>
-<span class="str">"CRITICAL: Respond with TEXT ONLY.
- Do NOT call any tools."</span>
-
-<span class="out">② 先分析，再总结——两个标签</span>
-<span class="str">&lt;analysis&gt;</span> 先理一遍思路    <span class="cmt"># 草稿纸</span>
-<span class="str">&lt;summary&gt;</span>  正式摘要，九个部分
-
-<span class="cmt"># 格式化输出时 analysis 被剥掉，</span>
-<span class="cmt"># 上下文里只留 summary 成品</span></div>
+  <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>10 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">课堂判断 · 订单日期早了一天</div>
+      <h2>只给你这份摘要，能接着修吗？</h2>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">为什么要防呆两次</div>
-        <div class="d">这段提示词跑在 Agent 循环里，顺手调一个工具，整次压缩就被带偏了。<span class="hi">开头钉一遍、结尾再钉一遍，把这条路堵死</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">草稿纸是质量保险</div>
-        <div class="d">先在 analysis 里把思路理顺，再写 summary，摘要更有条理。输出时草稿剥掉——窗口里只留成品，一个字都不浪费。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">教学版五类，CC 九部分</div>
-        <div class="d">多出来的：近期用户消息、错误与教训、代码现状……名字不同，原则相同：<span class="hi">该在的必须在</span>。</div>
-      </div>
-      <div class="callout" data-anim>
-        压缩提示词是整套机制里唯一"写给模型看"的部分——<span class="hi">写不好，压出来的摘要就是废纸</span>。
-      </div>
+    <div class="duo" data-anim>
+      <div><h3>摘要 A</h3><p class="note">订单导出有时区问题，已经改了代码，接下来跑测试。</p></div>
+      <div><h3>摘要 B</h3><pre>目标    按北京时间导出订单日期
+限制    只改导出逻辑，别动数据库
+定位    导出时先按 UTC 取了日期
+已改    export.py，先转时区再取日期
+待办    补跨日用例，回归测试尚未运行</pre></div>
     </div>
+    <p class="question" data-anim>用北京时间 1 月 2 日 00:30 的订单试一次。导出的日期应该是哪天？</p>
   </div>
-  <div class="foot">
-    <div>压缩提示词</div>
-    <div>第 8 讲</div>
-  </div>
+  <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S16 压缩后恢复 ========== -->
+<!-- S11 · 排查结束，准备开始补测试 -->
 <section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 8 讲</div>
-    <div>16 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>进阶 · 之二</div>
-      <h2 class="h-md" data-anim>压完不是净空出发，带着最近的现场</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 压缩后恢复的三个预算（compact.ts）</span>
-POST_COMPACT_TOKEN_BUDGET         <span class="str">50,000</span>
-POST_COMPACT_MAX_FILES_TO_RESTORE  <span class="str">5</span>
-POST_COMPACT_MAX_TOKENS_PER_FILE   <span class="str">5,000</span>
-
-<span class="cmt"># CC 另有一份 readFileState：</span>
-<span class="cmt"># 每个文件读过没有、读到哪、变没变</span>
-<span class="cmt"># 再读没变过的文件，只回一条——</span>
-<span class="out">FILE_UNCHANGED_STUB</span>
-<span class="cmt"># 不再灌一遍全文</span></div>
+  <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>11 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">主动压缩 · compact 工具</div>
+      <h2>排查结束，准备开始补测试</h2>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">摘要说"改过 a.py"，不如直接再读 a.py</div>
-        <div class="d">摘要有损，文件是事实。压缩后按预算把最近读过的文件重新附上——<span class="hi">模型拿回的是一手现场，不是二手转述</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">恢复也要有预算</div>
-        <div class="d">最多 5 个文件、每个 5K token、总共 50K。恢复本身不能把刚腾出来的空间又吃回去——<span class="hi">腾地方和带行李，得一起算</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">教学版刻意没做</div>
-        <div class="d">我们的 compact_history 净空出发，代价是多一次重读、少一点 prompt cache 命中——换的是代码一眼能看懂。</div>
-      </div>
-      <div class="callout" data-anim>
-        readFileState 还有副产品：没变过的文件返回 FILE_UNCHANGED_STUB——<span class="hi">重复读同一个文件，不重复付费</span>。
-      </div>
+    <div class="duo" data-anim>
+      <div><h3>主循环自动判断</h3><p class="note">程序估算剩余消息的长度。超过阈值，就调用 compact_history。</p></div>
+      <div><h3>模型主动提出</h3><p class="note">模型判断排查阶段已经结束，可以请求 compact 工具。程序收到请求后执行摘要。</p></div>
     </div>
+    <p class="question" data-anim>两条路径都要生成摘要。主动压缩前，先确认复现用例和用户限制还在对话里。</p>
   </div>
-  <div class="foot">
-    <div>压缩后恢复</div>
-    <div>第 8 讲</div>
-  </div>
+  <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S17 microcompact 与时机 ========== -->
+<!-- S12 · 已经压过一次，接口仍然报输入过长 -->
 <section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 8 讲</div>
-    <div>17 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>进阶 · 之三</div>
-      <h2 class="h-md" data-anim>真实顺序五步，时机是道两难题</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># CC 的真实顺序（query.ts）</span>
-<span class="out">① applyToolResultBudget</span>   L379
-<span class="out">② snipCompact</span>             L403
-<span class="out">③ microcompact</span>            L414
-<span class="out">④ contextCollapse</span>         L441  <span class="cmt"># 教学版没有</span>
-<span class="out">⑤ autoCompact</span>             L454  <span class="cmt"># 最后才动 LLM</span>
+  <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>12 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">请求被拒绝 · reactive_compact</div>
+      <h2>已经压过一次，接口仍然报输入过长</h2>
+    </div>
+    <div class="duo" data-anim>
+      <div><h3>发起正常请求</h3><pre>prompt_too_long
 
-<span class="cmt"># microcompact 的 CC 版：按时间清</span>
-<span class="cmt"># 60 分钟前的 tool_result 才清</span>
-<span class="cmt"># 教学版按位置：留最近 3 条</span></div>
+估算可能有偏差，系统提示和工具定义
+也会占用输入空间。</pre></div>
+      <div><h3>课程中的应急处理</h3><pre>保存当前历史，生成摘要
+保留最近 5 条消息，必要时补回配对请求
+用摘要和尾部消息再试一次
+仍然超限就上报错误</pre></div>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">教学版按位置，CC 按时间</div>
-        <div class="d">CC 看的是 60 分钟这条线：刚用过的结果，哪怕排得靠前也不清——<span class="hi">"新不新"比"近不近"更贴近实际使用</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">时机是两难</div>
-        <div class="d">压得早，信息丢得早；压得晚，窗口风险高。13,000 token 的缓冲就是落点：给摘要留足生存空间，也不白白浪费窗口。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">顺序不能换（再强调一次）</div>
-        <div class="d">budget 在 micro 前：先把大内容落盘，再换占位符。顺序反了，落盘的就是占位符——<span class="hi">五步的排列是有依赖关系的</span>。</div>
-      </div>
-      <div class="callout" data-anim>
-        ④ contextCollapse 是独立的压缩系统，启用时会接管 proactive autocompact——另一套故事，<span class="hi">知道名字就行</span>。
-      </div>
-    </div>
+    <p class="question" data-anim>自动摘要只留下摘要。应急处理还带着最近几条原始消息，方便接着处理现场。</p>
   </div>
-  <div class="foot">
-    <div>microcompact × 时机</div>
-    <div>第 8 讲</div>
-  </div>
+  <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S18 幕封：轮到你跑 ========== -->
-<section class="slide hero dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 8 讲</div>
-    <div>18 / 25</div>
-  </div>
-  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>代码看完了</div>
-    <h1 class="h-hero" style="font-size:8.5vw" data-anim>轮到你跑</h1>
-    <p class="lead" style="max-width:55vw" data-anim>三个练习各看一层管线；然后我们把阈值调小，亲眼看着压缩触发一次。</p>
-  </div>
-  <div class="foot">
-    <div>动手环节</div>
-    <div>第 8 讲</div>
-  </div>
-</section>
-
-<!-- ========== S19 Try It ========== -->
+<!-- S13 · 每轮调用模型前，先处理消息历史 -->
 <section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 8 讲</div>
-    <div>19 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>跑教学版 s08</div>
-      <h2 class="h-md" data-anim>三个练习，各看一层</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim>cd learn-claude-code
-python s08_context_compact/code.py
+  <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>13 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">Python · 主循环节选，省略异常处理</div>
+      <h2>每轮调用模型前，先处理消息历史</h2>
+    </div>
+    <div class="duo" data-anim>
+      <div><h3>每轮请求前</h3><pre>messages[:] = tool_result_budget(messages)
+messages[:] = snip_compact(messages)
+messages[:] = micro_compact(messages)
 
-<span class="cmt"># 三个练习提示词：</span>
-<span class="cmt"># ① Read README.md, then code.py,</span>
-<span class="cmt">#    then s01_agent_loop/README.md</span>
-<span class="cmt"># ② Read every file in s08_context_compact/</span>
-<span class="cmt"># ③ Chat back and forth 20+ turns</span></div>
+if estimate_token_count(messages) &gt; THRESHOLD:
+    messages[:] = compact_history(messages)
+
+response = call_model(messages)</pre></div>
+      <div><h3>为什么写 messages[:]</h3><p class="note">调用方还拿着原来的历史列表。切片赋值会更新同一个列表，函数返回后，调用方也能看到压缩后的内容。</p></div>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
-      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
-        <div class="k" style="font-size:1.1vw">① 看 L2</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">连续读几个文件后，旧的 tool_result 变成 "[Earlier tool result compacted…]"——占位符上岗</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
-        <div class="k" style="font-size:1.1vw">② 看 L3</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">s08 目录里的文件够大，结果落盘到 .task_outputs/tool-results/，上下文里只剩预览</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
-        <div class="k" style="font-size:1.1vw">③ 看 L4</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">聊满 20 轮，观察 [auto compact] 出现；估算失手真超了，还有 [reactive compact] 兜底</div>
-      </div>
-      <div class="callout" data-anim>
-        盯着每条输出前面的层标——<span class="hi">看清楚内容是被"谁"干掉的</span>。
-      </div>
-    </div>
+    <p class="question" data-anim>如果 call_model 报输入过长，再进入应急分支。模型主动调用 compact 则发生在工具分发阶段。</p>
   </div>
-  <div class="foot">
-    <div>三个练习</div>
-    <div>第 8 讲</div>
-  </div>
+  <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S20 课堂动手 ========== -->
+<!-- S14 · 这次会多调用几次模型？ -->
+<section class="slide light">
+  <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>14 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">随堂练习 · 三份日志一起返回</div>
+      <h2>这次会多调用几次模型？</h2>
+    </div>
+    <div class="duo" data-anim>
+      <div><h3>进入本轮之前</h3><pre>共 64 条消息，切点不涉及工具配对。
+最近 3 个结果在最后一条消息里。
+
+日志 A    130,000 字符
+日志 B     80,000 字符
+日志 C     20,000 字符</pre></div>
+      <div><h3>另外两个条件</h3><pre>第 21 条消息里还有一个旧工具结果，
+内容恰好是 120 个字符。
+
+前三步完成后，估算值恰好等于阈值。</pre></div>
+    </div>
+    <p class="question" data-anim>哪份日志要存盘？旧结果会消失吗？只统计压缩带来的额外模型调用。</p>
+  </div>
+  <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
+</section>
+
+<!-- S15 · 前三步处理完，恰好降到了阈值 -->
 <section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 8 讲</div>
-    <div>20 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
+  <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>15 / 17</div></div>
+  <div class="frame lesson compact">
+    <div data-anim>
+      <div class="kicker">练习讲评</div>
+      <h2>前三步处理完，恰好降到了阈值</h2>
+    </div>
     <div>
-      <div class="kicker" data-anim>课堂练习 · 现在轮到你了</div>
-      <h2 class="h-md" data-anim>把阈值调小，逼压缩现形</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 改一行，让压缩立刻触发：</span>
-THRESHOLD = <span class="str">100_000</span>   <span class="cmt"># 改成 ↓</span>
-THRESHOLD = <span class="str">2_000</span>
-
-<span class="cmt"># 随便聊两轮，然后做三件检查：</span>
-<span class="cmt"># ① [auto compact] 出现了吗？</span>
-<span class="cmt"># ② 问："我们刚才在干什么？"</span>
-<span class="cmt">#    ——回答只能来自那份摘要</span>
-<span class="cmt"># ③ 问一个只在旧工具结果里的细节：</span>
-<span class="cmt">#    "config.py 第几行是 MAX_RETRIES？"</span></div>
+      <div class="line" data-anim><h3>日志 A 存盘</h3><p>合计 230,000 字符。处理 A 后余下约 102,000 字符和文件标记，B、C 无需存盘。</p></div>
+      <div class="line" data-anim><h3>保留旧结果</h3><p>第 21 条位于保留范围内。旧回执恰好 120 个字符，未超过替换条件。</p></div>
+      <div class="line" data-anim><h3>跳过摘要</h3><p>判断条件是 <code>估算值 &gt; 阈值</code>。刚好相等时，程序直接发起正常请求。</p></div>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">自查一：压完还认路吗</div>
-        <div class="d">"刚才在干什么"答得对，说明摘要把目标保住了；答非所问，就是摘要丢了方向——回看 summarize 的提示词，五类信息是不是少写了。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">自查二：丢了什么，找得回来吗</div>
-        <div class="d">细节问题的正确行为是重跑工具去查，而不是编一个答案——<span class="hi">占位符里那句 Re-run if needed 就是干这个的</span>。有损的代价，切身感受一次。</div>
-      </div>
-      <div class="callout" data-anim>
-        顺手玩第 9 个工具：直接说"compact 一下"——模型调 compact，<span class="hi">走的还是同一条 compact_history</span>。
-      </div>
-    </div>
+    <p class="question" data-anim>把旧回执改成 121 个字符再推一次。变化发生在哪一步？</p>
   </div>
-  <div class="foot">
-    <div>阈值调小 · 亲眼看着触发</div>
-    <div>第 8 讲</div>
-  </div>
+  <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S21 Deep Dive 常量表 ========== -->
+<!-- S16 · 给压缩函数补三组边界测试 -->
 <section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 8 讲</div>
-    <div>21 / 25</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>Deep Dive · 真实源码 · 之一</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>一张常量表，读懂 CC 的谨慎</h2>
-    <p class="lead" style="margin-bottom:2vh" data-anim>compact.ts / autoCompact.ts / microCompact.ts 里，几乎每个环节都有一道上限：</p>
+  <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>16 / 17</div></div>
+  <div class="frame lesson compact">
+    <div data-anim>
+      <div class="kicker">课后练习 · 约 30 分钟</div>
+      <h2>给压缩函数补三组边界测试</h2>
+    </div>
     <div>
-      <div class="rowline" data-anim style="grid-template-columns:28rem 9rem 1fr">
-        <div class="k" style="font-family:var(--mono);font-size:max(10px,.68vw)">AUTOCOMPACT_BUFFER_TOKENS</div>
-        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">13,000</div>
-        <div class="v" style="opacity:.7">给压缩留的缓冲 · autoCompact.ts:62</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:28rem 9rem 1fr">
-        <div class="k" style="font-family:var(--mono);font-size:max(10px,.68vw)">MAX_OUTPUT_TOKENS_FOR_SUMMARY</div>
-        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">20,000</div>
-        <div class="v" style="opacity:.7">摘要本身允许写多长 · autoCompact.ts:30</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:28rem 9rem 1fr">
-        <div class="k" style="font-family:var(--mono);font-size:max(10px,.68vw)">MAX_CONSECUTIVE_AUTOCOMPACT_FAILURES</div>
-        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">3</div>
-        <div class="v" style="opacity:.7">连败三次，熔断停手 · autoCompact.ts:70</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:28rem 9rem 1fr">
-        <div class="k" style="font-family:var(--mono);font-size:max(10px,.68vw)">MAX_COMPACT_STREAMING_RETRIES</div>
-        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">2</div>
-        <div class="v" style="opacity:.7">流式摘要的重试上限 · compact.ts:131</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:28rem 9rem 1fr">
-        <div class="k" style="font-family:var(--mono);font-size:max(10px,.68vw)">POST_COMPACT_TOKEN_BUDGET</div>
-        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">50,000</div>
-        <div class="v" style="opacity:.7">压缩后恢复的总预算 · compact.ts:123</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:28rem 9rem 1fr">
-        <div class="k" style="font-family:var(--mono);font-size:max(10px,.68vw)">单条 tool_result 上限</div>
-        <div class="v" style="font-family:var(--mono);font-size:max(12px,.9vw)">200,000 字符</div>
-        <div class="v" style="opacity:.7">和教学版同一个数 · toolLimits.ts:49</div>
-      </div>
+      <div class="line" data-anim><h3>消息切点</h3><p>把一对调用和结果放在第 17、18 条。运行裁剪后，检查两条是否都保留。</p></div>
+      <div class="line" data-anim><h3>旧结果长度</h3><p>准备 5 个工具结果，最早两个分别长 120 和 121 个字符。记录替换后的内容。</p></div>
+      <div class="line" data-anim><h3>摘要质量</h3><p>用订单案例写一份摘要，交给没听过前情的同学。请他写下允许修改的范围和下一条测试。</p></div>
     </div>
-    <div class="callout" style="margin-top:2.5vh; max-width:74vw" data-anim>
-      每个常量都在回答同一个问题：<span class="hi">这个环节最多允许花多少</span>。压缩不是一步操作，是一串带预算的步骤。
-    </div>
+    <p class="question" data-anim>提交压缩前后的对照记录。没有配套代码时，可按第 5～8 页的规则手工推演。</p>
   </div>
-  <div class="foot">
-    <div>源码：autoCompact.ts · compact.ts</div>
-    <div>第 8 讲</div>
-  </div>
+  <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- ========== S22 Deep Dive 应急与简化 ========== -->
+<!-- S17 · 明天重新开一个会话，还记得时区约定吗？ -->
 <section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 8 讲</div>
-    <div>22 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>Deep Dive · 真实源码 · 之二</div>
-      <h2 class="h-md" data-anim>应急还有应急，简化是刻意的</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 应急还有应急（compact.ts:243-290）</span>
-<span class="cmt"># truncateHeadForPTLRetry：</span>
-<span class="cmt"># 压缩后仍报 prompt_too_long？</span>
-<span class="cmt"># 按消息组从头回退，腾到能发为止</span>
-<span class="cmt"># 回退线同样不拆 tool_use/tool_result</span>
-
-<span class="cmt"># 教学版刻意省掉的 10%：</span>
-<span class="cmt"># · 占位是纯文本，CC 走 API cache_edits</span>
-<span class="cmt"># · token 字符估算，CC 精确计数</span>
-<span class="cmt"># · 没有压缩后恢复（上一页讲过）</span>
-<span class="cmt"># · 没有 contextCollapse / sessionMemoryCompact</span></div>
+  <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>17 / 17</div></div>
+  <div class="frame lesson">
+    <div data-anim>
+      <div class="kicker">下一讲 · s09 Memory</div>
+      <h2>明天重新开一个会话，还记得时区约定吗？</h2>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">简化的是手段，不是思想</div>
-        <div class="d">四层的顺序、"便宜先跑贵后跑"、熔断兜底——教学版全保住了。省掉的是缓存编辑、独立压缩系统这类工程细节。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">sessionMemoryCompact 提一嘴</div>
-        <div class="d">CC 在全量摘要之前，会先用已有的 session memory（第 9 讲的主角）做一次轻量摘要，零 API——<span class="hi">记忆和压缩在这里接上了头</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">兜底也是分层的</div>
-        <div class="d">auto compact 连败 3 次熔断；reactive 1 次重试；再往上还有 PTL 分级回退。<span class="hi">每一层都有上限，没有一层是"无限重试"</span>。</div>
-      </div>
-      <div class="callout" data-anim>
-        下次敲 /compact，背后是五道预处理、两层兜底、一张常量表——<span class="hi">现在你全知道了</span>。
-      </div>
+    <div class="duo" data-anim>
+      <div><h3>本次排查</h3><p class="note">export.py 已修改。跨日测试还没跑，下一轮从这里继续。</p></div>
+      <div><h3>以后还会用到的项目约定</h3><p class="note">这个项目的订单日期统一按北京时间导出。</p></div>
     </div>
+    <p class="question" data-anim>摘要帮助当前任务继续。新会话要沿用项目约定，还得决定把它存在哪里、何时读回来。</p>
   </div>
-  <div class="foot">
-    <div>简化是刻意的</div>
-    <div>第 8 讲</div>
-  </div>
+  <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
-
-<!-- ========== S23 收尾金句 ========== -->
-<section class="slide hero light" data-animate="quote">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 8 讲</div>
-    <div>23 / 25</div>
-  </div>
-  <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:78vh">
-    <div class="kicker" data-anim>今天的课，一句话带走</div>
-    <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:4.4vw; line-height:1.25; letter-spacing:-.01em; max-width:80vw">
-      <span data-anim="line" style="display:block">上下文总会满，</span>
-      <span data-anim="line" style="display:block">要有办法腾地方。</span>
-    </blockquote>
-    <div class="meta-row" data-anim style="max-width:80vw">
-      <span class="badge">snip 裁中间</span><span class="badge">micro 换占位</span><span class="badge">budget 落盘</span><span class="badge">auto 摘要</span><span class="badge">reactive 兜底</span>
-    </div>
-    <p class="lead" style="max-width:60vw; opacity:.65" data-anim>
-      不过压缩救的是"这一场会话"的急：每次都是从零开始总结，压掉的东西躺在 .transcripts/ 里没人翻。跨会话还想记住的事，得靠另一套机制——下一讲 s09 Memory。
-    </p>
-  </div>
-  <div class="foot">
-    <div>下节课带调过阈值的代码来</div>
-    <div>第 8 讲</div>
-  </div>
-</section>
-
-<!-- ========== S24 作业 ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 8 讲</div>
-    <div>24 / 25</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>最后留五个作业，大约 40 分钟</div>
-    <h2 class="h-xl" data-anim>作业</h2>
-    <div style="margin-top:3.5vh; display:flex; flex-direction:column">
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
-        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">1</div>
-        <div class="v">【选择 · 送分题】四层管线里，唯一要花 API 调用的是哪一层？另外三层为什么敢说"零成本"？</div>
-        <div class="qtag">选择</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
-        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">2</div>
-        <div class="v">【简答】循环里 tool_result_budget 为什么必须排在 micro_compact 前面？按"谁先动内容"推一遍：顺序反了之后，落盘的会是什么、原文还找得回来吗？</div>
-        <div class="qtag">简答</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
-        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">3</div>
-        <div class="v">【简答】摘要必须覆盖的五类信息里，丢掉"已改过的文件"这一类，Agent 后续最可能出现哪两种错误行为？各举一个具体场景。</div>
-        <div class="qtag">简答</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
-        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">4</div>
-        <div class="v">【实操】跑通三个练习，再把 THRESHOLD 调到 2,000 触发一次压缩。交作业看两样：[auto compact] 出现的截图；压缩后问"我们刚才在干什么"、回答内容确来自摘要的截图。</div>
-        <div class="qtag">实操</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
-        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">5</div>
-        <div class="v">【思考】教学版压缩后净空出发；真实 CC 会按预算恢复最近读过的文件（最多 5 个、共 50K token）。为什么"只留摘要"不够？这个恢复预算又在防什么？</div>
-        <div class="qtag">思考</div>
-      </div>
-    </div>
-    <div class="callout" style="margin-top:3vh; max-width:70vw" data-anim>
-      卡住了就把报错贴到课程群，<span class="hi">别一个人闷半小时。</span>
-    </div>
-  </div>
-  <div class="foot">
-    <div>五道题 · 约 40 分钟</div>
-    <div>第 8 讲</div>
-  </div>
-</section>
-
-<!-- ========== S25 结尾预告 ========== -->
-<section class="slide hero dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 8 讲</div>
-    <div>25 / 25</div>
-  </div>
-  <div class="frame" style="display:grid; gap:4.5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>下一讲 · s09</div>
-    <h1 class="h-hero" style="font-size:8vw" data-anim>压缩救急，不存档</h1>
-    <p class="lead" style="max-width:58vw" data-anim>
-      compact 每次都从零总结，压掉的内容躺在 .transcripts/ 里没人回头翻。跨会话、跨压缩要留住的，得有一套主动的记忆机制——下一讲 Memory：选择记什么、提取关键信息、整理巩固。
-    </p>
-  </div>
-  <div class="foot">
-    <div>s08 Context Compact · 完</div>
-    <div>— 50 分钟 —</div>
-  </div>
-</section>
-
 
 </div>
 
@@ -1349,6 +766,43 @@ let idx=0,total=slides.length,lock=false;
 
 deck.style.width=(total*100)+'vw';
 
+
+// 教学模拟只保存长度和状态，避免创建真实日志文件。
+const compactDemo = deck.querySelector('.controls').closest('section');
+const stages = compactDemo.querySelectorAll('button');
+const [historyView, resultsView] = compactDemo.querySelectorAll('pre');
+function showStage(stage){
+  const sizes = [8000,12,160000,70000,10000];
+  const labels = ['旧代码','写入回执','订单日志','测试输出','查询结果'];
+  const summaries = sizes.map(n=>n.toLocaleString('en-US')+' 字符');
+  if(stage>=1){
+    const latest=sizes.slice(-3);
+    const largest=latest.indexOf(Math.max(...latest));
+    if(latest.reduce((a,b)=>a+b,0)>200000)
+      summaries[largest+2]='已存盘 · 2,000 字符预览';
+  }
+  if(stage>=3) sizes.slice(0,-3).forEach((n,i)=>{
+    if(n>120) summaries[i]='[旧结果已压缩]';
+  });
+  historyView.textContent = [
+    stage<2?'共 64 条消息':'共 51 条消息',
+    '01–03   用户要求和初始记录',
+    stage<2?'04–17   早期尝试':'04–17   换成一条裁剪说明',
+    '18–63   含 r1 和 r2',
+    '64      含 r3、r4、r5'
+  ].join('\n');
+  resultsView.textContent = summaries.map((v,i)=>'r'+(i+1)+'  '+labels[i]+'　'+v).join('\n');
+  compactDemo.querySelector('.question').textContent=[
+    '最后一条消息里的三个结果合计 240,000 字符。先处理哪一份？',
+    'r3 换成预览和文件标记。消息条数仍是 64 条。',
+    '移除中间 14 条，再加一条说明。左边保留原编号，方便对照。',
+    'r1 被替换。r2 只有 12 个字符，最近三个结果保持上一步的样子。'
+  ][stage];
+  stages.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===stage)));
+}
+stages.forEach((b,i)=>b.addEventListener('click',()=>showStage(i)));
+showStage(0);
+
 slides.forEach((s,i)=>{
   const b=document.createElement('button');
   b.className='dot';b.dataset.i=i;b.setAttribute('aria-label','Page '+(i+1));
@@ -1362,6 +816,7 @@ function go(n){
   deck.style.transform=`translateX(${-idx*100}vw)`;
   nav.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
   const el=slides[idx];
+  stages.forEach(b=>b.tabIndex=el===compactDemo?0:-1);
   const th=el.dataset.theme || (el.classList.contains('light')?'light':(el.classList.contains('dark')?'dark':'dark'));
   document.body.classList.toggle('light-bg',th==='light');
   if(window.__playSlide) setTimeout(()=>window.__playSlide(idx), 450);
@@ -1386,6 +841,7 @@ function buildOverview(){
     const wrap=document.createElement('div');
     wrap.style.cssText='width:100%;aspect-ratio:16/9;overflow:hidden;position:relative;pointer-events:none;background:'+(s.classList.contains('light')?'var(--paper)':'var(--ink)');
     const clone=s.cloneNode(true);
+    clone.inert=true;
     clone.style.cssText='width:100vw;height:100vh;transform:scale('+(1/4.5)+');transform-origin:top left;position:absolute;top:0;left:0;pointer-events:none';
     wrap.appendChild(clone);
     const label=document.createElement('div');
@@ -1408,6 +864,7 @@ function toggleOverview(){
 addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();toggleOverview();return;}
   if(overviewOn)return;
+  if(e.key===' ' && e.target.closest?.('.controls'))return;
   if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '||e.key==='ArrowDown'){
     if(window.__pipeAdvance && window.__pipeAdvance()) return;
     go(idx+1);
@@ -1444,8 +901,7 @@ addEventListener('touchend',e=>{
 
 go(0);
 </script>
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-<script>lucide.createIcons();</script>
+
 
 <script type="module">
 let motion;

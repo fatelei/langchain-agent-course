@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>第5讲 · TodoWrite：不加执行能力，只加规划能力 · Agent 开发课</title>
+<title>第5讲 · TodoWrite：用任务清单跟踪多步任务 · Agent 开发课</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
@@ -226,6 +226,8 @@
   .qtag{font-family:var(--mono);font-size:max(10px,.8vw);letter-spacing:.22em;text-transform:uppercase;opacity:.62;justify-self:end}
   .badge{display:inline-block;font-family:var(--mono);font-size:max(11px,.85vw);letter-spacing:.2em;padding:.5vh 1.2vw;border:1px solid currentColor;opacity:.85}
 
+  pre.codeblk{font-size:max(12px,1vw);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+  .grid-2-6-6 > div{min-width:0}
   @media (max-width:900px){
     .display{font-size:16vw}
     .display-zh{font-size:12vw}
@@ -234,6 +236,55 @@
     .h-xl{font-size:9vw}
     .pipeline{grid-template-columns:repeat(2,1fr)}
     .grid-2-7-5,.grid-2-6-6,.grid-2-8-4{grid-template-columns:1fr}
+  }
+  /* 开场案例 */
+  .case-frame{justify-content:center;gap:6vh}
+  .case-frame h2{font-size:min(4.8vw,9vh)}
+  .case-scene{display:grid;grid-template-columns:1fr 1fr;gap:6vw;align-items:center}
+  .case-scene blockquote{font:500 min(2.15vw,4.3vh)/1.65 var(--serif-zh)}
+  .case-scene code,.case-list code{font: .9em var(--mono)}
+  .case-terminal{padding:3.5vh 2.5vw;background:var(--ink);color:var(--paper);font: min(1.55vw,3.2vh)/1.6 var(--mono)}
+  .case-terminal span{opacity:.72}
+  .case-list{list-style:none}
+  .case-list li{display:grid;grid-template-columns:5vw 1fr auto;align-items:center;padding:2.2vh 0;border-top:1px solid rgba(var(--paper-rgb),.3);font:500 min(2.3vw,4.4vh)/1.4 var(--sans-zh)}
+  .case-list small{font-size:.67em}
+  .case-list li:not(.current){color:rgba(var(--paper-rgb),.72)}
+  .case-list .current{background:rgba(var(--paper-rgb),.09)}
+  .case-list .mark{text-align:center}
+  @media (max-aspect-ratio:1/1){
+    .case-scene{grid-template-columns:1fr;gap:4vh}
+    .case-frame h2{font-size:6vw}
+    .case-scene blockquote,.case-list li{font-size:4vw}
+    .case-terminal{font-size:3.5vw}
+    .case-frame .lead{font-size:3.5vw}
+  }
+  .todo-fields{display:grid;grid-template-columns:2fr 1fr;align-items:center;gap:4vw}
+  .todo-fields pre{background:var(--ink);color:var(--paper);padding:3vh 2vw;font: min(1.85vw,3.8vh)/1.9 var(--mono)}
+  .todo-fields b{color:#a8d9ff}
+  .todo-fields p code{display:inline-block;width:8ch;font-family:var(--mono)}
+  .todo-fields p{font-size:min(1.9vw,3.8vh);line-height:1.9}
+  .todo-change{width:100%;border-collapse:collapse;text-align:left;font-size:min(1.85vw,3.7vh)}
+  .todo-change :is(th,td){padding:2vh 1vw;border-bottom:1px solid rgba(var(--ink-rgb),.22)}
+  .todo-change thead{font-size:.83em}
+  .todo-change tbody th{font-weight:400}
+  .todo-change td{font-family:var(--mono)}
+  .todo-change .active{background:var(--ink);color:var(--paper)}
+  @media (max-aspect-ratio:1/1){
+    .todo-fields{grid-template-columns:1fr}
+    .todo-fields pre{font-size:2.85vw}
+    .todo-fields p{font-size:4vw}
+    .todo-change{font-size:2.8vw}
+  }
+  .slide.dark.todo-loop{background:#0d0d0f}
+  .todo-loop .frame{display:grid;grid-template-columns: 1fr 1.3fr;align-items:center;gap:3vw}
+  .todo-loop img{width:100%;height:78vh;object-fit:contain}
+  .todo-loop .col{gap:4vh}
+  .todo-loop .lead{font-size:min(1.65vw,3.2vh)}
+  @media (max-aspect-ratio:1/1){
+    .todo-loop .frame{grid-template-columns:1fr;align-content:center;gap:2vh}
+    .todo-loop img{height:46vh}
+    .todo-loop .col{gap:1.5vh}
+    .todo-loop .lead{font-size:3.4vw}
   }
 </style>
 </head>
@@ -245,975 +296,565 @@
 
 <div id="deck">
 
-<!-- ========== S1 封面 ========== -->
+<!-- S1 · TodoWrite -->
 <section class="slide hero dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 5 讲</div>
-    <div>01 / 25</div>
+    <div>01 / 17</div>
   </div>
   <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:80vh">
     <div class="kicker" data-anim>第 5 讲 · 50 分钟</div>
     <h1 class="h-hero" data-anim>TodoWrite</h1>
-    <h2 class="h-sub" data-anim>不加执行能力，只加规划能力</h2>
+    <h2 class="h-sub" data-anim>用任务清单跟踪多步任务</h2>
     <p class="lead" style="max-width:62vw" data-anim>
-      Agent 跑长了会丢目标、会跑偏。今天整节课只解决一个问题：给它一张任务清单，让计划跟着上下文走。
+      从一份代码统计报告入手，跟踪 Agent 如何拆分任务、更新进度，以及在需求变化后调整计划。
     </p>
   </div>
   <div class="foot">
-    <div>接着前四讲的代码往下走</div>
+    <div>从 s04 Hooks 到 s05 TodoWrite</div>
     <div>第 5 讲</div>
   </div>
 </section>
 
-<!-- ========== S2 课程地图 ========== -->
+<!-- S2 · Agent 说任务完成了，真的完成了吗？ -->
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 5 讲</div>
-    <div>02 / 25</div>
+    <div>02 / 17</div>
   </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>先看看我们走到哪了</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>这门课一共二十讲</h2>
-    <p class="lead" style="margin-bottom:2.5vh" data-anim>前四讲配齐了手脚和闸门。从今天起进入"规划与协作"——先让它学会把长任务列成清单，一步一步来。</p>
-    <div class="grid-2-6-6" style="gap:2vh 3vw">
+  <div class="frame case-frame">
+    <h2 class="h1-zh" data-anim>Agent 说任务完成了，真的完成了吗？</h2>
+    <div class="case-scene">
       <div data-anim>
-        <div class="code-cap">规划与协作 · 本组</div>
-        <div class="codeblk" style="border-left-color:rgba(127,127,127,.4)">s05 TodoWrite        <span class="kw">← 今天</span>
-s06 Subagent         <span class="cmt">下一讲</span>
-s07 Skills
-s10 System Prompt
-s11 Error Recovery</div>
+        <div class="kicker">你给 Agent 的任务</div>
+        <blockquote>“写个脚本，统计 <code>sample/</code> 里所有 Python 文件一共多少行、多少个函数。<br>把结果写进 <code>stats.txt</code>，再核对一遍。”</blockquote>
       </div>
-      <div style="display:flex; flex-direction:column; gap:1.2vh; font-family:var(--mono); font-size:max(11px,.85vw); opacity:.75">
-        <div data-anim style="opacity:.9; font-weight:600">工具与执行 · 已学</div>
-        <div data-anim>s01 Agent Loop · s02 Tool Use</div>
-        <div data-anim>s03 Permission · s04 Hooks</div>
-        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">记忆管理</div>
-        <div data-anim>s08 Context Compact · s09 Memory</div>
-        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">并发</div>
-        <div data-anim>s13 Background Tasks · s14 Cron Scheduler</div>
-        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">多智能体平台</div>
-        <div data-anim>s12 Task System · s15 Agent Teams</div>
-        <div data-anim>s16 Team Protocols · s17 Autonomous Agents</div>
-        <div data-anim>s18 Worktree Isolation · s19 MCP Tools · s20 综合实战</div>
+      <div data-anim>
+        <div class="kicker">Agent 的终端</div>
+        <pre class="case-terminal"><span>$ python mini_stats.py</span>
+3 行，1 个函数
+
+<span>$ ls</span>
+mini_stats.py    sample/</pre>
       </div>
     </div>
-    <div class="callout" style="margin-top:3vh; max-width:70vw" data-anim>
-      老规矩，代码接着前四讲写——<span class="hi">先把 s04 的 code.py 跑通再往下。</span>
-    </div>
+    <p class="lead" data-anim>对照用户的要求，Agent 还漏了哪些步骤？</p>
   </div>
-  <div class="foot">
-    <div>二十讲的第 5 讲</div>
-    <div>课程地图</div>
-  </div>
+  <div class="foot"><div>案例 · 代码统计</div><div>第 5 讲</div></div>
 </section>
 
-<!-- ========== S3 上一讲回顾 ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 5 讲</div>
-    <div>03 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>s04 结束时的状态</div>
-      <h2 class="h-md" data-anim>手脚配齐了，闸门也装上了</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 四讲下来，我们的 Agent 手上有——</span>
-s01  一个循环    while True + stop_reason
-s02  五个工具    bash / read / write / edit / glob
-s03  一道闸门    allow / deny / ask
-s04  一组钩子    PreToolUse / PostToolUse
-
-<span class="cmt"># 能读、能写、能跑命令，</span>
-<span class="cmt"># 危险动作还会先问你一声</span></div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">给它小任务，做得像模像样</div>
-        <div class="d">明确的单步任务：读个文件、改段代码、跑条命令——每一步都被闸门看着，出了岔子还有钩子兜底。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">但任务一长，画风就变了</div>
-        <div class="d">十步以上的任务，前几步走得好好的，后面动作开始变形——工具没换、循环没坏，变的是<span class="hi">方向感</span>。</div>
-      </div>
-      <div class="callout" data-anim>
-        问题不在手脚，在方向感——<span class="hi">这正是今天要解决的事。</span>
-      </div>
-    </div>
-  </div>
-  <div class="foot">
-    <div>上讲 · s01-s04</div>
-    <div>第 5 讲</div>
-  </div>
-</section>
-
-<!-- ========== S4 问题引入 ========== -->
+<!-- S3 · 还有两件事没做 -->
 <section class="slide dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 5 讲</div>
-    <div>04 / 25</div>
+    <div>03 / 17</div>
   </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>拿一个真实任务试试</div>
-      <h2 class="h-md" data-anim>十步的任务，做完三步就变形</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="out">你：</span>把所有 Python 文件改成 snake_case 命名，
-     改完跑测试，把失败的修好
-
-<span class="cmt"># 前 3 个文件：稳。改名 → 跑测试 → 2 个失败</span>
-<span class="cmt"># 转入修测试：每一步动作都对，</span>
-<span class="cmt"># 但"还有 7 个文件没改"这件事，</span>
-<span class="cmt"># 在上下文里已经排不进前排</span>
-
-<span class="cmt"># 测试修完，收工——</span>
-<span class="cmt"># 10 步任务，实际完成 3 步</span></div>
+  <div class="frame case-frame">
+    <div data-anim>
+      <div class="kicker">TodoWrite · 任务清单</div>
+      <h2 class="h1-zh">脚本跑通了，还有两件事没做</h2>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">上下文会被工具结果填满</div>
-        <div class="d">每一步的执行结果都往上下文里堆。跑得越久，最初那句任务描述在上下文里的占比就越小。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">注意力偏向新近的内容</div>
-        <div class="d">生成下一步时读的是整个上下文，但注意力天然偏向新近内容——第 4-10 步的"计划"还写在最初那句里，只是排不进前排了。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">不是 bug，是机制</div>
-        <div class="d">循环没出错、工具没失败、权限没拦——每一步单看都"对"，合起来跑偏了。对话越长，越严重。</div>
-      </div>
-      <div class="callout" data-anim>
-        指望模型在几十条工具结果之后，还把最初那句排在注意力前排——不现实。<span class="hi">得把目标放到它每一步都看得见的地方。</span>
-      </div>
-    </div>
+    <ol class="case-list">
+      <li data-anim><span class="mark">✓</span><span>编写并运行统计脚本</span><small>已完成</small></li>
+      <li class="current" data-anim><span class="mark">▸</span><span>把统计结果写入 <code>stats.txt</code></span><small>进行中</small></li>
+      <li data-anim><span class="mark">□</span><span>读回报告，核对行数和函数数量</span><small>待办</small></li>
+    </ol>
+    <p class="lead" data-anim>我们让 Agent 在动手前用 <code>todo_write</code> 列出这三项，每做完一项就更新清单。</p>
   </div>
-  <div class="foot">
-    <div>问题引入</div>
-    <div>第 5 讲</div>
-  </div>
+  <div class="foot"><div>案例 · 代码统计</div><div>第 5 讲</div></div>
 </section>
 
-<!-- ========== S5 解决思路 ========== -->
+<!-- S4 · 一条待办在代码里长什么样？ -->
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 5 讲</div>
-    <div>05 / 25</div>
+    <div>04 / 17</div>
   </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>解法朴素得让你想笑</div>
-    <h2 class="h-xl" style="margin-bottom:1.5vh" data-anim>把计划，做成一个工具</h2>
-    <div class="grid-2-6-6" style="margin-top:2vh">
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">TODO_WRITE</div>
-        <div class="t" style="font-size:1.7vw">一个普通工具 · 模型自己读写清单</div>
-        <div class="d">菜单加一条、通讯录加一行——s02 的老套路。什么时候建清单、什么时候改状态，都由模型自己决定；我们只负责存起来、渲染出来。</div>
-      </div>
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">IN_PROGRESS ×1</div>
-        <div class="t" style="font-size:1.7vw">一条硬规矩 · 同时只有一条在做</div>
-        <div class="d">清单上永远有一个"▸"标着当前步。就这一条规矩，让清单从备忘录变成了导航仪。</div>
-      </div>
+  <div class="frame case-frame">
+    <div data-anim>
+      <div class="kicker">TodoWrite · 清单里的第二项</div>
+      <h2 class="h1-zh">一条待办在代码里长什么样？</h2>
     </div>
-    <div class="callout" style="margin-top:4vh" data-anim>
-      todo_write 一个文件都读不了、一条命令都跑不了——<span class="hi">但它是五讲以来第一个"改变行为"而不是"增加动作"的工具。</span>
+    <div class="todo-fields">
+      <pre data-anim>{
+  <b>"content"</b>: "把统计结果写入 stats.txt",
+  <b>"status"</b>: "in_progress"
+}</pre>
+      <p data-anim><code>content</code> 要做什么？<br><code>status</code> 做到哪了？</p>
     </div>
+    <p class="lead" data-anim>文件写好了，接下来该改哪个字段？</p>
   </div>
-  <div class="foot">
-    <div>外部化记忆 · 把计划放进上下文</div>
-    <div>第 5 讲</div>
-  </div>
+  <div class="foot"><div>数据结构 · todos</div><div>第 5 讲</div></div>
 </section>
 
-<!-- ========== S6 幕封 · 来看实现 ========== -->
-<section class="slide hero dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 5 讲</div>
-    <div>06 / 25</div>
-  </div>
-  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>思路讲完了</div>
-    <h1 class="h-hero" style="font-size:8.5vw" data-anim>来看实现</h1>
-    <p class="lead" style="max-width:55vw" data-anim>一个新工具、一份带状态的数据、一个提醒循环。s04 的代码基本不动，本讲全部 236 行。</p>
-  </div>
-  <div class="foot">
-    <div>实现部分</div>
-    <div>第 5 讲</div>
-  </div>
-</section>
-
-<!-- ========== S7 todo 数据结构 ========== -->
+<!-- S5 · 写完文件，接着核对数字 -->
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 5 讲</div>
-    <div>07 / 25</div>
+    <div>05 / 17</div>
   </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>先定数据</div>
-      <h2 class="h-md" data-anim>一条 todo，就两个字段</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim>{
-    <span class="str">"content"</span>: <span class="str">"把 config.py 改成 snake_case"</span>,
-    <span class="str">"status"</span>:  <span class="str">"pending"</span>
-}
-
-<span class="cmt"># status 只有三个合法值：</span>
-<span class="cmt">#   pending      还没开始</span>
-<span class="cmt">#   in_progress  正在做 —— 同时只许一条</span>
-<span class="cmt">#   completed    做完了</span>
-
-<span class="cmt"># 一份典型清单（开工之后）：</span>
-[{<span class="str">"content"</span>: <span class="str">"改名 utils.py"</span>,  <span class="str">"status"</span>: <span class="str">"completed"</span>},
- {<span class="str">"content"</span>: <span class="str">"改名 config.py"</span>, <span class="str">"status"</span>: <span class="str">"in_progress"</span>},
- {<span class="str">"content"</span>: <span class="str">"跑测试"</span>,        <span class="str">"status"</span>: <span class="str">"pending"</span>},
- {<span class="str">"content"</span>: <span class="str">"修失败用例"</span>,      <span class="str">"status"</span>: <span class="str">"pending"</span>}]</div>
+  <div class="frame case-frame">
+    <div data-anim>
+      <div class="kicker">TodoWrite · 更新状态</div>
+      <h2 class="h1-zh">写完文件，接着核对数字</h2>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">三个状态就是全部</div>
-        <div class="d">没有 blocked、没有优先级、没有负责人。清单只回答三个问题：哪做完了、正在做哪、还剩什么。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">故意做穷</div>
-        <div class="d">状态越多，要维护的规矩越多，错起来越隐蔽。导航用三个状态足够——依赖图那种复杂度，s12 Task System 再上。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">content，一份字段两种读者</div>
-        <div class="d">模型靠它对齐下一步，你在终端靠它看进度。写得越具体，两边都受益。</div>
-      </div>
-      <div class="callout" data-anim>
-        enum 把三个值写死在 schema 里——<span class="hi">状态出不了这个集合。</span>
-      </div>
-    </div>
+    <table class="todo-change" data-anim>
+      <thead>
+        <tr><th scope="col">任务 · content</th><th scope="col">写入前 · status</th><th scope="col">写入成功后 · status</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">编写并运行统计脚本</th><td>✓ completed</td><td>✓ completed</td></tr>
+        <tr><th scope="row">把统计结果写入 stats.txt</th><td class="active">▸ in_progress</td><td>✓ completed</td></tr>
+        <tr><th scope="row">读回报告，核对行数和函数数量</th><td>□ pending</td><td class="active">▸ in_progress</td></tr>
+      </tbody>
+    </table>
+    <p class="lead" data-anim>“编写并运行统计脚本”已经完成，状态也没变。再次调用 <code>todo_write</code> 时，还要把它一起传进去吗？</p>
   </div>
-  <div class="foot">
-    <div>content × status</div>
-    <div>第 5 讲</div>
-  </div>
+  <div class="foot"><div>状态变化 · □ 待办　▸ 进行中　✓ 已完成</div><div>第 5 讲</div></div>
 </section>
 
-<!-- ========== S8 schema 与 handler ========== -->
+<!-- S6 · 每次都要提交整份清单 -->
 <section class="slide dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 5 讲</div>
-    <div>08 / 25</div>
+    <div>06 / 17</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>第 6 个工具</div>
-      <h2 class="h-md" data-anim>一条菜单 + 一行通讯录 + 一个 handler</h2>
-      <div class="codeblk" style="margin-top:2vh" data-anim><span class="cmt"># 菜单加一条（schema 关键部分）：</span>
-{<span class="str">"name"</span>: <span class="str">"todo_write"</span>,
- <span class="str">"description"</span>: <span class="str">"Create and manage a task list."</span>,
- <span class="str">"input_schema"</span>: {
-   <span class="str">"todos"</span>: {<span class="str">"type"</span>: <span class="str">"array"</span>,  <span class="cmt"># 每次全量更新</span>
-     <span class="str">"items"</span>: {<span class="str">"content"</span>: <span class="str">"string"</span>,
-       <span class="str">"status"</span>: {<span class="str">"enum"</span>: [<span class="str">"pending"</span>,
-         <span class="str">"in_progress"</span>, <span class="str">"completed"</span>]}}}}},
+      <div class="kicker" data-anim>工具注册 · 处理函数节选</div>
+      <h2 class="h-md" data-anim>每次都要提交整份清单</h2>
+      <pre class="codeblk" style="margin-top:2.5vh" data-anim>def run_todo_write(todos: list) -&gt; str:
+    global CURRENT_TODOS
+    todos, error = _normalize_todos(todos)
+    if error:
+        return error
 
-<span class="cmt"># 通讯录加一行，s02 的老套路：</span>
-TOOL_HANDLERS[<span class="str">"todo_write"</span>] = run_todo_write
-
-<span class="cmt"># handler 全文：</span>
-<span class="kw">def</span> run_todo_write(todos: list) -&gt; str:
-    <span class="kw">global</span> CURRENT_TODOS
     CURRENT_TODOS = todos
-    lines = [<span class="str">"\n## Current Tasks"</span>]
-    <span class="kw">for</span> t <span class="kw">in</span> CURRENT_TODOS:
-        icon = {<span class="str">"pending"</span>: <span class="str">" "</span>, <span class="str">"in_progress"</span>: <span class="str">"▸"</span>,
-                <span class="str">"completed"</span>: <span class="str">"✓"</span>}[t[<span class="str">"status"</span>]]
-        lines.append(f<span class="str">"  [{icon}] {t['content']}"</span>)
-    print(<span class="str">"\n"</span>.join(lines))
-    <span class="kw">return</span> f<span class="str">"Updated {len(CURRENT_TODOS)} tasks"</span></div>
+    # 此处省略终端渲染
+    return f"Updated {len(CURRENT_TODOS)} tasks"
+
+# 在 TOOL_HANDLERS 中注册
+TOOL_HANDLERS["todo_write"] = run_todo_write</pre>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2vh; justify-content:center">
+    <div class="col">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.4vw">全量更新，不搞增量</div>
-        <div class="d">参数就一个 todos 数组，每次传完整清单。没有"改第几条"的接口——清单永远是一整份，状态不会对不齐。</div>
+        <div class="t" style="font-size:1.55vw">沿用原来的分发逻辑</div>
+        <div class="d">在 TOOLS 中声明 todo_write 和必填参数 todos。主循环按工具名查表，把参数传给处理函数。</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.4vw">它什么都不"做"</div>
-        <div class="d">不读文件、不跑命令。只做两件事：存进 CURRENT_TODOS，打印到终端。真实 CC 的 V1 也这么存（内存 AppState），V2 才落盘。</div>
+        <div class="t" style="font-size:1.55vw">校验失败会怎样？</div>
+        <div class="d">缺少 content 或 status，或把状态写成 done，都会让函数提前返回。原清单保持不变。</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.4vw">返回值是回执</div>
-        <div class="d">"Updated 4 tasks" 告诉模型这次写入成功。完整清单的原文，在它自己发的 tool_use input 里——下一页细讲。</div>
+        <div class="t" style="font-size:1.55vw">只传改过的两项会怎样？</div>
+        <div class="d">CURRENT_TODOS = todos 会替换原来的列表。如果只传第二、三项，第一项就从清单中消失了。</div>
       </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.4vw">dispatch 零改动</div>
-        <div class="d">走的还是 TOOL_HANDLERS[block.name]——s02 的查表直接接住它，循环一行没动。</div>
-      </div>
+      <div class="callout" data-anim>示例里只让一项处于进行中。当前代码逐项校验状态值，仍会接受两项 in_progress。</div>
     </div>
   </div>
   <div class="foot">
-    <div>菜单 + 通讯录 + handler</div>
+    <div>工具注册 · 处理函数节选</div>
     <div>第 5 讲</div>
   </div>
 </section>
 
-<!-- ========== S9 状态流转规则 ========== -->
-<section class="slide light">
+<!-- S7 · TodoWrite 在主循环的哪一步？ -->
+<section class="slide dark todo-loop">
   <div class="chrome">
     <div>Agent 开发课 · 第 5 讲</div>
-    <div>09 / 25</div>
+    <div>07 / 17</div>
   </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>状态怎么流转</div>
-      <h2 class="h-md" data-anim>pending → in_progress → completed</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 第 1 次调用：任务到手，先列全量清单</span>
-[{<span class="str">"content"</span>: <span class="str">"改名 utils.py"</span>,  <span class="str">"status"</span>: <span class="str">"pending"</span>},
- {<span class="str">"content"</span>: <span class="str">"改名 config.py"</span>, <span class="str">"status"</span>: <span class="str">"pending"</span>},
- {<span class="str">"content"</span>: <span class="str">"跑测试"</span>,        <span class="str">"status"</span>: <span class="str">"pending"</span>}]
-
-<span class="cmt"># 第 2 次调用：开工 —— 只改状态，内容不动</span>
-[{<span class="str">"content"</span>: <span class="str">"改名 utils.py"</span>,  <span class="str">"status"</span>: <span class="str">"in_progress"</span>},
- {<span class="str">"content"</span>: <span class="str">"改名 config.py"</span>, <span class="str">"status"</span>: <span class="str">"pending"</span>},
- {<span class="str">"content"</span>: <span class="str">"跑测试"</span>,        <span class="str">"status"</span>: <span class="str">"pending"</span>}]
-
-<span class="cmt"># 第 3 次调用：做完立刻标，同时开下一条</span>
-[... utils.py: <span class="str">"completed"</span>, config.py: <span class="str">"in_progress"</span> ...]</div>
+  <div class="frame">
+    <div class="col">
+      <div data-anim>
+        <div class="kicker">Agent Loop · 工具调用</div>
+        <h2 class="h1-zh">TodoWrite 在<br>主循环的哪一步？</h2>
+      </div>
+      <p class="lead" data-anim>沿着左边的分支看，模型调用 <code>todo_write</code> 更新清单。写入 <code>stats.txt</code> 则走另一条分支。</p>
+      <p class="lead" data-anim>两条路径都把结果写回对话。下一次调用模型前，主循环会检查是否需要提醒它更新清单。</p>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">一次只有一条 in_progress</div>
-        <div class="d">这条规矩 schema 里没写——schema 管不了"最多一条"。它是行为约定：清单是导航，得标出"现在在哪"；三条同时"在做"，等于没有当前步。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">写完立刻标，别攒着</div>
-        <div class="d">攒到收尾一次性全标 completed，中间过程在上下文里就断档了。每步一标，清单始终是最新地图。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">流转 = 重发整份清单</div>
-        <div class="d">全量更新之下，改状态就是把新清单整个再发一遍。笨，但状态永远不会错乱。</div>
-      </div>
-      <div class="callout" data-anim>
-        pending → in_progress → completed——<span class="hi">这条链，就是长任务的导航轨迹。</span>
-      </div>
-    </div>
+    <img src="assets/s05-todowrite-loop.png" alt="用户输入后调用模型。没有工具请求时输出回答，否则更新清单或运行其他工具，追加结果，检查是否达到三轮提醒条件，再次调用模型。">
   </div>
-  <div class="foot">
-    <div>状态流转</div>
-    <div>第 5 讲</div>
-  </div>
+  <div class="foot"><div>TodoWrite · 主循环</div><div>第 5 讲</div></div>
 </section>
 
-<!-- ========== S10 清单回进上下文 ========== -->
+<!-- S8 · 下一轮从哪里读到清单？ -->
 <section class="slide dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 5 讲</div>
-    <div>10 / 25</div>
+    <div>08 / 17</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>机制的关键一步</div>
-      <h2 class="h-md" data-anim>清单不用"记得"，它就在上下文里</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># messages 里，每次 todo_write 调用都长这样：</span>
+      <div class="kicker" data-anim>消息历史 · 简化示例</div>
+      <h2 class="h-md" data-anim>下一轮从哪里读到清单？</h2>
+      <pre class="codeblk" style="margin-top:2.5vh" data-anim># assistant 消息中的 tool_use 块
 {
-  <span class="str">"role"</span>: <span class="str">"assistant"</span>,
-  <span class="str">"content"</span>: [{
-    <span class="str">"type"</span>: <span class="str">"tool_use"</span>,
-    <span class="str">"name"</span>: <span class="str">"todo_write"</span>,
-    <span class="str">"input"</span>: {<span class="str">"todos"</span>: [      <span class="cmt"># ← 完整清单原文</span>
-      {<span class="str">"content"</span>: <span class="str">"改名 utils.py"</span>,  <span class="str">"status"</span>: <span class="str">"completed"</span>},
-      {<span class="str">"content"</span>: <span class="str">"改名 config.py"</span>, <span class="str">"status"</span>: <span class="str">"in_progress"</span>},
-      {<span class="str">"content"</span>: <span class="str">"跑测试"</span>,        <span class="str">"status"</span>: <span class="str">"pending"</span>}]}
-  }]
+  "type": "tool_use",
+  "id": "t1",
+  "name": "todo_write",
+  "input": {"todos": [
+    {"content":"编写统计脚本","status":"completed"},
+    {"content":"生成报告","status":"in_progress"},
+    {"content":"核对数字","status":"pending"}
+  ]}
 }
 
-<span class="cmt"># 这条消息一直留在历史里——</span>
-<span class="cmt"># 往后每一步生成，清单原文都摆在上下文里</span></div>
+# user 消息中的 tool_result 块
+{
+  "type": "tool_result",
+  "tool_use_id": "t1",
+  "content": "Updated 3 tasks"
+}</pre>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+    <div class="col">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">外部化记忆</div>
-        <div class="d">目标和进度不在任何"内部状态"里，就在消息历史里。生成下一步时，读到的就是清单原文——不需要"记住"，只需要上下文里有。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">每一版清单都在</div>
-        <div class="d">更新五次，历史里就有五份清单，最新那份带着当前的 in_progress。往回翻，进度轨迹一目了然。</div>
+        <div class="t" style="font-size:1.55vw">先记录请求</div>
+        <div class="d">循环把模型返回的内容追加到 messages。此时 tool_use.input 里已经包含模型提出的整份清单。</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">和 s04 的钩子同一思路</div>
-        <div class="d">钩子把执行结果注入上下文，todo 把计划注入上下文——<span class="hi">都是往上下文里放东西，改变下一步生成。</span></div>
+        <div class="t" style="font-size:1.55vw">再看对应的回执</div>
+        <div class="d">用 tool_use_id 匹配请求。Updated 3 tasks 表示保存了三项，其中只有一项标为完成。</div>
       </div>
-      <div class="callout" data-anim>
-        这就是"提醒"的全部原理——<span class="hi">上下文里有什么，生成就往什么上靠。</span>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.55vw">下一轮带上历史</div>
+        <div class="d">调用模型时再次传入 messages，模型就能看到这些记录。Python 变量 CURRENT_TODOS 不会自动传给模型。</div>
       </div>
+      <div class="callout" data-anim>写入失败时，消息里仍会留下这次请求。排查进度时，要找最近一次成功写入的清单。</div>
     </div>
   </div>
   <div class="foot">
-    <div>状态在消息历史里</div>
+    <div>消息历史 · 简化示例</div>
     <div>第 5 讲</div>
   </div>
 </section>
 
-<!-- ========== S11 nag reminder ========== -->
+<!-- S9 · 三轮是怎么数的？ -->
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 5 讲</div>
-    <div>11 / 25</div>
+    <div>09 / 17</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>再补一条保险</div>
-      <h2 class="h-md" data-anim>三轮不动清单，就催一下</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 循环里加一个计数器，逻辑一共五行：</span>
-<span class="kw">if</span> rounds_since_todo &gt;= <span class="str">3</span> <span class="kw">and</span> messages:
+      <div class="kicker" data-anim>主循环 · 提醒时机</div>
+      <h2 class="h-md" data-anim>三轮是怎么数的？</h2>
+      <pre class="codeblk" style="margin-top:2.5vh" data-anim># agent_loop 中，每次请求模型之前
+if rounds_since_todo &gt;= 3 and messages:
     messages.append({
-        <span class="str">"role"</span>: <span class="str">"user"</span>,
-        <span class="str">"content"</span>: <span class="str">"&lt;reminder&gt;Update your todos.&lt;/reminder&gt;"</span>
+        "role": "user",
+        "content": "&lt;reminder&gt;Update your todos.&lt;/reminder&gt;"
     })
-    rounds_since_todo = <span class="str">0</span>
+    rounds_since_todo = 0
 
-<span class="cmt"># 连续三轮没调 todo_write，</span>
-<span class="cmt"># 就在下次调模型之前，往 messages 里塞这句话</span></div>
+# 逐轮推演
+第 1 轮   glob + read_file    → 1
+第 2 轮   write_file          → 2
+第 3 轮   bash                → 3
+下次请求前  追加提醒            → 0</pre>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+    <div class="col">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">没有新能力，只有一句话</div>
-        <div class="d">reminder 进了上下文，下一轮生成里"更新清单"就成了高概率输出。没有神秘力量——和"菜单决定生成"是同一条原理。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">为什么长任务需要它</div>
-        <div class="d">工具结果越堆越多，最初的任务句和清单被越挤越远。reminder 的作用是<span class="hi">把"该看一眼清单"重新顶回注意力前排</span>。</div>
+        <div class="t" style="font-size:1.55vw">按模型响应计数</div>
+        <div class="d">只有 stop_reason 为 tool_use 的响应才加一。同一轮里调用两个工具，计数也只增加一次。</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">坦白说，这是教学机制</div>
-        <div class="d">真实 CC 里没有"3 轮"这个数。它的对应物是什么、什么时机触发，Deep Dive 再说——思想一样：挑对时机，往上下文里放一句话。</div>
+        <div class="t" style="font-size:1.55vw">什么时候清零？</div>
+        <div class="d">todo_write 执行后清零，即使它返回校验错误。若 PreToolUse 提前拦截，就不会走到清零逻辑。</div>
       </div>
-      <div class="callout" data-anim>
-        一句话改变一步生成——<span class="hi">这就是上下文工程的全部含义。</span>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.55vw">提醒能做什么？</div>
+        <div class="d">提醒作为一条 user 消息进入历史。模型接下来可以更新清单，也可能继续调用其他工具。</div>
       </div>
+      <div class="callout" data-anim>如果每轮都提交非法状态，计数器会一直归零，清单却一次也没更新。</div>
     </div>
   </div>
   <div class="foot">
-    <div>nag reminder</div>
+    <div>主循环 · 提醒时机</div>
     <div>第 5 讲</div>
   </div>
 </section>
 
-<!-- ========== S12 渲染清单 ========== -->
+<!-- S10 · 哪些步骤值得单列？ -->
 <section class="slide dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 5 讲</div>
-    <div>12 / 25</div>
+    <div>10 / 17</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>模型看 JSON，你看符号</div>
-      <h2 class="h-md" data-anim>终端里的清单长这样</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="out">## Current Tasks</span>
-  [✓] 改名 utils.py
-  [▸] 改名 config.py
-  [ ] 跑测试
-  [ ] 修失败用例
+      <div class="kicker" data-anim>设计取舍 · 上下文成本</div>
+      <h2 class="h-md" data-anim>哪些步骤值得单列？</h2>
+      <pre class="codeblk" style="margin-top:2.5vh" data-anim>请求 A    读一下 sample/a.py
+          直接调用 read_file
 
-<span class="out">Updated 4 tasks</span>
+请求 B    生成统计报告并核对结果
+          [ ] 编写统计脚本
+          [ ] 生成 stats.txt
+          [ ] 核对行数和函数数量
 
-<span class="cmt"># 模型收到的回执只有最后一行；</span>
-<span class="cmt"># 完整清单在它自己发的 tool_use input 里；</span>
-<span class="cmt"># 你看到的是上面这几行</span>
-<span class="cmt"># —— 同一份状态，三种呈现</span></div>
+假设每份清单都写入 4 次
+  3 项 × 4 次 = 12 条任务记录
+ 15 项 × 4 次 = 60 条任务记录</pre>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+    <div class="col">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">一份状态，三种读者</div>
-        <div class="d">模型读 JSON（tool_use 里的清单原文）、模型收回执（Updated 4 tasks）、你读符号（▸ 和 ✓）。数据一份，渲染各取所需。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">进度一眼可见</div>
-        <div class="d">长任务跑一半，不用翻对话——哪条带 ▸、哪条打了勾，终端上一眼清楚。</div>
+        <div class="t" style="font-size:1.55vw">看遗漏的代价</div>
+        <div class="d">读文件后就能回答请求 A。请求 B 里，脚本写完仍可能漏交报告，值得把两者分开。</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">顺手当调试器</div>
-        <div class="d">清单不对劲——比如同时两条 ▸——当场就能看见。比翻 messages 排查快得多。</div>
+        <div class="t" style="font-size:1.55vw">按验收结果拆分</div>
+        <div class="d">打开文件、逐行读取、累加行数都属于脚本内部操作。把它们合并到“编写统计脚本”即可。</div>
       </div>
-      <div class="callout" data-anim>
-        以后用 Claude Code 时注意界面上的任务列表——<span class="hi">它读的就是同一份 CURRENT_TODOS。</span>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.55vw">估算维护成本</div>
+        <div class="d">每次写入都会把完整列表放进消息历史。左侧统计的是任务条目出现次数，实际 token 数还取决于文本长度。</div>
       </div>
+      <div class="callout" data-anim>一个实用判断：如果跳过这一步，用户能否从交付物中发现少了什么？</div>
     </div>
   </div>
   <div class="foot">
-    <div>渲染</div>
+    <div>设计取舍 · 上下文成本</div>
     <div>第 5 讲</div>
   </div>
 </section>
 
-<!-- ========== S13 变化清单 ========== -->
+<!-- S11 · 先用三行代码做样例 -->
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 5 讲</div>
-    <div>13 / 25</div>
+    <div>11 / 17</div>
   </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>冷静下来盘一盘</div>
-    <h2 class="h-xl" style="margin-bottom:2.5vh" data-anim>这一讲到底动了什么</h2>
+  <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
-        <div class="k" style="font-size:1.2vw">工具数量</div>
-        <div class="v" style="opacity:.55">5 个（bash / read / write / edit / glob）</div>
-        <div class="v">6 个（+todo_write）</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
-        <div class="k" style="font-size:1.2vw">规划能力</div>
-        <div class="v" style="opacity:.55">没有</div>
-        <div class="v">带状态的任务清单 + nag reminder</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
-        <div class="k" style="font-size:1.2vw">SYSTEM 提示</div>
-        <div class="v" style="opacity:.55">通用提示</div>
-        <div class="v">加入"先计划再执行"引导</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
-        <div class="k" style="font-size:1.2vw">工具分发</div>
-        <div class="v" style="opacity:.55">TOOL_HANDLERS 查表</div>
-        <div class="v">一模一样，零改动</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
-        <div class="k" style="font-size:1.2vw">主循环</div>
-        <div class="v" style="opacity:.55">while True + stop_reason</div>
-        <div class="v">只多了计数器和 reminder 注入</div>
-      </div>
-    </div>
-    <div class="callout" style="margin-top:3.5vh" data-anim>
-      一个"什么都不做"的工具，换来行为上的大变化——<span class="hi">todo_write 不加执行能力，加的是规划能力。</span>
-    </div>
-  </div>
-  <div class="foot">
-    <div>s04 → s05</div>
-    <div>s04 → s05</div>
-  </div>
-</section>
+      <div class="kicker" data-anim>实验一 · 在配套仓库根目录运行</div>
+      <h2 class="h-md" data-anim>先用三行代码做样例</h2>
+      <pre class="codeblk" style="margin-top:2.5vh" data-anim># 在 learn-claude-code 根目录执行
+mkdir -p ch05/demo/sample
+printf 'import os\ndef cwd():\n    return os.getcwd()\n' \
+  &gt; ch05/demo/sample/a.py
+uv run python ch05/todo_write.py
 
-<!-- ========== S14 幕封 · 进阶话题 ========== -->
-<section class="slide hero light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 5 讲</div>
-    <div>14 / 25</div>
-  </div>
-  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>教学版看完了</div>
-    <h1 class="h-hero" style="font-size:8.5vw" data-anim>进阶话题</h1>
-    <p class="lead" style="max-width:55vw" data-anim>30 行的 todo_write 背后，真实 Claude Code 有一整套任务机制——有几个细节，和直觉相反。</p>
-  </div>
-  <div class="foot">
-    <div>进阶部分</div>
-    <div>进阶部分</div>
-  </div>
-</section>
-
-<!-- ========== S15 真实 CC 的 todo 行为 ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 5 讲</div>
-    <div>15 / 25</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>真实 Claude Code 怎么用清单</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>四条官方行为约定</h2>
-    <p class="lead" style="margin-bottom:2vh" data-anim>一半写进了它的系统提示，一半是训练形成的习惯——但你在自己的提示词里，同样可以直接要求。</p>
-    <div>
-      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr auto">
-        <div class="k" style="font-size:1.2vw">多步才建</div>
-        <div class="v">3 步以上的任务才值得建清单；一步能完成的直接动手</div>
-        <div class="m">≥3 步</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr auto">
-        <div class="k" style="font-size:1.2vw">动手前列</div>
-        <div class="v">收到任务，先把全部步骤列成 pending，再开始第一步——计划在前，执行在后</div>
-        <div class="m">先列后做</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr auto">
-        <div class="k" style="font-size:1.2vw">一次一条</div>
-        <div class="v">in_progress 同时只能有一条——清单标出的是"现在在哪一步"，不是"同时在干什么"</div>
-        <div class="m">单光标</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr auto">
-        <div class="k" style="font-size:1.2vw">写完就标</div>
-        <div class="v">一步做完立刻标 completed，不攒到收尾批量打勾——清单必须始终是最新地图</div>
-        <div class="m">即时更新</div>
-      </div>
+# 在 s05 &gt;&gt; 输入下面这段话（合并为一行）
+在 ch05/demo 下编写 mini_stats.py，
+统计该目录中 sample/ 下所有 .py 文件的
+物理行数和函数定义数。运行脚本，
+将结果写入 ch05/demo/stats.txt，
+读回报告并核对数字。</pre>
     </div>
-    <div class="callout" style="margin-top:3vh" data-anim>
-      计划变了就重写清单——<span class="hi">清单跟着任务走，不是任务迁就清单。</span>
+    <div class="col">
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.55vw">准备环境</div>
+        <div class="d">沿用前几讲的模型配置和 MODEL_ID。使用新的 demo 目录，确保 sample/ 下只有 a.py。</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.55vw">观察清单</div>
+        <div class="d">记录第一次出现的 Current Tasks。清单里是否同时提到了编写脚本、生成报告和核对结果？</div>
+      </div>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.55vw">独立验收</div>
+        <div class="d">在另一个终端从仓库根目录运行 cat ch05/demo/stats.txt。样例有三行，只有一个 def。</div>
+      </div>
+      <div class="callout" data-anim>预期结果为 3 行、1 个函数。保留当前会话，等 s05 &gt;&gt; 再次出现。</div>
     </div>
   </div>
   <div class="foot">
-    <div>官方行为约定</div>
+    <div>实验一 · 在配套仓库根目录运行</div>
     <div>第 5 讲</div>
   </div>
 </section>
 
-<!-- ========== S16 todo 与任务复杂度 ========== -->
+<!-- S12 · 加一项统计，哪些步骤要重做？ -->
 <section class="slide dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 5 讲</div>
-    <div>16 / 25</div>
+    <div>12 / 17</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>反过来问</div>
-      <h2 class="h-md" data-anim>什么时候不该建清单</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 官方的判断口径，满足任意一条才建：</span>
+      <div class="kicker" data-anim>实验二 · 同一会话追加需求</div>
+      <h2 class="h-md" data-anim>加一项统计，哪些步骤要重做？</h2>
+      <pre class="codeblk" style="margin-top:2.5vh" data-anim># 等待 s05 &gt;&gt; 再次出现，输入一行
+请再统计 import 语句数，保留原来的两项。
+更新脚本，重新生成报告，读回并核对三项。
 
-<span class="cmt"># ① 任务有 3 步以上</span>
-<span class="cmt"># ② 有明显的阶段（实现 → 测试 → 文档）</span>
-<span class="cmt"># ③ 用户一次给了好几件事</span>
-<span class="cmt"># ④ 实现路径不平凡，需要先想清楚</span>
+# 一种可行的清单
+[✓] 完成原版脚本和报告
+[▸] 增加 import 语句统计
+[ ] 重新生成 stats.txt
+[ ] 核对三项结果
 
-<span class="cmt"># 反例（别建）：</span>
-<span class="out">你：</span>读一下 hello.py
-<span class="cmt"># 一步的事，建清单纯属开销</span></div>
+# 样例的预期结果
+行数       3
+函数数量     1
+import     1</pre>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+    <div class="col">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">三步以内，直接干</div>
-        <div class="d">给"读一下这个文件"建清单，是纯开销——清单本身要占 token 进上下文，收益是零。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">太碎也是病</div>
-        <div class="d">任务切成 15 条 todo，每次更新还是全量重发——维护清单的开销开始吃掉干活的篇幅。清单要的是"阶段"，不是"动作"。</div>
+        <div class="t" style="font-size:1.55vw">为什么要等提示符？</div>
+        <div class="d">命令行在 agent_loop 返回后才读取下一条输入。保持进程运行，下一轮就能沿用之前的消息历史。</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">清单是手段，不是产物</div>
-        <div class="d">判断标准不在任务长短本身，在于"列出来之后，每一步生成能不能真的对上它"。对不上，还不如不列。</div>
+        <div class="t" style="font-size:1.55vw">旧结果还能用吗？</div>
+        <div class="d">原报告能证明前两项曾经正确。脚本变更后，仍需重新生成报告，检查旧指标有没有受影响。</div>
       </div>
-      <div class="callout" data-anim>
-        上下文里每一样东西都有成本——<span class="hi">清单是工具，不是仪式。</span>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.55vw">如果清单全打勾了呢？</div>
+        <div class="d">再次读回 stats.txt。缺少 import 时，先检查脚本是否更新，再检查运行目录和输出路径。</div>
       </div>
+      <div class="callout" data-anim>如果 Agent 读过旧报告，更新脚本后却没有再读，怎样自动发现这次遗漏？</div>
     </div>
   </div>
   <div class="foot">
-    <div>复杂度 × 清单</div>
+    <div>实验二 · 同一会话追加需求</div>
     <div>第 5 讲</div>
   </div>
 </section>
 
-<!-- ========== S17 TaskCreate 伏笔 ========== -->
+<!-- S13 · 打完勾后，还要检查什么？ -->
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 5 讲</div>
-    <div>17 / 25</div>
+    <div>13 / 17</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>伏笔 · s12 Task System</div>
-      <h2 class="h-md" data-anim>CC 里其实有两套任务系统</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># tasks.ts:133-139 · 两套并存</span>
+      <div class="kicker" data-anim>扩展设计 · 验证提醒</div>
+      <h2 class="h-md" data-anim>打完勾后，还要检查什么？</h2>
+      <pre class="codeblk" style="margin-top:2.5vh" data-anim># 教学版已有的提醒
+连续 3 个工具轮次未执行 todo_write
+→ 提醒模型更新清单
 
-<span class="cmt"># V1 · TodoWrite（本讲的教学对象）</span>
-<span class="cmt">#   一个工具，一份内存列表</span>
-<span class="cmt">#   AppState 维护，会话退出即清空</span>
+# 可选扩展：在 Stop 回调中检查
+清单非空，所有项都标为 completed
+且没有读回最新报告的记录
+→ 提醒模型检查 stats.txt
 
-<span class="cmt"># V2 · Task System（s12）</span>
-<span class="cmt">#   四个工具：Create / Get / Update / List</span>
-<span class="cmt">#   落盘：tasks/{taskListId}/{taskId}.json</span>
-<span class="cmt">#   blockedBy 依赖图 + 并发锁</span>
-<span class="cmt">#   TaskCreated / TaskCompleted hooks</span>
-
-<span class="cmt"># 切换：isTodoV2Enabled()</span>
-<span class="cmt">#   交互式会话    → V2 默认开</span>
-<span class="cmt">#   非交互（SDK） → V1 默认</span>
-<span class="cmt">#   环境变量可强制 → CLAUDE_CODE_ENABLE_TASKS</span></div>
+# 反例
+第 1 轮   读回旧报告
+第 2 轮   覆盖 stats.txt
+第 3 轮   全部标为完成</pre>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+    <div class="col">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">为什么要有两套</div>
-        <div class="d">TodoWrite 管"这个会话里我按什么顺序干"；Task System 管跨会话、跨 Agent 的任务——要落盘、要认领、要防止两个 Agent 同时改一条。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">平铺 vs 依赖图</div>
-        <div class="d">一条 in_progress 回答"现在做哪"；blockedBy 回答"哪些做完才能做哪"。后者表达力大一个量级，维护成本也是。</div>
+        <div class="t" style="font-size:1.55vw">旧记录为什么不够？</div>
+        <div class="d">第二轮写入改变了文件。第一轮的读取结果只能说明旧版内容，无法证明最新版正确。</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">今天写的，就是 V2 的前身</div>
-        <div class="d">todo_write 是 V2 的简化版——同样的"列任务、改状态"，只是把持久化、依赖、锁全省了。</div>
+        <div class="t" style="font-size:1.55vw">怎样判断该提醒？</div>
+        <div class="d">在受控练习中记录最近一次成功写入和读回的顺序。如果读回早于写入，收尾时提醒一次。</div>
       </div>
-      <div class="callout" data-anim>
-        眼熟吗？s02 的并发安全表里，TaskCreate 写状态却可以并发——<span class="hi">因为各写各的任务文件。它的全貌，s12 见。</span>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.55vw">怎样避免反复提醒？</div>
+        <div class="d">给同一次写入最多提醒一次。如果文件无法读取，就报告未验证的原因，避免 Stop 回调反复要求重试。</div>
       </div>
+      <div class="callout" data-anim>读回文件后还要比较数值。对这个样例，检查三项是否分别为 3、1、1。</div>
     </div>
   </div>
   <div class="foot">
-    <div>V1 × V2</div>
+    <div>扩展设计 · 验证提醒</div>
     <div>第 5 讲</div>
   </div>
 </section>
 
-<!-- ========== S18 幕封 · 轮到你跑 ========== -->
-<section class="slide hero dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 5 讲</div>
-    <div>18 / 25</div>
-  </div>
-  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>代码看完了</div>
-    <h1 class="h-hero" style="font-size:8.5vw" data-anim>轮到你跑</h1>
-    <p class="lead" style="max-width:55vw" data-anim>三个练习热身，然后你出一道多步任务，盯它的清单。</p>
-  </div>
-  <div class="foot">
-    <div>动手环节</div>
-    <div>动手环节</div>
-  </div>
-</section>
-
-<!-- ========== S19 Try It ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 5 讲</div>
-    <div>19 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>跑教学版 s05</div>
-      <h2 class="h-md" data-anim>三个练习，各看一样东西</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim>cd learn-claude-code
-python s05_todo_write/code.py
-
-<span class="cmt"># 三个练习提示词：</span>
-<span class="cmt"># ① Refactor s05_todo_write/example/hello.py:</span>
-<span class="cmt">#    add type hints, docstrings,</span>
-<span class="cmt">#    and a main guard</span>
-<span class="cmt"># ② Create a Python package under</span>
-<span class="cmt">#    s05_todo_write/example/demo_pkg with</span>
-<span class="cmt">#    __init__.py, utils.py,</span>
-<span class="cmt">#    and tests/test_utils.py</span>
-<span class="cmt"># ③ Review Python files under</span>
-<span class="cmt">#    s05_todo_write/example</span>
-<span class="cmt">#    and fix any style issues</span></div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
-      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr; border-color:rgba(127,127,127,.2)">
-        <div class="k" style="font-size:1.1vw">① 看开局</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">第一次工具调用是不是 todo_write？清单列了几步——是不是这个任务的自然分解？</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr; border-color:rgba(127,127,127,.2)">
-        <div class="k" style="font-size:1.1vw">② 看流转</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">执行中状态有没有 pending → in_progress → completed？是不是一次只有一条 in_progress？</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:12rem 1fr; border-color:rgba(127,127,127,.2)">
-        <div class="k" style="font-size:1.1vw">③ 看收尾</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">全部标完 completed，它是直接收工，还是多做了什么？</div>
-      </div>
-      <div class="callout" data-anim>
-        盯住一个问题：<span class="hi">清单更新和实际进度，对得上吗？</span>
-      </div>
-    </div>
-  </div>
-  <div class="foot">
-    <div>官方 Try It · 三个练习</div>
-    <div>第 5 讲</div>
-  </div>
-</section>
-
-<!-- ========== S20 课堂动手练习 ========== -->
+<!-- S14 · 什么时候需要记录依赖？ -->
 <section class="slide dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 5 讲</div>
-    <div>20 / 25</div>
+    <div>14 / 17</div>
   </div>
   <div class="frame grid-2-6-6" style="padding-top:5vh">
     <div>
-      <div class="kicker" data-anim>课堂练习 · 现在轮到你了</div>
-      <h2 class="h-md" data-anim>出一道多步任务，盯它的清单</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 给它这个任务（够多步，但每步都不难）：</span>
-<span class="out">你：</span>在 s05_todo_write/example/ 下写一个
-     mini_stats.py：读目录里所有 .py 文件，
-     统计总行数、函数个数，
-     把结果写进 stats.txt
+      <div class="kicker" data-anim>延伸 · s12 Task System</div>
+      <h2 class="h-md" data-anim>什么时候需要记录依赖？</h2>
+      <pre class="codeblk" style="margin-top:2.5vh" data-anim>单个 Agent 的清单
+  [✓] 编写脚本
+  [▸] 生成报告
+  [ ] 核对数字
 
-<span class="cmt"># 预期：先建 3-4 步清单，再逐步执行；</span>
-<span class="cmt"># 每完成一步，清单更新一次</span>
-
-<span class="cmt"># 然后中途插一句：</span>
-<span class="out">你：</span>对了，顺便统计一下 import 的个数
-
-<span class="cmt"># 看它怎么改清单——</span>
-<span class="cmt"># 插进已有步骤？加新步骤？还是当没听见？</span></div>
+多人协作时的依赖示意
+  A    编写脚本
+  B    准备样例
+  C    生成报告    blockedBy: [A, B]
+  D    核对数字    blockedBy: [C]</pre>
     </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
+    <div class="col">
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">边看边自查</div>
-        <div class="d">清单是在动手之前建的吗？一步做完有没有立刻标？是不是一次只有一条 in_progress？</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">插需求是关键一测</div>
-        <div class="d">计划外的需求进来，清单更不更新——这才看得出清单是"活的"还是"摆设"。</div>
+        <div class="t" style="font-size:1.55vw">清单能表示进度</div>
+        <div class="d">一个 Agent 顺序执行时，看 ▸ 就能找到正在处理的工作。</div>
       </div>
       <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">加餐</div>
-        <div class="d">换一个一步就能完成的小任务（"读一下 hello.py"），看它还建不建清单——对照上一节的判断标准。</div>
+        <div class="t" style="font-size:1.55vw">协作还要知道谁在等谁</div>
+        <div class="d">A 和 B 可以分头做。只有脚本和样例都准备好，C 才能开始。单看 pending 无法分辨哪些任务已经就绪。</div>
       </div>
-      <div class="callout" data-anim>
-        你在观察的不是代码，是行为——<span class="hi">清单有没有真的参与它的每一步生成。</span>
+      <div class="pillar" data-anim>
+        <div class="t" style="font-size:1.55vw">共享任务需要额外设计</div>
+        <div class="d">给任务分配稳定的 ID，记录依赖和负责人。多个执行者同时认领时，还需要处理冲突。</div>
       </div>
+      <div class="callout" data-anim>本讲的 CURRENT_TODOS 只在当前进程里。要让其他进程接手，需要共享存储。</div>
     </div>
   </div>
   <div class="foot">
-    <div>课堂练习</div>
-    <div>课堂练习</div>
-  </div>
-</section>
-
-<!-- ========== S21 Deep Dive 1 ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 5 讲</div>
-    <div>21 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>Deep Dive · 真实源码细节 一</div>
-      <h2 class="h-md" data-anim>教学版省掉的：activeForm</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># utils/todo/types.ts:8-15 · 真实的 todo 有三个字段</span>
-{
-    <span class="str">"content"</span>:    <span class="str">"Fix mobile layout"</span>,
-    <span class="str">"status"</span>:     <span class="str">"in_progress"</span>,
-    <span class="str">"activeForm"</span>: <span class="str">"Fixing mobile layout"</span>
-}
-
-<span class="cmt"># activeForm 给谁用：UI spinner——</span>
-<span class="cmt">#   content 是任务本身（"Fix mobile layout"）</span>
-<span class="cmt">#   activeForm 是进行时一句话（"Fixing..."）</span>
-<span class="cmt">#   界面上转圈的那行字，读的是它</span>
-
-<span class="cmt"># TodoWriteTool.ts:65-103 · 数据存哪：</span>
-<span class="cmt">#   内存 AppState——和教学版一个做法，</span>
-<span class="cmt">#   会话结束，清单随进程消失</span></div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">content ≠ activeForm</div>
-        <div class="d">一个写"这件事是什么"，一个写"此刻正在做什么"。内容相近，用途完全不同——前者给生成对齐，后者给 UI 展示。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">教学版为什么能省</div>
-        <div class="d">我们只有终端输出，没有 spinner。少一个字段，就少一份要维护的东西——教学代码的第一美德是省。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">V1 的轻，是有意的</div>
-        <div class="d">全部状态就是一个内存列表，零持久化、零清理——<span class="hi">会话即生命周期</span>。要跨会话，那是 V2 的事。</div>
-      </div>
-      <div class="callout" data-anim>
-        源码阅读小技巧：字段名直白的（比如 activeForm），多半有明确 UI 用途——<span class="hi">顺着字段名找渲染点，是读前端源码的捷径。</span>
-      </div>
-    </div>
-  </div>
-  <div class="foot">
-    <div>源码 · utils/todo/types.ts</div>
+    <div>延伸 · s12 Task System</div>
     <div>第 5 讲</div>
   </div>
 </section>
 
-<!-- ========== S22 Deep Dive 2 ========== -->
-<section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 5 讲</div>
-    <div>22 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>Deep Dive · 真实源码细节 二</div>
-      <h2 class="h-md" data-anim>CC 也会"催"，但催的不是更新</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 教学版：连续 3 轮没更新 → 催更新</span>
-<span class="cmt">#   （rounds_since_todo 计数器，教学机制）</span>
-
-<span class="cmt"># 真实 CC：TodoWriteTool.ts:72-107</span>
-<span class="cmt">#   触发条件：3 个以上 todo 全部 completed，</span>
-<span class="cmt">#   且清单里没有验证类条目</span>
-<span class="cmt">#   动作：追加一条 verification nudge——</span>
-<span class="cmt">#   提醒"该验一验再走"</span>
-
-<span class="cmt"># 担心的事不同，时机就不同：</span>
-<span class="cmt">#   教学版防"长时间不碰清单"</span>
-<span class="cmt">#   CC 防"全标完成了，但没验过货"</span></div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">共同的思想</div>
-        <div class="d">都是"挑对时机，往上下文里放一句话"。放什么、什么时候放，完全取决于设计者最怕它漏掉什么。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">CC 更担心另一头</div>
-        <div class="d">任务全标完成 ≠ 活儿真干好了。一口气修了三个 bug，回归跑过没有？nudge 把"验证"这个词顶进注意力。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">写自己的 Agent 时</div>
-        <div class="d">先列出"我最怕它在长任务里漏掉什么"，再决定 reminder 的内容和触发点——照抄别人的没意义，机理才是通用的。</div>
-      </div>
-      <div class="callout" data-anim>
-        reminder 不是装饰——<span class="hi">是往上下文里精准投放的一句话。投放什么、何时投放，是设计出来的。</span>
-      </div>
-    </div>
-  </div>
-  <div class="foot">
-    <div>源码 · TodoWriteTool.ts</div>
-    <div>第 5 讲</div>
-  </div>
-</section>
-
-<!-- ========== S23 收尾金句 ========== -->
+<!-- S15 · 课程小结 -->
 <section class="slide hero light" data-animate="quote">
   <div class="chrome">
     <div>Agent 开发课 · 第 5 讲</div>
-    <div>23 / 25</div>
+    <div>15 / 17</div>
   </div>
   <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:78vh">
-    <div class="kicker" data-anim>今天的课，一句话带走</div>
-    <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:4.4vw; line-height:1.25; letter-spacing:-.01em; max-width:80vw">
-      <span data-anim="line" style="display:block">不加执行能力，</span>
-      <span data-anim="line" style="display:block">只加规划能力。</span>
+    <div class="kicker" data-anim>复盘 · 三个检查点</div>
+    <blockquote class="h1-zh">
+      <span data-anim="line" style="display:block">清单记录进度，</span>
+      <span data-anim="line" style="display:block">交付结果要单独验证。</span>
     </blockquote>
-    <div class="meta-row" data-anim style="max-width:80vw">
-      <span class="badge">教学版没做的：activeForm 字段</span><span class="badge">文件持久化</span><span class="badge">verification nudge</span><span class="badge">依赖图 Task System</span>
-    </div>
-    <p class="lead" style="max-width:60vw; opacity:.65" data-anim>
-      不过你可能已经想到了：清单能提醒它别跑偏，管不了一件事——上下文本身被塞满。任务大到"一个对话装不下"的时候，再好的清单也不够。下一讲 s06 Subagent，把大活派出去。
-    </p>
+    <p class="lead" data-anim>回到开场的案例。现在你能拿出哪份文件、哪三个数字，说明用户追加的需求也完成了？</p>
   </div>
-  <div class="foot">
-    <div>下节课带好跑通练习的代码</div>
-    <div>收尾</div>
-  </div>
+  <div class="foot"><div>TodoWrite · 课程小结</div><div>第 5 讲</div></div>
 </section>
 
-<!-- ========== S24 作业 ========== -->
+<!-- S16 · 作业 -->
 <section class="slide light">
   <div class="chrome">
     <div>Agent 开发课 · 第 5 讲</div>
-    <div>24 / 25</div>
+    <div>16 / 17</div>
   </div>
   <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>最后留五个作业，大约 40 分钟</div>
+    <div class="kicker" data-anim>课后练习 · 约 40 分钟</div>
     <h2 class="h-xl" data-anim>作业</h2>
     <div style="margin-top:3.5vh; display:flex; flex-direction:column">
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">1</div>
-        <div class="v">【选择 · 送分题】加一个 todo_write 工具，需要改 dispatch 机制吗？需要改主循环的结构吗？为什么？</div>
-        <div class="qtag">选择</div>
+        <div class="v">注册 todo_write 需要修改哪两张表？为什么工具分发逻辑可以沿用？</div>
+        <div class="qtag">简答</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">2</div>
-        <div class="v">【简答】清单为什么能"提醒"模型？用课上的口径讲清楚这件事——注意，不许出现"模型忘了 / 模型想着"这类说法。</div>
-        <div class="qtag">简答</div>
+        <div class="v">已有三项任务，只提交一项合法任务后还剩几项？再提交状态为 done 的任务，内存中的清单会怎样？</div>
+        <div class="qtag">推演</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">3</div>
-        <div class="v">【简答】教学版的 nag 是"连续 3 轮没更新就催"。真实 CC 对应的机制在什么条件下触发、催的是什么？两者的共同思想是什么？</div>
-        <div class="qtag">简答</div>
+        <div class="v">从零开始，三轮依次调用 glob 和 read_file（同轮）、bash、校验失败的 todo_write。写出每轮结束时的计数和下轮是否会提醒。</div>
+        <div class="qtag">推演</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">4</div>
-        <div class="v">【实操】跑通三个练习，再做 P20 的插需求测试。交作业看两样：带 TODO 列表的终端截图；插需求那一刻清单变化的截图（或文字记录）。</div>
+        <div class="v">在 sample/ 下新增 b.py，只写一行 import sys。先预测三项统计值，再让 Agent 更新报告并核对结果。</div>
         <div class="qtag">实操</div>
       </div>
       <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
         <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">5</div>
-        <div class="v">【思考】把一个任务切成 15 条 todo，会不会效果更好？从"每条清单都要花 token 进上下文"出发，给出你自己的"该建 / 不该建"判断标准。</div>
-        <div class="qtag">思考</div>
+        <div class="v">在保存清单前拒绝多项 in_progress。分别用零项、一项、两项进行中测试，确认失败时仍保留上一次有效清单。</div>
+        <div class="qtag">编程</div>
       </div>
     </div>
     <div class="callout" style="margin-top:3vh; max-width:70vw" data-anim>
-      卡住了就把报错贴到课程群，<span class="hi">别一个人闷半小时。</span>
+      提交推演过程、加入 b.py 前后的报告和校验测试结果。若结果与预期不同，指出第一次出现偏差的位置。
     </div>
   </div>
   <div class="foot">
@@ -1222,17 +863,17 @@ python s05_todo_write/code.py
   </div>
 </section>
 
-<!-- ========== S25 结尾预告 ========== -->
+<!-- S17 · 把探索交给子代理 -->
 <section class="slide hero dark">
   <div class="chrome">
     <div>Agent 开发课 · 第 5 讲</div>
-    <div>25 / 25</div>
+    <div>17 / 17</div>
   </div>
   <div class="frame" style="display:grid; gap:4.5vh; align-content:center; min-height:80vh">
     <div class="kicker" data-anim>下一讲 · s06</div>
-    <h1 class="h-hero" style="font-size:8vw" data-anim>一张清单装不下一个工程</h1>
+    <h1 class="h-hero" style="font-size:8vw" data-anim>把探索交给子代理</h1>
     <p class="lead" style="max-width:58vw" data-anim>
-      清单管的是"一条线上的事"——一步接一步，同一个上下文。要是任务本身就该拆成好几摊、同时开工呢？下一讲 Subagent：大任务拆成子任务，每个子任务派一个独立 Agent，各自一份干净上下文，互不污染。
+      如果要检查几百个文件，清单可以只写一行，搜索结果却可能占满对话。下一讲学习 Subagent，让子代理在独立的上下文里查找和分析，主 Agent 拿到结论后继续推进清单。
     </p>
   </div>
   <div class="foot">
