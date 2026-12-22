@@ -304,341 +304,347 @@
       <div class="kicker">第 8 讲 · 50 分钟</div>
       <h1>Context Compact</h1>
     </div>
-    <p data-anim style="font:600 3.2vw/1.4 var(--serif-zh)">对话太长时，Agent 怎么接着干活？</p>
-    <p class="question" data-anim>今天我们跟着一次订单导出故障，看看压缩后还剩下哪些线索。</p>
+    <p data-anim style="font:600 3.2vw/1.4 var(--serif-zh)">长对话里的上下文压缩</p>
   </div>
   <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- S2 · 用户只说了“继续”，请求却发不出去 -->
+<!-- S2 · 用户只发了“继续”，为什么请求还会超长？ -->
 <section class="slide light">
   <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>02 / 17</div></div>
   <div class="frame lesson">
     <div data-anim>
-      <div class="kicker">案例 · 订单导出</div>
-      <h2>用户只说了“继续”，请求却发不出去</h2>
+      <div class="kicker">订单导出 · 排查记录</div>
+      <h2>用户只发了“继续”，为什么请求还会超长？</h2>
     </div>
     <div class="duo" data-anim>
-      <div><h3>最初的任务</h3><p class="note">“导出的订单日期早了一天。帮我修一下，只改导出逻辑，别动数据库。”</p></div>
-      <div><h3>下一次请求里还带着这些内容</h3><pre>第 1 条    用户的要求
-第 2 条    请求读取代码
-第 3 条    导出模块全文
-   …       查询结果、调试记录、测试输出
-最新消息   继续</pre></div>
+      <div><h3>用户</h3><p class="note">“导出的日期早了一天，要按北京时间算。只改导出逻辑，别动数据库。”<br><br>半小时后<br>“继续。”</p></div>
+      <div><h3>这次发给模型的内容（节选）</h3><pre>user         只改导出逻辑……
+tool_result  export.py 全文
+tool_result  订单查询结果
+             …
+tool_result  测试日志
+user         继续</pre></div>
     </div>
-    <p class="question" data-anim>本例每次都把 messages 发给模型。输入超过上下文限制时，服务可能返回 prompt_too_long。</p>
+    <p class="question" data-anim>接口返回 <code>prompt_too_long</code>。前面读过的文件和日志也在这次请求里。</p>
   </div>
   <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- S3 · 下一轮请求前，程序按什么顺序压缩？ -->
+<!-- S3 · 发给模型之前，程序分四步缩短对话 -->
 <section class="slide dark">
   <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>03 / 17</div></div>
   <div class="frame lesson">
     <div data-anim>
-      <div class="kicker">主循环 · 发出请求之前</div>
-      <h2>下一轮请求前，程序按什么顺序压缩？</h2>
+      <div class="kicker">agent_loop · 每轮请求前</div>
+      <h2>发给模型之前，程序分四步缩短对话</h2>
     </div>
     <div class="flow" data-anim>
-      <div><b>01　L3</b><h3>刚返回的长日志</h3><p>把原文存到磁盘，留一段预览。</p></div>
-      <div><b>02　L1</b><h3>过长的对话</h3><p>保留开头和最近的消息，裁掉中间部分。</p></div>
-      <div><b>03　L2</b><h3>以前读过的文件</h3><p>把较早的长回执换成简短提示。</p></div>
-      <div><b>04　L4</b><h3>剩下的历史</h3><p>估算仍超限时，请模型写摘要。</p></div>
+      <div><b>tool_result_budget</b><h3>最新一批结果</h3><p>总量超限时，把大块输出存成文件。</p></div>
+      <div><b>snip_compact</b><h3>消息条数</h3><p>对话太长时，裁掉中间一段。</p></div>
+      <div><b>micro_compact</b><h3>旧工具结果</h3><p>把早先的大段内容换成一行提示。</p></div>
+      <div><b>compact_history</b><h3>处理后的历史</h3><p>还超过阈值，再请模型写摘要。</p></div>
     </div>
-    <p class="question" data-anim>前三步由程序直接处理。只有第四步需要额外请求模型。</p>
+    <p class="question" data-anim>前三步都在本地完成。生成摘要要多调一次模型。</p>
   </div>
   <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- S4 · 三个工具一起返回了 24 万个字符 -->
+<!-- S4 · 16 万字符的订单日志，留多少在对话里？ -->
 <section class="slide light">
   <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>04 / 17</div></div>
   <div class="frame lesson">
     <div data-anim>
       <div class="kicker">L3 · tool_result_budget</div>
-      <h2>三个工具一起返回了 24 万个字符</h2>
+      <h2>16 万字符的订单日志，留多少在对话里？</h2>
     </div>
     <div class="duo" data-anim>
-      <div><h3>最后一条消息 · 三个工具结果</h3><pre>订单日志       160,000 字符
-测试输出        70,000 字符
-查询结果        10,000 字符
-─────────────────────
-合计           240,000 字符</pre></div>
-      <div><h3>先把最大的一份存到磁盘</h3><pre>订单日志       文件位置 + 前 2,000 字符
-测试输出       70,000 字符
-查询结果       10,000 字符
+      <div><h3>本轮工具返回值</h3><pre>订单日志     160,000 字符
+测试输出      70,000 字符
+查询结果      10,000 字符
 
-留下约 82,000 字符，另加文件标记。</pre></div>
+合计         240,000 字符</pre></div>
+      <div><h3>处理后</h3><pre>订单日志     文件路径 + 前 2,000 字符
+测试输出      70,000 字符
+查询结果      10,000 字符
+
+合计约        82,000 字符，另加文件标记</pre></div>
     </div>
-    <p class="question" data-anim>教学代码按 200,000 个字符检查合计长度。每存一份就重算一次，降到预算内便停止。</p>
+    <p class="question" data-anim>本轮合计超过 20 万字符，程序从最大的一份开始存。单份不超过 3 万字符的会跳过。</p>
   </div>
   <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- S5 · 64 条消息，保留哪一段？ -->
+<!-- S5 · 按位置裁剪，可能删掉用户的要求 -->
 <section class="slide light">
   <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>05 / 17</div></div>
   <div class="frame lesson">
     <div data-anim>
-      <div class="kicker">L1 · snip_compact</div>
-      <h2>64 条消息，保留哪一段？</h2>
+      <div class="kicker">L1 · snip_compact · 本例共 64 条消息</div>
+      <h2>按位置裁剪，可能删掉用户的要求</h2>
     </div>
-    <div class="duo" data-anim>
-      <div><h3>裁剪前 · 假设边界没有工具调用</h3><pre>01–03    原始要求、最初的排查
-04–17    早期尝试
-18–64    最近的工作</pre></div>
-      <div><h3>裁剪后</h3><pre>01–03    保留开头 3 条
-  …      用 1 条消息说明裁掉了 14 条
-18–64    保留末尾 47 条</pre></div>
+    <div>
+      <div class="line" data-anim><h3>第 1～3 条</h3><p>保留。用户最早说的“别动数据库”还在。</p></div>
+      <div class="line" data-anim><h3>第 4～17 条</h3><p>第 10 条里，用户说“别改列名，财务按列名导入”。这句话也被删了。</p></div>
+      <div class="line" data-anim><h3>第 18～64 条</h3><p>保留。最近的 47 条消息都能看到。</p></div>
     </div>
-    <p class="question" data-anim>超过 50 条时触发裁剪。这个例子最后有 51 条，包含新增的那条提示。</p>
+    <p class="question" data-anim>这 14 条只留下一行提示 <code>[snipped 14 messages]</code>。模型看不到原话了。</p>
   </div>
   <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- S6 · 第 18 条是结果，第 17 条还得留着 -->
+<!-- S6 · 裁剪时，工具调用和结果要一起保留 -->
 <section class="slide dark">
   <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>06 / 17</div></div>
   <div class="frame lesson">
     <div data-anim>
-      <div class="kicker">L1 · 工具调用的边界</div>
-      <h2>第 18 条是结果，第 17 条还得留着</h2>
+      <div class="kicker">L1 · 工具调用与返回值</div>
+      <h2>裁剪时，工具调用和结果要一起保留</h2>
     </div>
     <div class="duo" data-anim>
-      <div><h3>原计划从第 18 条开始保留</h3><pre>17   assistant · tool_use
-     id = r7，读取 export.py
-
-18   user · tool_result
-     tool_use_id = r7，返回文件内容</pre></div>
-      <div><h3>调整后的切点</h3><p class="note">把保留范围往前挪一条，从第 17 条开始。这样，模型能找到这份结果对应的请求。</p></div>
+      <div><h3>第 17 条 · 模型请求读文件</h3><pre>tool_use
+id     r7
+name   read_file
+path   export.py</pre></div>
+      <div><h3>第 18 条 · 程序返回文件内容</h3><pre>tool_result
+tool_use_id   r7
+content       def export_order(…)
+              …</pre></div>
     </div>
-    <p class="question" data-anim>开头也要检查。若第 3 条发出了工具请求，就把紧随其后的结果一并留下。</p>
+    <p class="question" data-anim>两条消息的编号都是 <code>r7</code>。把第 17 条也留下，这次就只删第 4～16 条。</p>
   </div>
   <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- S7 · 最近三份工具结果照原样保留 -->
+<!-- S7 · 哪些工具结果会被缩短？ -->
 <section class="slide light">
   <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>07 / 17</div></div>
   <div class="frame lesson">
     <div data-anim>
       <div class="kicker">L2 · micro_compact</div>
-      <h2>最近三份工具结果照原样保留</h2>
+      <h2>哪些工具结果会被缩短？</h2>
     </div>
     <div class="duo" data-anim>
-      <div><h3>留下的 5 个工具结果 · 从旧到新</h3><pre>r1    导出模块旧版      8,000 字符
-r2    写入成功             12 字符
-r3    订单样本
-r4    最新代码
-r5    测试输出</pre></div>
-      <div><h3>处理后</h3><pre>r1    [较早的工具结果已压缩]
-r2    写入成功
-r3    订单样本全文
-r4    最新代码全文
-r5    测试输出全文</pre></div>
+      <div><h3>五个结果，按返回时间排列</h3><pre>r1   旧版 export.py    8,000 字符
+r2   文件写入结果        12 字符
+r3   订单日志预览
+r4   测试输出
+r5   查询结果</pre></div>
+      <div><h3>处理后</h3><pre>r1   [旧结果已压缩]
+r2   文件写入结果
+r3   订单日志预览
+r4   测试输出
+r5   查询结果</pre></div>
     </div>
-    <p class="question" data-anim>最近 3 个结果保持原样。更早的结果只有超过 120 个字符才被替换。</p>
+    <p class="question" data-anim>最近三个结果不动。再往前看，只有 r1 超过了 120 个字符。</p>
   </div>
   <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- S8 · 从 64 条消息到 51 条 -->
+<!-- S8 · 同一轮请求，处理前后对照 -->
 <section class="slide dark">
   <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>08 / 17</div></div>
   <div class="frame lesson compact">
     <div data-anim>
-      <div class="kicker">课堂演示 · 浏览器内模拟</div>
-      <h2>从 64 条消息到 51 条</h2>
+      <div class="kicker">分步演示 · 模拟数据</div>
+      <h2>同一轮请求，处理前后对照</h2>
     </div>
     <div class="controls" role="group" aria-label="选择压缩步骤">
-      <button>原始历史</button><button>① 保存大结果</button><button>② 裁剪消息</button><button>③ 缩短旧回执</button>
+      <button>原始历史</button><button>① 保存日志</button><button>② 裁剪消息</button><button>③ 替换旧代码</button>
     </div>
     <div class="duo" aria-live="polite">
       <div><h3>消息列表</h3><pre class="demo-log"></pre></div>
       <div><h3>仍在对话里的工具结果</h3><pre class="demo-log"></pre></div>
     </div>
-    <p class="question" data-anim>模拟数据，不写入磁盘。</p>
+    <p class="question" data-anim>本页只演示内容变化，不写入磁盘。</p>
   </div>
   <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- S9 · 剩下的对话仍然太长，才请模型写摘要 -->
+<!-- S9 · 还剩八万多字符，触发了自动摘要 -->
 <section class="slide light">
   <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>09 / 17</div></div>
   <div class="frame lesson compact">
     <div data-anim>
       <div class="kicker">L4 · compact_history</div>
-      <h2>剩下的对话仍然太长，才请模型写摘要</h2>
+      <h2>还剩八万多字符，触发了自动摘要</h2>
     </div>
-    <div>
-      <div class="line" data-anim><h3>保存当时的历史</h3><p>把此刻的 messages 按 JSONL 格式写到 <code>.transcripts/</code>。这份存档只包含压缩前仍在列表里的消息。</p></div>
-      <div class="line" data-anim><h3>生成摘要</h3><p>把现有历史交给模型，请它写清任务、限制、已改文件和待办。</p></div>
-      <div class="line" data-anim><h3>替换历史</h3><p>成功后，用一条带摘要的 user 消息替换旧列表。下一轮就从这里继续。</p></div>
+    <div class="duo" data-anim>
+      <div><h3>ch08/context_compact.py</h3><pre>CONTEXT_LIMIT = 50000
+
+def estimate_size(msgs):
+    return len(str(msgs))
+
+if estimate_size(messages) &gt; CONTEXT_LIMIT:
+    messages[:] = compact_history(messages)</pre></div>
+      <div><h3>下一轮的 messages</h3><pre>[
+  {
+    "role": "user",
+    "content": "[Compacted] …摘要内容…"
+  }
+]</pre></div>
     </div>
-    <p class="question" data-anim>触发条件是估算的 token 数超过设定阈值。摘要本身也要占用上下文，得提前留出空间。</p>
+    <p class="question" data-anim>这份代码用字符串长度做粗估。50,000 是程序设置的阈值，单位是字符。</p>
   </div>
   <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- S10 · 只给你这份摘要，能接着修吗？ -->
+<!-- S10 · 压缩后，还需要哪些信息才能补测试？ -->
 <section class="slide dark">
   <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>10 / 17</div></div>
   <div class="frame lesson">
     <div data-anim>
-      <div class="kicker">课堂判断 · 订单日期早了一天</div>
-      <h2>只给你这份摘要，能接着修吗？</h2>
+      <div class="kicker">自动摘要 · 订单导出</div>
+      <h2>压缩后，还需要哪些信息才能补测试？</h2>
     </div>
     <div class="duo" data-anim>
-      <div><h3>摘要 A</h3><p class="note">订单导出有时区问题，已经改了代码，接下来跑测试。</p></div>
-      <div><h3>摘要 B</h3><pre>目标    按北京时间导出订单日期
-限制    只改导出逻辑，别动数据库
-定位    导出时先按 UTC 取了日期
-已改    export.py，先转时区再取日期
-待办    补跨日用例，回归测试尚未运行</pre></div>
+      <div><h3>排查时的对话（节选）</h3><pre>用户    导出日期早了一天，按北京时间算，别动数据库。
+日志    下单时间为 1 月 1 日 16:30 UTC。
+旧版    导出日期为 1 月 1 日。
+Agent   已改 export.py，还没跑测试。</pre></div>
+      <div><h3>给下一轮模型的摘要示例</h3><pre>只改导出逻辑，保留数据库原值。
+export.py 已改为按北京时间取日期。
+
+待验证：1 月 1 日 16:30 UTC 的订单，
+导出日期应为 1 月 2 日。</pre></div>
     </div>
-    <p class="question" data-anim>用北京时间 1 月 2 日 00:30 的订单试一次。导出的日期应该是哪天？</p>
+    <p class="question" data-anim>如果摘要只写“日期已修复”，下一轮就不知道该拿哪笔订单测、预期是哪一天。</p>
   </div>
   <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- S11 · 排查结束，准备开始补测试 -->
+<!-- S11 · 没到长度上限，模型也能请求压缩 -->
 <section class="slide light">
   <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>11 / 17</div></div>
   <div class="frame lesson">
     <div data-anim>
-      <div class="kicker">主动压缩 · compact 工具</div>
-      <h2>排查结束，准备开始补测试</h2>
+      <div class="kicker">另一种触发方式 · compact 工具</div>
+      <h2>没到长度上限，模型也能请求压缩</h2>
     </div>
     <div class="duo" data-anim>
-      <div><h3>主循环自动判断</h3><p class="note">程序估算剩余消息的长度。超过阈值，就调用 compact_history。</p></div>
-      <div><h3>模型主动提出</h3><p class="note">模型判断排查阶段已经结束，可以请求 compact 工具。程序收到请求后执行摘要。</p></div>
+      <div><h3>用户在排查结束后提出要求</h3><p class="note">“日志已经对完了。先把排查记录压缩一下，保留出错的订单和日期，再补测试。”</p></div>
+      <div><h3>模型可能发出的工具调用</h3><pre>tool_use
+name    compact
+input   {}
+
+程序随后调用 compact_history(messages)</pre></div>
     </div>
-    <p class="question" data-anim>两条路径都要生成摘要。主动压缩前，先确认复现用例和用户限制还在对话里。</p>
+    <p class="question" data-anim>是否调用由模型决定。代码没有规定查完日志就自动压缩。</p>
   </div>
   <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- S12 · 已经压过一次，接口仍然报输入过长 -->
+<!-- S12 · 压缩后重试，为什么还要带上最近 5 条？ -->
 <section class="slide dark">
   <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>12 / 17</div></div>
   <div class="frame lesson">
     <div data-anim>
-      <div class="kicker">请求被拒绝 · reactive_compact</div>
-      <h2>已经压过一次，接口仍然报输入过长</h2>
+      <div class="kicker">请求被拒绝 · prompt_too_long</div>
+      <h2>压缩后重试，为什么还要带上最近 5 条？</h2>
     </div>
     <div class="duo" data-anim>
-      <div><h3>发起正常请求</h3><pre>prompt_too_long
+      <div><h3>假设刚跑完测试，摘要只写了“测试失败”</h3><pre>最近的测试输出
 
-估算可能有偏差，系统提示和工具定义
-也会占用输入空间。</pre></div>
-      <div><h3>课程中的应急处理</h3><pre>保存当前历史，生成摘要
-保留最近 5 条消息，必要时补回配对请求
-用摘要和尾部消息再试一次
-仍然超限就上报错误</pre></div>
+FAILED test_export_date
+预期日期    1 月 2 日
+实际日期    1 月 1 日</pre></div>
+      <div><h3>重试时发给模型的内容</h3><p class="note">先放摘要，再附上最近 5 条原消息。只要这段报错还在里面，模型就能直接看到两个日期，继续排查。</p></div>
     </div>
-    <p class="question" data-anim>自动摘要只留下摘要。应急处理还带着最近几条原始消息，方便接着处理现场。</p>
+    <p class="question" data-anim>5 条是这份代码的取舍。为保留配对的工具调用，可能多带 1 条。超长后只重试一次。</p>
   </div>
   <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- S13 · 每轮调用模型前，先处理消息历史 -->
+<!-- S13 · 最新的测试结果可能根本没发给摘要模型 -->
 <section class="slide light">
   <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>13 / 17</div></div>
   <div class="frame lesson">
     <div data-anim>
-      <div class="kicker">Python · 主循环节选，省略异常处理</div>
-      <h2>每轮调用模型前，先处理消息历史</h2>
+      <div class="kicker">摘要输入 · summarize_history</div>
+      <h2>最新的测试结果可能根本没发给摘要模型</h2>
     </div>
     <div class="duo" data-anim>
-      <div><h3>每轮请求前</h3><pre>messages[:] = tool_result_budget(messages)
-messages[:] = snip_compact(messages)
-messages[:] = micro_compact(messages)
+      <div><h3>假设对话转成 JSON 后有 92,000 个字符</h3><pre>开头 80,000 个字符    排查过程和日志
+末尾 12,000 个字符    包含刚跑完的测试结果
 
-if estimate_token_count(messages) &gt; THRESHOLD:
-    messages[:] = compact_history(messages)
+最后一行    1 failed, 18 passed</pre></div>
+      <div><h3>摘要请求只取开头 80,000 个字符</h3><pre>text = json.dumps(messages, default=str)
+summary_input = text[:80000]
 
-response = call_model(messages)</pre></div>
-      <div><h3>为什么写 messages[:]</h3><p class="note">调用方还拿着原来的历史列表。切片赋值会更新同一个列表，函数返回后，调用方也能看到压缩后的内容。</p></div>
+最后那行测试结果没有进入请求。</pre></div>
     </div>
-    <p class="question" data-anim>如果 call_model 报输入过长，再进入应急分支。模型主动调用 compact 则发生在工具分发阶段。</p>
+    <p class="question" data-anim>如果下一步要修失败的测试，可以在生成摘要前单独提取失败用例和报错。</p>
   </div>
   <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- S14 · 这次会多调用几次模型？ -->
+<!-- S14 · “导出的列名跟以前一样吗？” -->
 <section class="slide light">
   <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>14 / 17</div></div>
   <div class="frame lesson">
     <div data-anim>
-      <div class="kicker">随堂练习 · 三份日志一起返回</div>
-      <h2>这次会多调用几次模型？</h2>
+      <div class="kicker">回到订单导出 · 用户要确认财务系统还能导入</div>
+      <h2>“导出的列名跟以前一样吗？”</h2>
     </div>
     <div class="duo" data-anim>
-      <div><h3>进入本轮之前</h3><pre>共 64 条消息，切点不涉及工具配对。
-最近 3 个结果在最后一条消息里。
-
-日志 A    130,000 字符
-日志 B     80,000 字符
-日志 C     20,000 字符</pre></div>
-      <div><h3>另外两个条件</h3><pre>第 21 条消息里还有一个旧工具结果，
-内容恰好是 120 个字符。
-
-前三步完成后，估算值恰好等于阈值。</pre></div>
+      <div><h3>压缩前，哪些记录能帮我们回答？</h3><pre>第 10 条    用户要求保留列名，财务按列名导入。
+第 21 条    工具读出了修改前的 export.py。
+第 64 条    工具返回订单日志、测试和查询结果。</pre></div>
+      <div><h3>压缩时发生了什么？</h3><pre>第 10 条    裁剪时被删除。
+第 21 条    旧代码被换成一行提示。
+第 64 条    大日志存入文件，留下路径和预览。</pre></div>
     </div>
-    <p class="question" data-anim>哪份日志要存盘？旧结果会消失吗？只统计压缩带来的额外模型调用。</p>
+    <p class="question" data-anim>现在摘要里只写了日期怎么改。要确认列名有没有变，还缺什么证据？</p>
   </div>
   <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- S15 · 前三步处理完，恰好降到了阈值 -->
+<!-- S15 · 拿旧版 CSV 和新版 CSV 对照表头 -->
 <section class="slide dark">
   <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>15 / 17</div></div>
   <div class="frame lesson compact">
     <div data-anim>
-      <div class="kicker">练习讲评</div>
-      <h2>前三步处理完，恰好降到了阈值</h2>
+      <div class="kicker">核对导出结果 · 示例</div>
+      <h2>拿旧版 CSV 和新版 CSV 对照表头</h2>
     </div>
-    <div>
-      <div class="line" data-anim><h3>日志 A 存盘</h3><p>合计 230,000 字符。处理 A 后余下约 102,000 字符和文件标记，B、C 无需存盘。</p></div>
-      <div class="line" data-anim><h3>保留旧结果</h3><p>第 21 条位于保留范围内。旧回执恰好 120 个字符，未超过替换条件。</p></div>
-      <div class="line" data-anim><h3>跳过摘要</h3><p>判断条件是 <code>估算值 &gt; 阈值</code>。刚好相等时，程序直接发起正常请求。</p></div>
+    <div class="duo" data-anim>
+      <div><h3>旧版样例</h3><pre>订单号,订单日期,金额
+1001,01-01,88.00</pre></div>
+      <div><h3>修改后重新导出的文件</h3><pre>订单号,下单日期,金额
+1001,01-02,88.00</pre></div>
     </div>
-    <p class="question" data-anim>把旧回执改成 121 个字符再推一次。变化发生在哪一步？</p>
+    <p class="question" data-anim>日期改对了，第二列却从“订单日期”变成了“下单日期”。恢复原列名，再跑一次导入测试。</p>
   </div>
   <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- S16 · 给压缩函数补三组边界测试 -->
+<!-- S16 · 给压缩函数补两条测试 -->
 <section class="slide light">
   <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>16 / 17</div></div>
   <div class="frame lesson compact">
     <div data-anim>
-      <div class="kicker">课后练习 · 约 30 分钟</div>
-      <h2>给压缩函数补三组边界测试</h2>
+      <div class="kicker">课后练习 · ch08/context_compact.py</div>
+      <h2>给压缩函数补两条测试</h2>
     </div>
     <div>
-      <div class="line" data-anim><h3>消息切点</h3><p>把一对调用和结果放在第 17、18 条。运行裁剪后，检查两条是否都保留。</p></div>
-      <div class="line" data-anim><h3>旧结果长度</h3><p>准备 5 个工具结果，最早两个分别长 120 和 121 个字符。记录替换后的内容。</p></div>
-      <div class="line" data-anim><h3>摘要质量</h3><p>用订单案例写一份摘要，交给没听过前情的同学。请他写下允许修改的范围和下一条测试。</p></div>
+      <div class="line" data-anim><h3>snip_compact</h3><p>构造 64 条消息。把同一次读文件的请求和结果放在第 17、18 条，检查裁剪后两条是否都在。</p></div>
+      <div class="line" data-anim><h3>micro_compact</h3><p>按顺序放入 5 个工具结果。前两个分别长 120、121 个字符，比较处理前后的内容。</p></div>
     </div>
-    <p class="question" data-anim>提交压缩前后的对照记录。没有配套代码时，可按第 5～8 页的规则手工推演。</p>
+    <p class="question" data-anim>再读一遍第 10 页的摘要。写一条测试，复现那笔跨日订单。</p>
   </div>
   <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
 
-<!-- S17 · 明天重新开一个会话，还记得时区约定吗？ -->
+<!-- S17 · 新开对话后，Agent 还记得导出规则吗？ -->
 <section class="slide dark">
   <div class="chrome"><div>Agent 开发课 · 第 8 讲</div><div>17 / 17</div></div>
   <div class="frame lesson">
     <div data-anim>
       <div class="kicker">下一讲 · s09 Memory</div>
-      <h2>明天重新开一个会话，还记得时区约定吗？</h2>
+      <h2>新开对话后，Agent 还记得导出规则吗？</h2>
     </div>
-    <div class="duo" data-anim>
-      <div><h3>本次排查</h3><p class="note">export.py 已修改。跨日测试还没跑，下一轮从这里继续。</p></div>
-      <div><h3>以后还会用到的项目约定</h3><p class="note">这个项目的订单日期统一按北京时间导出。</p></div>
-    </div>
-    <p class="question" data-anim>摘要帮助当前任务继续。新会话要沿用项目约定，还得决定把它存在哪里、何时读回来。</p>
+    <p class="note" data-anim>“退款记录也要导出，日期跟订单用同一套规则。”</p>
+    <p class="question" data-anim>上次的摘要只留在那段对话里。下一讲，我们把“按北京时间导出”保存下来，供新会话读取。</p>
   </div>
   <div class="foot"><div>Context Compact · 第 8 讲</div><div>50 分钟</div></div>
 </section>
@@ -773,7 +779,7 @@ const stages = compactDemo.querySelectorAll('button');
 const [historyView, resultsView] = compactDemo.querySelectorAll('pre');
 function showStage(stage){
   const sizes = [8000,12,160000,70000,10000];
-  const labels = ['旧代码','写入回执','订单日志','测试输出','查询结果'];
+  const labels = ['旧代码','文件写入结果','订单日志','测试输出','查询结果'];
   const summaries = sizes.map(n=>n.toLocaleString('en-US')+' 字符');
   if(stage>=1){
     const latest=sizes.slice(-3);
@@ -787,16 +793,16 @@ function showStage(stage){
   historyView.textContent = [
     stage<2?'共 64 条消息':'共 51 条消息',
     '01–03   用户要求和初始记录',
-    stage<2?'04–17   早期尝试':'04–17   换成一条裁剪说明',
+    stage<2?'04–17   含“别改列名”的要求':'04–17   换成一条裁剪说明',
     '18–63   含 r1 和 r2',
     '64      含 r3、r4、r5'
   ].join('\n');
   resultsView.textContent = summaries.map((v,i)=>'r'+(i+1)+'  '+labels[i]+'　'+v).join('\n');
   compactDemo.querySelector('.question').textContent=[
-    '最后一条消息里的三个结果合计 240,000 字符。先处理哪一份？',
+    '最后一条消息里，r3、r4、r5 合计 240,000 字符。',
     'r3 换成预览和文件标记。消息条数仍是 64 条。',
     '移除中间 14 条，再加一条说明。左边保留原编号，方便对照。',
-    'r1 被替换。r2 只有 12 个字符，最近三个结果保持上一步的样子。'
+    'r1 的旧代码换成一行提示。r2 只有 12 个字符，原样保留。'
   ][stage];
   stages.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===stage)));
 }
