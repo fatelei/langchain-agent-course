@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>第11讲 · Error Recovery：错误不是异常，是信息 · Agent 开发课</title>
+<title>第 11 讲 · 失败后，重试哪一步？ · Error Recovery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
@@ -235,6 +235,40 @@
     .pipeline{grid-template-columns:repeat(2,1fr)}
     .grid-2-7-5,.grid-2-6-6,.grid-2-8-4{grid-template-columns:1fr}
   }
+  .frame{justify-content:safe center;overflow:auto;padding:3vh 0}
+  .frame > *{flex-shrink:0}
+  .h-hero{font-size:6.5vw;line-height:1.2}
+  .h-md{font-size:3.1vw;margin-bottom:5vh}
+  .lead{max-width:64vw;line-height:1.65;margin-top:4vh}
+  .notes{display:grid;gap:3.2vh;align-content:center}
+  .notes h3,.pillar .t{font:600 1.65vw/1.35 var(--serif-zh)}
+  .pillar{gap:1vh}
+  .pillar .d,.notes p,.rowline .v,.callout{font-size:1.3vw;line-height:1.65}
+  .rowline{grid-template-columns:1.15fr 2fr 2.4fr;padding:1.65vh 0}
+  .rowline .k{font-size:1.42vw}
+  .frame > .callout{margin-top:2vh}
+  .callout{padding:1.6vh 1.5vw}
+  .codeblk{font-size:1.18vw;line-height:1.72;padding:3vh 1.6vw;white-space:pre-wrap;overflow-wrap:anywhere}
+  .codeblk .cmt{opacity:.72}
+  .foot a{color:inherit;text-underline-offset:4px}
+
+  .frame .grid-2-6-6{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .slide.dark .rowline{border-color:rgba(255,255,255,.22)}
+  .choices{display:flex;gap:1vw;flex-wrap:wrap;margin-bottom:3vh}
+  #lab button{font:500 max(14px,1.12vw) var(--sans-zh);color:inherit;background:none;border:1px solid currentColor;border-radius:4px;padding:.6em 1em;cursor:pointer}
+  #lab button[aria-pressed=true],#lab #step{background:var(--paper);color:var(--ink)}
+  #lab button:disabled{opacity:.55;cursor:default}
+  #trace{min-height:31vh}
+  @media(max-width:900px){
+    .frame .grid-2-6-6{grid-template-columns:minmax(0,1fr)}
+    .notes h3,.pillar .t,.rowline .k{font-size:17px}
+    .pillar .d,.notes p,.rowline .v,.callout,.lead{font-size:15px}
+    .codeblk{font-size:14px}
+    .h-md{font-size:clamp(23px,4vw,34px)}
+    .rowline{grid-template-columns:1fr 2fr 2fr;overflow-wrap:anywhere}
+    #nav{max-width:95vw;gap:1vw}
+    #hint{display:none}
+  }
 </style>
 </head>
 <body>
@@ -245,967 +279,472 @@
 
 <div id="deck">
 
-<!-- ========== S1 封面 ========== -->
-<section class="slide hero dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 11 讲</div>
-    <div>01 / 25</div>
+<section class="slide dark hero">
+  <div class="chrome"><div>Agent 开发课 · 第 11 讲</div><div>01 / 18</div></div>
+  <div class="frame">
+    <div class="kicker" data-anim>第 11 讲 · Error Recovery · 50 分钟</div>
+    <h1 class="h-hero" data-anim>失败后，重试哪一步？</h1>
+    <p class="lead" data-anim>上节课，Agent 已经读到了退款代码。接下来，它把代码发给模型，却收到了 429。等一会儿再试，还要重新读文件吗？</p>
   </div>
-  <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>第 11 讲 · 50 分钟</div>
-    <h1 class="h-hero" data-anim>Error Recovery</h1>
-    <h2 class="h-sub" data-anim>错误不是异常，是信息</h2>
-    <p class="lead" style="max-width:62vw" data-anim>
-      上一讲把规矩写进了 system prompt，"该怎么做"有了答案。这一讲解决另一半：做砸了怎么办。答案便宜得惊人——把报错原样递回去，再试一次。
-    </p>
-  </div>
-  <div class="foot">
-    <div>承接第 10 讲 · s10 System Prompt</div>
-    <div>第 11 讲</div>
-  </div>
+  <div class="foot"><div><a href="https://learn.shareai.run/en/s11/" target="_blank" rel="noopener">S11 课程原文 ↗</a></div><div>Error Recovery</div></div>
 </section>
 
-<!-- ========== S2 课程地图 ========== -->
 <section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 11 讲</div>
-    <div>02 / 25</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>先看看我们走到哪了</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>这门课一共二十讲</h2>
-    <p class="lead" style="margin-bottom:2.5vh" data-anim>上一讲我们给模型立了规矩：system prompt 写清工具怎么用、边界在哪。但调用失败了怎么办，循环里还没有任何处理——今天补上这一块。</p>
-    <div class="grid-2-6-6" style="gap:2vh 3vw">
-      <div data-anim>
-        <div class="code-cap">规划与协作</div>
-        <div class="codeblk" style="border-left-color:rgba(127,127,127,.4)">s05 TodoWrite           <span class="cmt">已学</span>
-s06 Subagent            <span class="cmt">已学</span>
-s07 Skills              <span class="cmt">已学</span>
-s10 System Prompt       <span class="cmt">上一讲</span>
-s11 Error Recovery      <span class="kw">← 今天</span></div>
-      </div>
-      <div style="display:flex; flex-direction:column; gap:1.2vh; font-family:var(--mono); font-size:max(11px,.85vw); opacity:.75">
-        <div data-anim style="opacity:.9; font-weight:600">工具与执行（已学）</div>
-        <div data-anim>s01 The Agent Loop · s02 Tool Use</div>
-        <div data-anim>s03 Permission · s04 Hooks</div>
-        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">记忆管理</div>
-        <div data-anim>s08 Context Compact <span class="kw">下一讲</span> · s09 Memory</div>
-        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">并发</div>
-        <div data-anim>s13 Background Tasks · s14 Cron Scheduler</div>
-        <div data-anim style="opacity:.9; font-weight:600; margin-top:1vh">多智能体平台</div>
-        <div data-anim>s12 Task System · s15 Agent Teams · s16 Team Protocols</div>
-        <div data-anim>s17 Autonomous Agents · s18 Worktree Isolation</div>
-        <div data-anim>s19 MCP Tools · s20 综合实战</div>
+  <div class="chrome"><div>Agent 开发课 · 第 11 讲</div><div>02 / 18</div></div>
+  <div class="frame">
+    <div class="kicker" data-anim>接上第 10 讲 · 一次退款检查</div>
+    <h2 class="h-md" data-anim>文件读完了，下一步却被限流了</h2>
+    <div class="grid-2-6-6">
+      <pre class="codeblk" data-anim>用户   检查退款日期有没有算错。
+
+① 模型   请读取 refund.py
+② 工具   读取成功，返回文件内容
+③ 程序   把文件内容放进 messages
+④ 模型请求   429，请求过于频繁
+
+接下来，从第几步重试？</pre>
+      <div class="notes">
+      <div class="pillar" data-anim><h3 class="t">回到第 4 步，重发模型请求</h3><p class="d">文件内容已经在 messages 里。等限流缓解后，程序可以带着同一份消息再问模型。</p></div>
+      <div class="pillar" data-anim><h3 class="t">如果从第 1 步重来呢？</h3><p class="d">模型可能又要求读一次文件。读文件只是多花时间，换成发邮件，就可能把同一封邮件发两遍。</p></div>
+      <p class="callout" data-anim>这次失败的是模型请求。保留已经拿到的工具结果，就能接着往下走。</p>
       </div>
     </div>
-    <div class="callout" style="margin-top:3vh; max-width:70vw" data-anim>
-      老规矩，代码接着上一讲写——<span class="hi">先把 s10 的 code.py 跑通再往下。</span>今天的改动全长在"调模型"那一圈，循环骨架不动。
-    </div>
   </div>
-  <div class="foot">
-    <div>二十讲的第 11 讲</div>
-    <div>课程地图</div>
-  </div>
+  <div class="foot"><div>接上第 10 讲 · 一次退款检查</div><div>Error Recovery</div></div>
 </section>
 
-<!-- ========== S3 上一讲回顾 ========== -->
 <section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 11 讲</div>
-    <div>03 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>s10 结束时的状态</div>
-      <h2 class="h-md" data-anim>规矩立好了，但调用失败了呢</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 规矩写在上下文最前面——</span>
-SYSTEM_PROMPT = <span class="str">"""你是终端里的编码助手。
-读文件用 read_file，别用 cat。
-改代码先 read 再 edit，别整文件重写。
-……"""</span>
-
-<span class="cmt"># 但循环里的这一行，没有任何保护：</span>
-response = client.messages.create(
-    model=MODEL, max_tokens=MAX_TOKENS,
-    system=SYSTEM_PROMPT,
-    messages=messages)</div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">s10 解决的是"该怎么做"</div>
-        <div class="d">规矩进了 system prompt：读文件用 read_file、改代码先 read 再 edit。工具清单加说明书，行为有谱了。</div>
+  <div class="chrome"><div>Agent 开发课 · 第 11 讲</div><div>03 / 18</div></div>
+  <div class="frame">
+    <div class="kicker" data-anim>对照两次运行 · 同一个用户问题</div>
+    <h2 class="h-md" data-anim>工具报错和模型请求报错，分别怎么处理？</h2>
+    <div class="grid-2-6-6">
+      <div class="notes" data-anim>
+        <h3>工具没读到文件</h3>
+        <pre class="codeblk">read_file("refund.py")
+→ 找不到文件
+→ 把错误作为工具结果交给模型
+→ 模型可能改用 <strong>src/refund.py</strong></pre>
+        <p class="body-zh">上一次模型请求成功了。模型看过错误后，可以换路径再读，也可以问用户文件放在哪里。</p>
       </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">但"做砸了怎么办"还没答</div>
-        <div class="d">那行 create() 一旦失败——网络抖一下、服务过载、输出超长——异常直接冒到顶层，<span class="hi">整个进程当场退出</span>。</div>
-      </div>
-      <div class="callout" data-anim>
-        规矩是纸面上的，抗砸是工程上的。这一讲补的就是工程那一半。
+      <div class="notes" data-anim>
+        <h3>文件读到了，模型请求返回 429</h3>
+        <pre class="codeblk">read_file("refund.py")
+→ 文件内容已写入 messages
+→ 模型请求被限流
+→ 等待后<strong>重发模型请求</strong></pre>
+        <p class="body-zh">程序已经拿到了工具结果。这里由程序决定等多久，再把同一份消息发给模型。</p>
       </div>
     </div>
+    <p class="callout" data-anim>左边需要模型决定下一步。右边的 <code>with_retry()</code> 只负责重发模型请求。</p>
   </div>
-  <div class="foot">
-    <div>上讲 · s10 System Prompt</div>
-    <div>第 11 讲</div>
-  </div>
+  <div class="foot"><div><a href="https://learn.shareai.run/en/s11/" target="_blank" rel="noopener">S11 课程原文 ↗</a></div><div>Error Recovery</div></div>
 </section>
 
-<!-- ========== S4 问题引入 ========== -->
 <section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 11 讲</div>
-    <div>04 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>真实执行，一半会砸</div>
-      <h2 class="h-md" data-anim>砸法不止一种</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 工具层：生成的命令，可能根本跑不通</span>
-<span class="out">$ npm instal</span>   <span class="cmt"># 手滑少个 l——command not found</span>
-<span class="out">$ cat todo.txt</span> <span class="cmt"># 文件压根不存在</span>
+  <div class="chrome"><div>Agent 开发课 · 第 11 讲</div><div>04 / 18</div></div>
+  <div class="frame">
+    <div class="kicker" data-anim>工具失败 · Python 消息示例</div>
+    <h2 class="h-md" data-anim>模型怎么知道文件没找到？</h2>
+    <div class="grid-2-6-6">
+      <pre class="codeblk" data-anim><span class="cmt"># block 是模型刚才发出的工具调用</span>
+result = {
+    "type": "tool_result",
+    "tool_use_id": block.id,
+    "is_error": True,
+    "content": "找不到文件 refund.py",
+}
 
-<span class="cmt"># API 层：调用本身就会失败，三种典型——</span>
-<span class="out">Error: 529 overloaded</span>
-<span class="cmt"># 服务过载，等一会儿就好——临时故障</span>
-
-<span class="out">stop_reason: max_tokens</span>
-<span class="cmt"># 输出写到一半被掐断——截断</span>
-
-<span class="out">Error: prompt_too_long</span>
-<span class="cmt"># 上下文撑爆了——超限</span></div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">工具层的砸：常态，不是事故</div>
-        <div class="d">命令拼错、路径写歪、参数缺字段——只要 Agent 还在干活，这类错就会一直出现。<span class="hi">出现是常态，处理不了才是事故。</span></div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">API 层的砸：不看提示词脸色</div>
-        <div class="d">429 限流、529 过载、输出截断、上下文超限——这些跟 system prompt 写得好不好没关系，是调用这一侧的物理现实。</div>
-      </div>
-      <div class="callout" data-anim>
-        s01 到 s10 的循环，对以上任何一种砸法的应对都是同一个：<span class="hi">异常冒顶，进程退出。</span>一砸就崩的 Agent，没人敢用。
+messages.append({
+    "role": "user",
+    "content": [result],
+})</pre>
+      <div class="notes">
+      <div class="pillar" data-anim><h3 class="t">把失败结果和调用配对</h3><p class="d">假设模型只请求了一次读文件，程序已经保存了这条工具调用。现在用同一个工具调用 ID 把错误传回去。</p></div>
+      <div class="pillar" data-anim><h3 class="t">下一次请求带上错误原因</h3><p class="d">只写“失败了”，模型不知道要改什么。指出哪个文件没找到，它才有线索去查目录或改路径。</p></div>
+      <p class="callout" data-anim>is_error 用来标记这次工具执行失败。要再次读文件，模型还得发出新的工具调用。</p>
       </div>
     </div>
   </div>
-  <div class="foot">
-    <div>一砸就崩，没法用</div>
-    <div>第 11 讲</div>
-  </div>
+  <div class="foot"><div><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is_error" target="_blank" rel="noopener">Claude API · 工具错误处理 ↗</a></div><div>Error Recovery</div></div>
 </section>
 
-<!-- ========== S5 解决思路 ========== -->
 <section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 11 讲</div>
-    <div>05 / 25</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>解法朴素得让你想笑</div>
-    <h2 class="h-xl" style="margin-bottom:1.5vh" data-anim>错误不是异常，是信息</h2>
-    <div class="grid-2-6-6" style="margin-top:2vh">
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">TOOL ERRORS</div>
-        <div class="t" style="font-size:1.7vw">工具层的错 → 回填</div>
-        <div class="d">报错文本原样塞进 tool_result，跟着消息列表一起发给模型。报错进了上下文，下一次生成就绕开它——换个写法、补个参数、换个路径。循环本身就是恢复机制。</div>
-      </div>
-      <div class="pillar" data-anim style="padding:3vh 2vw; border-left:3px solid currentColor">
-        <div class="ic">API ERRORS</div>
-        <div class="t" style="font-size:1.7vw">API 层的错 → harness 自己扛</div>
-        <div class="d">调用都发不出去，模型帮不上忙——这层得我们自己接：退避重试、升级 max_tokens、压缩上下文、切换备用模型。</div>
+  <div class="chrome"><div>Agent 开发课 · 第 11 讲</div><div>05 / 18</div></div>
+  <div class="frame">
+    <div class="kicker" data-anim>读代码 · S11 主循环节选</div>
+    <h2 class="h-md" data-anim>with_retry() 到底重复执行哪几行？</h2>
+    <div class="grid-2-6-6">
+      <pre class="codeblk" data-anim>response = with_retry(
+    lambda: client.messages.create(
+        model=state.current_model,
+        system=system,
+        messages=messages,
+        tools=TOOLS,
+        max_tokens=max_tokens,
+    ),
+    state,
+)</pre>
+      <div class="notes">
+      <div class="pillar" data-anim><h3 class="t">先看 lambda 后面的函数</h3><p class="d">程序把“发一次模型请求”交给 with_retry。遇到可重试的临时错误，它可以再次调用这个函数。</p></div>
+      <pre class="codeblk" data-anim><span class="cmt">模型请求记录（示例，省略随机延迟）</span>
+第 1 次请求 → 429 限流 → 等待 0.5 秒
+第 2 次请求 → 429 限流 → 等待 1 秒
+第 3 次请求 → 成功     → 返回 response</pre>
+      <p class="callout" data-anim>主循环只调用了 1 次 <code>with_retry()</code>。它在内部调用了 3 次 <code>client.messages.create()</code>，其中后两次是重试。</p>
       </div>
     </div>
-    <div class="callout" style="margin-top:4vh" data-anim>
-      顺带把一个说法修准：模型不会"从错误中吸取教训"——<span class="hi">错误文本进了上下文，下一次生成的条件就变了</span>。所谓自动恢复，全是靠这个机制成立的。
-    </div>
   </div>
-  <div class="foot">
-    <div>报错回填 · 循环即恢复</div>
-    <div>第 11 讲</div>
-  </div>
+  <div class="foot"><div><a href="https://learn.shareai.run/en/s11/" target="_blank" rel="noopener">S11 课程原文 ↗</a></div><div>Error Recovery</div></div>
 </section>
 
-<!-- ========== S6 幕封：来看实现 ========== -->
-<section class="slide hero dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 11 讲</div>
-    <div>06 / 25</div>
+<section class="slide dark">
+  <div class="chrome"><div>Agent 开发课 · 第 11 讲</div><div>06 / 18</div></div>
+  <div class="frame">
+    <div class="kicker" data-anim>模型调用 · 先看返回值</div>
+    <h2 class="h-md" data-anim>模型没能给出完整回答，先查什么？</h2>
+    <div class="rowline" data-anim><div class="k">信号</div><div class="v">发生了什么</div><div class="v">程序接下来做什么</div></div>
+    <div class="rowline" data-anim><div class="k">429 / 529</div><div class="v">请求被限流，或服务暂时过载。</div><div class="v">等一会儿再发。连续过载时检查有没有备用模型。</div></div>
+    <div class="rowline" data-anim><div class="k">输入过长</div><div class="v">模型接收不了这么长的对话。</div><div class="v">先缩短消息，再发请求。</div></div>
+    <div class="rowline" data-anim><div class="k">max_tokens</div><div class="v">回答还没写完就达到了输出上限。</div><div class="v">先调高输出上限。还没写完，再接着写。</div></div>
+    <div class="rowline" data-anim><div class="k">其他错误</div><div class="v">例如 API 密钥无效。</div><div class="v">停止重试，报告需要修正的配置。</div></div>
+    <p class="callout" data-anim>同样是没拿到完整答案，只有限流或过载时才先等一等。等十秒钟也不会让消息变短。</p>
   </div>
-  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>思路讲完了</div>
-    <h1 class="h-hero" style="font-size:8.5vw" data-anim>来看实现</h1>
-    <p class="lead" style="max-width:55vw" data-anim>一个 RecoveryState、三条恢复路径，287 行代码。s10 的循环一行不动，只是裹了一层保险。</p>
-  </div>
-  <div class="foot">
-    <div>实现部分</div>
-    <div>第 11 讲</div>
-  </div>
+  <div class="foot"><div>模型调用 · 先看返回值</div><div>Error Recovery</div></div>
 </section>
 
-<!-- ========== S7 教学版：循环骨架 ========== -->
 <section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 11 讲</div>
-    <div>07 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>先看骨架怎么改</div>
-      <h2 class="h-md" data-anim>裸调用 → try/except + continue</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># s10：没有错误处理，炸了就崩</span>
-response = client.messages.create(...)
+  <div class="chrome"><div>Agent 开发课 · 第 11 讲</div><div>07 / 18</div></div>
+  <div class="frame">
+    <div class="kicker" data-anim>临时错误 · 429 和 529</div>
+    <h2 class="h-md" data-anim>请求被限流后，等多久再试？</h2>
+    <div class="grid-2-6-6">
+      <pre class="codeblk" data-anim><span class="cmt"># 示例中没有 Retry-After</span>
+<span class="cmt"># 每行给出一种可能的等待时间</span>
 
-<span class="cmt"># s11：包进 try/except，按错误类型走恢复路径</span>
-<span class="kw">while</span> <span class="kw">True</span>:
-    <span class="kw">try</span>:
-        response = with_retry(<span class="kw">lambda</span>: client.messages.create(
-            model=state.current_model,
-            max_tokens=state.max_tokens,
-            messages=messages))
-    <span class="kw">except</span> PromptTooLongError:
-        <span class="kw">if</span> state.has_attempted_reactive_compact:
-            <span class="kw">return</span>    <span class="cmt"># 压缩过还超限，认栽</span>
-        messages[:] = reactive_compact(messages)
-        state.has_attempted_reactive_compact = <span class="kw">True</span>
-        <span class="kw">continue</span>      <span class="cmt"># 修完，回循环开头</span></div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">恢复完不是"跳过"，是 continue</div>
-        <div class="d">处理完错误不往下走，而是回到循环开头重新调一次——<span class="hi">错误处理的出口，仍然是这个循环本身</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">两层保险各管一段</div>
-        <div class="d">with_retry 管临时故障（429/529），try/except 管结构性错误（上下文超限）。<span class="hi">不是所有错都用同一招。</span></div>
-      </div>
-      <div class="callout" data-anim>
-        while True、stop_reason 判断、工具执行——<span class="hi">一个字没动</span>。今天的全部改动，都长在调用这一圈。
+第 1 次重试   0.50 + 0.08 = 0.58 秒
+第 2 次重试   1.00 + 0.21 = 1.21 秒
+第 3 次重试   2.00 + 0.12 = 2.12 秒
+
+<span class="cmt"># 基础等待时间，单位为秒</span>
+base = min(0.5 * 2**attempt, 32)
+delay = base + uniform(0, base * 0.25)</pre>
+      <div class="notes">
+      <div class="pillar" data-anim><h3 class="t">先看服务端有没有指定时间</h3><p class="d">如果响应头写着 Retry-After: 8，表示先等 8 秒。没有这个提示时，再按示例公式计算。</p></div>
+      <div class="pillar" data-anim><h3 class="t">为什么多加一点随机时间？</h3><p class="d">假设一百个客户端同时被限流。如果大家都在半秒后重发，请求又会挤在一起。加一点随机延迟可以把它们错开。</p></div>
+      <p class="callout" data-anim>attempt 从 0 开始。示例把基础等待时间限制在 32 秒，加上随机值后总等待时间可能更长。</p>
       </div>
     </div>
   </div>
-  <div class="foot">
-    <div>教学版 · 循环骨架</div>
-    <div>第 11 讲</div>
-  </div>
+  <div class="foot"><div><a href="https://learn.shareai.run/en/s11/" target="_blank" rel="noopener">S11 课程原文 ↗</a></div><div>Error Recovery</div></div>
 </section>
 
-<!-- ========== S8 教学版：RecoveryState ========== -->
 <section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 11 讲</div>
-    <div>08 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>恢复之前，先记账</div>
-      <h2 class="h-md" data-anim>RecoveryState：一张恢复账本</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">class</span> RecoveryState:
-    <span class="kw">def</span> __init__(self):
-        self.max_tokens = <span class="str">8000</span>
-        <span class="cmt"># 输出上限，可升级到 64K</span>
-        self.has_attempted_reactive_compact = <span class="kw">False</span>
-        <span class="cmt"># 压缩只许试一次</span>
-        self.retry_attempt = <span class="str">0</span>
-        <span class="cmt"># 重试计数，上限 10</span>
-        self.consecutive_529 = <span class="str">0</span>
-        <span class="cmt"># 连续过载计数，达 3 切备用模型</span>
-        self.current_model = PRIMARY_MODEL
+  <div class="chrome"><div>Agent 开发课 · 第 11 讲</div><div>08 / 18</div></div>
+  <div class="frame">
+    <div class="kicker" data-anim>读代码 · 可独立运行的简化版</div>
+    <h2 class="h-md" data-anim>最多尝试三次，实际会等几次？</h2>
+    <div class="grid-2-6-6">
+      <pre class="codeblk" data-anim>def request(send, wait):
+    for n in range(3):
+        status = send()
+        if status not in (429, 529):
+            return status
+        if n == 2:
+            raise RuntimeError(status)
+        wait(0.5 * 2**n)
 
-ESCALATED_MAX_TOKENS = <span class="str">64000</span>
-MAX_RETRIES, BASE_DELAY_MS = <span class="str">10</span>, <span class="str">500</span></div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">每个字段防一种"再来一次"</div>
-        <div class="d">升级过的 max_tokens 不能再升、压缩过的上下文不能再压——<span class="hi">不记账，恢复路径自己就会变成死循环</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">三类错误，三种走法</div>
-        <div class="d">max_tokens → 升 64K，同一请求重试；prompt_too_long → reactive_compact 压一次；429/529 → 退避重试，529 连中三次切备用模型。</div>
-      </div>
-      <div class="callout" data-anim>
-        官网那句初学者规则值得抄在本子上：<span class="hi">勿盲目重试——先分类失败，执行最小恢复，追踪该恢复是否已用过。</span>
+codes = iter([429, 429, 200])
+print(request(lambda: next(codes), print))</pre>
+      <div class="notes">
+      <div class="pillar" data-anim><h3 class="t">把真实请求换成三个状态码</h3><p class="d">send() 依次返回 429、429 和 200。这里用 print 代替等待函数，所以可以直接运行，不需要连接 API。</p></div>
+      <div class="pillar" data-anim><h3 class="t">运行结果依次是 0.5、1.0 和 200</h3><p class="d">第一次请求失败后等半秒，第二次失败后等一秒，第三次成功。总共请求三次，只重试了两次。</p></div>
+      <p class="callout" data-anim>把最后的 200 换成 429。第三次失败后程序直接报错。这个小例子只演示次数，省略了随机延迟和响应头。</p>
       </div>
     </div>
   </div>
-  <div class="foot">
-    <div>教学版 · RecoveryState</div>
-    <div>第 11 讲</div>
-  </div>
+  <div class="foot"><div>读代码 · 可独立运行的简化版</div><div>Error Recovery</div></div>
 </section>
 
-<!-- ========== S9 工具层：is_error 回填 ========== -->
-<section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 11 讲</div>
-    <div>09 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>工具层 · 错误怎么回</div>
-      <h2 class="h-md" data-anim>is_error：给报错贴张条</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 工具炸了，不抛异常——返回错误字符串</span>
-<span class="kw">def</span> run_bash(command):
-    result = subprocess.run(command, shell=<span class="kw">True</span>,
-        capture_output=<span class="kw">True</span>, timeout=<span class="str">30</span>)
-    <span class="kw">if</span> result.returncode != <span class="str">0</span>:
-        <span class="kw">return</span> f<span class="str">"Error: {result.stderr[:2000]}"</span>
-    <span class="kw">return</span> result.stdout[:<span class="str">2000</span>]
-
-<span class="cmt"># 回填进消息列表时，协议里有专门的标记：</span>
-results.append({
-    <span class="str">"type"</span>: <span class="str">"tool_result"</span>,
-    <span class="str">"tool_use_id"</span>: block.id,
-    <span class="str">"content"</span>: output,
-    <span class="str">"is_error"</span>: <span class="kw">True</span>,   <span class="cmt"># ← 贴张条：这次是报错</span>
-})</div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">错误也是一条 tool_result</div>
-        <div class="d">API 要求每个 tool_use 必须有配对的 tool_result——<span class="hi">失败了也必须回，不回这条消息序列就不合法</span>。is_error 只是把性质标出来。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">贴条的价值</div>
-        <div class="d">is_error=True 让这条结果在协议层就被认作失败。错误文本进了上下文，下一次生成就绕开它：换命令、补参数、换路径。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">s02 早就埋了伏笔</div>
-        <div class="d">run_edit 返回 "Error: text not found"——当时说"工具先如实，模型才能如实"，<span class="hi">今天补上了协议这一层</span>。</div>
-      </div>
-      <div class="callout" data-anim>
-        划重点：工具层的错误，<span class="hi">永远走回填，不走异常</span>。异常一抛，循环就断了——恢复机会全没了。
-      </div>
-    </div>
-  </div>
-  <div class="foot">
-    <div>工具层 · 回填不抛出</div>
-    <div>第 11 讲</div>
-  </div>
-</section>
-
-<!-- ========== S10 该抛该回 + 报错写法 ========== -->
 <section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 11 讲</div>
-    <div>10 / 25</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>分界线画在哪</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>该回的回，该抛的抛</h2>
-    <div class="grid-2-6-6" style="margin-top:1.5vh; flex:initial">
-      <div data-anim>
-        <div class="code-cap">回填 · 报错是线索</div>
-        <div class="codeblk">文件不存在，路径拼错
-命令退出码非零
-参数缺字段、类型不对
+  <div class="chrome"><div>Agent 开发课 · 第 11 讲</div><div>09 / 18</div></div>
+  <div class="frame">
+    <div class="kicker" data-anim>持续过载 · 529</div>
+    <h2 class="h-md" data-anim>什么时候才换备用模型？</h2>
+    <div class="grid-2-6-6">
+      <pre class="codeblk" data-anim><span class="cmt"># S11 示例，已配置备用模型</span>
+请求 1    主模型      529
+请求 2    主模型      529
+请求 3    主模型      529
+请求 4    备用模型    200
 
-<span class="cmt"># 报错进了上下文，</span>
-<span class="cmt"># 下一次生成就绕开它</span></div>
-      </div>
-      <div data-anim>
-        <div class="code-cap">抛出 · 重试也没用的</div>
-        <div class="codeblk">API key 无效（401）
-prompt_too_long
-网络彻底不通
-
-<span class="cmt"># 模型帮不上忙，</span>
-<span class="cmt"># harness 层接手或认栽</span></div>
+<span class="cmt"># 下面这组只有最后一次算连续过载</span>
+529 → 429 → 529</pre>
+      <div class="notes">
+      <div class="pillar" data-anim><h3 class="t">先看是不是连续过载</h3><p class="d">S11 的策略是连续收到三次 529 后，如果配置了 FALLBACK_MODEL_ID，就让下一次请求使用备用模型。429 表示限流，单独处理。</p></div>
+      <div class="pillar" data-anim><h3 class="t">切换模型后还要限制次数</h3><p class="d">备用模型也可能过载。没有备用模型，或切换后依然失败，都要遵守本次任务的尝试上限。</p></div>
+      <p class="callout" data-anim>三次是本课示例选的阈值。换模型前还要确认备用模型支持当前请求里的工具和上下文长度。</p>
       </div>
     </div>
-    <div class="callout" style="margin-top:2.5vh; max-width:78vw" data-anim>
-      判断标准就一条：<span class="hi">换个写法能不能成？</span>能——回填，把线索给足；不能——重试一万次也是同一个错，交给上层处理。
-    </div>
-    <p class="body-zh" style="margin-top:2vh; max-width:78vw" data-anim>
-      报错文案按同一个标准写：<span class="hi">发生了什么 + 关键值 + 下一步建议</span>。"Error: file not found" 只有三分之一；"Error: file not found: config.py (checked /work), try glob to locate it" 才是模型能直接拿去用的线索。
-    </p>
   </div>
-  <div class="foot">
-    <div>该回的回 · 该抛的抛</div>
-    <div>第 11 讲</div>
-  </div>
+  <div class="foot"><div><a href="https://learn.shareai.run/en/s11/" target="_blank" rel="noopener">S11 课程原文 ↗</a></div><div>Error Recovery</div></div>
 </section>
 
-<!-- ========== S11 路径3：with_retry ========== -->
 <section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 11 讲</div>
-    <div>11 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>路径 3 · 临时故障</div>
-      <h2 class="h-md" data-anim>with_retry：退避，加上抖动</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="kw">def</span> retry_delay(attempt, retry_after=None):
-    <span class="kw">if</span> retry_after:
-        <span class="kw">return</span> retry_after
-        <span class="cmt"># 服务器给了 Retry-After，听它的</span>
-    base = min(<span class="str">500</span> * (<span class="str">2</span> ** attempt), <span class="str">32000</span>) / <span class="str">1000</span>
-    <span class="cmt"># 0.5s → 1s → 2s → … 封顶 32s</span>
-    <span class="kw">return</span> base + random.uniform(<span class="str">0</span>, base * <span class="str">0.25</span>)
-    <span class="cmt"># 抖动：别让大家踩同一个节拍</span>
+  <div class="chrome"><div>Agent 开发课 · 第 11 讲</div><div>10 / 18</div></div>
+  <div class="frame">
+    <div class="kicker" data-anim>输入过长 · prompt_too_long</div>
+    <h2 class="h-md" style="margin-bottom:3vh" data-anim>有了自动压缩，为什么请求还会超限？</h2>
+    <div class="grid-2-6-6">
+      <div class="notes" data-anim>
+        <h3>发请求前 · S08 检查对话长度</h3>
+        <pre class="codeblk">len(str(messages))    48,000 字符
+自动摘要阈值           50,000 字符
 
-<span class="kw">def</span> with_retry(fn):
-    <span class="kw">for</span> attempt <span class="kw">in</span> range(MAX_RETRIES):
-        <span class="kw">try</span>:
-            <span class="kw">return</span> fn()
-        <span class="kw">except</span> (RateLimitError, OverloadedError):
-            delay = retry_delay(attempt)
-            log(f<span class="str">"[retry] {attempt}, sleep {delay:.1f}s"</span>)
-            time.sleep(delay)
-    <span class="kw">raise</span> MaxRetriesExceeded()</div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">指数退避：越挫越有耐心</div>
-        <div class="d">0.5s、1s、2s、4s……封顶 32 秒。服务过载时大家都在挤，<span class="hi">等得越久，挤的人越少，成功率越高</span>。</div>
+<strong>未触发自动摘要，继续发送请求</strong></pre>
+        <p class="body-zh">第 8 讲的代码只数了对话消息的字符。系统提示和工具定义单独传给 API，没算在这 48,000 个字符里。</p>
       </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">抖动是防"整齐划一"</div>
-        <div class="d">一万个客户端都在第 2 秒重试，等于把过载原样复刻一遍。每人加一点随机量错开峰——<span class="hi">base * 0.25 那一行干的就是这个</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">529 连中三次，换人上场</div>
-        <div class="d">consecutive_529 达 3 且配了 FALLBACK_MODEL，就把 current_model 换掉继续跑——<span class="hi">主模型挤不进，备用模型还能干活</span>。</div>
-      </div>
-      <div class="callout" data-anim>
-        10 次烧完还没成，MaxRetriesExceeded——<span class="hi">体面地认栽，好过无限地空转</span>。
+      <div class="notes" data-anim>
+        <h3>发请求后 · API 检查完整输入</h3>
+        <pre class="codeblk">假设同一份对话占       14,000 tokens
+系统提示和工具定义另占  3,000 tokens
+
+<strong style="color:#ffd18c">合计 17,000，超过可用的 16,000 tokens</strong></pre>
+        <p class="body-zh">字符数和 token 数没有固定换算比例。加上系统提示和工具定义，这次请求超过了可用的输入额度。右侧数字仅用于演示。</p>
       </div>
     </div>
+    <p class="callout" data-anim>收到输入超限错误后，S11 会再压缩一次并重发。教学代码用 <code>messages[-5:]</code> 模拟压缩，只保留最后五条消息。如果仍然超限，就停止重试。</p>
   </div>
-  <div class="foot">
-    <div>路径 3 · 指数退避 + 抖动</div>
-    <div>第 11 讲</div>
-  </div>
+  <div class="foot"><div><a href="https://learn.shareai.run/en/s11/" target="_blank" rel="noopener">S11 课程原文 ↗</a></div><div>Error Recovery</div></div>
 </section>
 
-<!-- ========== S12 路径1×路径2 ========== -->
 <section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 11 讲</div>
-    <div>12 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>路径 1 × 路径 2</div>
-      <h2 class="h-md" data-anim>截断升级，超限压缩</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 路径 1：输出被掐断（stop_reason 检查，</span>
-<span class="cmt"># 放在 append 截断内容之前）</span>
-<span class="kw">if</span> response.stop_reason == <span class="str">"max_tokens"</span>:
-    <span class="kw">if</span> state.max_tokens &lt; ESCALATED_MAX_TOKENS:
-        state.max_tokens = ESCALATED_MAX_TOKENS
-        <span class="kw">continue</span>  <span class="cmt"># 8K→64K，同一请求原样重试</span>
-    <span class="cmt"># 64K 也装不下：把半截内容接回去，</span>
-    <span class="cmt"># 注入续写提示，最多续 3 次</span>
-    messages.append(assistant_partial)
-    messages.append(user_resume_hint)
-
-<span class="cmt"># 路径 2：上下文撑爆</span>
-<span class="kw">except</span> PromptTooLongError:
-    messages[:] = reactive_compact(messages)
-    <span class="cmt"># 教学版：保留最后 5 条消息模拟</span>
-    <span class="kw">continue</span>      <span class="cmt"># 只许压一次，再超就 return</span></div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">升级只有一次机会</div>
-        <div class="d">8K 不够就给 64K——8 倍空间，一次到位。升级前的那次截断输出<span class="hi">不进消息列表</span>，原请求重试，上下文保持干净。</div>
+  <div class="chrome"><div>Agent 开发课 · 第 11 讲</div><div>11 / 18</div></div>
+  <div class="frame">
+    <div class="kicker" data-anim>输出截断 · stop_reason = "max_tokens"</div>
+    <h2 class="h-md" style="margin-bottom:2vh" data-anim>退款报告只写了一半，模型怎么接着写？</h2>
+    <p class="body-zh" style="margin-bottom:3vh" data-anim>模型连续两次达到输出上限。下面是两次重发时的 <code>messages</code>。</p>
+    <div class="grid-2-6-6">
+      <div class="notes" data-anim>
+        <h3>第一次截断 · 提高上限，从头写</h3>
+        <pre class="codeblk"><span class="cmt">第 2 次请求 · 消息节选</span>
+用户　请按门店逐一分析退款情况。</pre>
+        <p class="body-zh">S11 丢弃第一版草稿，把输出上限从 8,000 调到 64,000 个 token，让模型从头写。</p>
       </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">续写提示写得像军令</div>
-        <div class="d">"Output token limit hit. Resume directly — no apology, no recap."——<span class="hi">不许道歉、不许复述，从切断处接着写</span>。废话会稀释续写的价值。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">压缩也只许一次</div>
-        <div class="d">reactive_compact 把老消息折叠，腾出空间再试。压过还超——说明任务本身装不下，<span class="hi">该认栽时认栽</span>。</div>
-      </div>
-      <div class="callout" data-anim>
-        三条路径共同点：<span class="hi">每次恢复都有记账、有上限</span>。恢复机制自己变成死循环，比崩溃更难查。
+      <div class="notes" data-anim>
+        <h3>再次截断 · 带上草稿，接着写</h3>
+        <pre class="codeblk"><span class="cmt">第 3 次请求 · 消息节选</span>
+用户　请按门店逐一分析退款情况。
+<strong style="color:#08684e">助手　……第 80 家门店的退款率为 2%。
+用户　请从上次停下的地方继续，不要重复。</strong></pre>
+        <p class="body-zh">模型读到第二版草稿，就可以从第 81 家接着写。S11 最多请求续写三次。</p>
       </div>
     </div>
+    <p class="callout" data-anim><strong>这和 Checkpoint 有什么区别？</strong> 续写靠对话里的草稿。持久化的 Checkpoint 还会保存任务进度，重启后能查到哪些门店已处理。这里的代码只在内存里保留对话。</p>
   </div>
-  <div class="foot">
-    <div>路径 1 × 路径 2</div>
-    <div>第 11 讲</div>
-  </div>
+  <div class="foot"><div><a href="https://learn.shareai.run/en/s11/" target="_blank" rel="noopener">S11 课程原文 ↗</a></div><div>Error Recovery</div></div>
 </section>
 
-<!-- ========== S13 变化清单 ========== -->
 <section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 11 讲</div>
-    <div>13 / 25</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>冷静下来盘一盘</div>
-    <h2 class="h-xl" style="margin-bottom:2.5vh" data-anim>这一讲到底动了什么</h2>
-    <div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
-        <div class="k" style="font-size:1.2vw">LLM 调用</div>
-        <div class="v" style="opacity:.55">裸调用 create()</div>
-        <div class="v">try/except + with_retry 双层包裹</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
-        <div class="k" style="font-size:1.2vw">恢复状态</div>
-        <div class="v" style="opacity:.55">没有</div>
-        <div class="v">RecoveryState（升级/压缩/重试/过载，四本账）</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
-        <div class="k" style="font-size:1.2vw">新常量</div>
-        <div class="v" style="opacity:.55">没有</div>
-        <div class="v">ESCALATED_MAX_TOKENS=64000 · MAX_RETRIES=10 · BASE_DELAY_MS=500 · FALLBACK_MODEL</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
-        <div class="k" style="font-size:1.2vw">新函数</div>
-        <div class="v" style="opacity:.55">没有</div>
-        <div class="v">with_retry · retry_delay · reactive_compact · is_prompt_too_long_error</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
-        <div class="k" style="font-size:1.2vw">工具</div>
-        <div class="v" style="opacity:.55">bash / read_file / write_file</div>
-        <div class="v">一模一样，3 个没动</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:11rem 1fr 1fr">
-        <div class="k" style="font-size:1.2vw">主循环</div>
-        <div class="v" style="opacity:.55">while True + stop_reason</div>
-        <div class="v">结构不变，多了一个 continue</div>
+  <div class="chrome"><div>Agent 开发课 · 第 11 讲</div><div>12 / 18</div></div>
+  <div class="frame">
+    <div class="kicker" data-anim>主循环 · 简化伪代码</div>
+    <h2 class="h-md" data-anim>为什么要先检查截断，再执行工具？</h2>
+    <div class="grid-2-6-6">
+      <pre class="codeblk" data-anim>while True:
+    response = request_model()
+
+    if response.stop_reason == "max_tokens":
+        if not recover_output(response):
+            return
+        continue
+
+    save_response(response)
+    if response.stop_reason != "tool_use":
+        return
+    run_tools_and_save_results(response)</pre>
+      <div class="notes">
+      <div class="pillar" data-anim><h3 class="t">假设模型正在生成工具参数</h3><p class="d">它刚写到文件路径的一半就停了。此时连文件名都不完整，程序还不能据此执行工具。</p></div>
+      <div class="pillar" data-anim><h3 class="t">continue 回到哪一步？</h3><p class="d">恢复函数准备好下一次请求后，continue 跳回循环开头。程序重新请求模型，跳过这一次的工具执行。</p></div>
+      <p class="callout" data-anim>追踪一次循环时，先找到调用模型的那一行，再看哪些分支能走到 run_tools_and_save_results。</p>
       </div>
     </div>
-    <div class="callout" style="margin-top:3.5vh" data-anim>
-      287 行代码，一半以上是账本和分支——<span class="hi">韧性不是玄学，是老老实实的 if 和 sleep。</span>
-    </div>
   </div>
-  <div class="foot">
-    <div>s10 → s11</div>
-    <div>第 11 讲</div>
-  </div>
+  <div class="foot"><div>主循环 · 简化伪代码</div><div>Error Recovery</div></div>
 </section>
 
-<!-- ========== S14 幕封：进阶 ========== -->
-<section class="slide hero light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 11 讲</div>
-    <div>14 / 25</div>
-  </div>
-  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>教学版就这些了</div>
-    <h1 class="h-hero" style="font-size:8.5vw" data-anim>真实 CC 怎么做</h1>
-    <p class="lead" style="max-width:55vw" data-anim>教学版展开了 5 种错误，真实 CC 记了 17 种转移。先看分类，再看退避，最后看它怎么识别"卡死"。</p>
-  </div>
-  <div class="foot">
-    <div>进阶部分</div>
-    <div>第 11 讲</div>
-  </div>
-</section>
-
-<!-- ========== S15 真实 CC：错误分层 ========== -->
-<section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 11 讲</div>
-    <div>15 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>Deep Dive · query.ts</div>
-      <h2 class="h-md" data-anim>17 种转移：可自愈 vs 要人管</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># query.ts 里的 reason / transition（节选）</span>
-completed | next_turn
-max_output_tokens_escalate
-max_output_tokens_recovery
-reactive_compact_retry | prompt_too_long
-collapse_drain_retry | model_error
-image_error | aborted_streaming
-aborted_tools | stop_hook_blocking
-stop_hook_prevented | hook_stopped
-token_budget_continuation
-blocking_limit | max_turns
-
-<span class="cmt"># 教学版只展开了前 5 种——够看清骨架</span></div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">一层：自己能好的</div>
-        <div class="d">429/529 退避、max_tokens 升级、reactive compact——错误进来，恢复动作出去，<span class="hi">循环继续转，你根本不用知道</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">一层：要人管的</div>
-        <div class="d">权限被拒（stop_hook_blocking / hook_stopped）、轮数上限（max_turns）、预算封顶（blocking_limit）——<span class="hi">这类不该自动重试，该停下来问人</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">错误分层，本质是权限分层</div>
-        <div class="d">"能不能自动重试"和"该不该问人"是同一个问题的两面——<span class="hi">第 3 讲的权限闸门，在错误处理这里又出现了一次</span>。</div>
-      </div>
-      <div class="callout" data-anim>
-        为什么记这么细？<span class="hi">分类越细，恢复动作越准</span>——"出错了"三个字的含金量，取决于后面跟的是哪一种错。
-      </div>
-    </div>
-  </div>
-  <div class="foot">
-    <div>源码:query.ts · 1729 行</div>
-    <div>第 11 讲</div>
-  </div>
-</section>
-
-<!-- ========== S16 精确退避公式 ========== -->
 <section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 11 讲</div>
-    <div>16 / 25</div>
+  <div class="chrome"><div>Agent 开发课 · 第 11 讲</div><div>13 / 18</div></div>
+  <div class="frame">
+    <div class="kicker" data-anim>RecoveryState · 一次任务里的记录</div>
+    <h2 class="h-md" data-anim>程序怎么知道已经试过哪些办法？</h2>
+    <div class="rowline" data-anim><div class="k">记录</div><div class="v">什么时候改变</div><div class="v">下一次出错时怎么用</div></div>
+    <div class="rowline" data-anim><div class="k">输出上限</div><div class="v">第一次提高上限后标记为已调整。</div><div class="v">再截断就续写，避免反复从头生成。</div></div>
+    <div class="rowline" data-anim><div class="k">续写次数</div><div class="v">每请求续写一次就加一。</div><div class="v">次数用完，报告尚未完成的部分。</div></div>
+    <div class="rowline" data-anim><div class="k">压缩标记</div><div class="v">因为输入超限而压缩后，记为已尝试。</div><div class="v">仍然超限就停下来。</div></div>
+    <div class="rowline" data-anim><div class="k">连续过载次数</div><div class="v">收到 529 时加一，遇到其他结果就清零。</div><div class="v">达到阈值后检查备用模型配置。</div></div>
+    <p class="callout" data-anim>如果把 RecoveryState() 写进 while 循环，每次都会清空记录。程序可能每次都把截断当成头一次。</p>
   </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>Deep Dive · withRetry.ts:530-548</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>退避公式，精确到毫秒</h2>
-    <div class="codeblk" style="margin-top:1vh" data-anim>delay = min(<span class="str">500</span> × 2^(attempt−<span class="str">1</span>), <span class="str">32000</span>) + random(<span class="str">0~25%</span>)
-
-尝试 1  → <span class="out">500ms</span>    + 0~125ms
-尝试 2  → <span class="out">1000ms</span>   + 0~250ms
-尝试 4  → <span class="out">4000ms</span>   + 0~1000ms
-尝试 7+ → <span class="out">32000ms</span>（封顶）+ 0~8000ms</div>
-    <div class="grid-2-6-6" style="margin-top:2.5vh; flex:initial">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">Retry-After 永远优先</div>
-        <div class="d">服务器在响应头里明确说了"X 秒后再来"，那就别自己算——<span class="hi">它最清楚自己什么时候缓得过来</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">32 秒封顶的用意</div>
-        <div class="d">再往上等，用户体验就崩了——10 次重试总时长约两分钟，<span class="hi">这是"自动恢复"和"人该介入"的分界线</span>。</div>
-      </div>
-    </div>
-    <div class="callout" style="margin-top:2.5vh" data-anim>
-      抄作业指南：退避 + 抖动 + Retry-After + 封顶 + 最大次数——<span class="hi">五件套齐了，你的重试才算工程级</span>。
-    </div>
-  </div>
-  <div class="foot">
-    <div>源码:services/api/withRetry.ts</div>
-    <div>第 11 讲</div>
-  </div>
+  <div class="foot"><div>RecoveryState · 一次任务里的记录</div><div>Error Recovery</div></div>
 </section>
 
-<!-- ========== S17 卡死检测与降级 ========== -->
 <section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 11 讲</div>
-    <div>17 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>Deep Dive · 识别"白干"</div>
-      <h2 class="h-md" data-anim>卡死检测：恢复也可能白干</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># ① Diminishing Returns（tokenBudget.ts:60）</span>
-<span class="cmt"># 连续 3 次 continuation，</span>
-<span class="cmt"># 且每次新增 token 不到 500 → 停止续写</span>
-<span class="cmt"># "在干活"和"在空转"的判据，是增量</span>
-
-<span class="cmt"># ② 529 → Fallback（MAX_529_RETRIES=3）</span>
-<span class="cmt"># 连续 3 次过载 → 切备用模型，</span>
-<span class="cmt"># 清空 pending 消息与 tool 结果，</span>
-<span class="cmt"># 提示 "Switched to {model} due to high demand"</span>
-
-<span class="cmt"># ③ 流式错误暂扣（query.ts:788-822）</span>
-<span class="cmt"># 413 / max_tokens 等可恢复错误，</span>
-<span class="cmt"># 流式期间先扣住不报，流结束统一判断</span></div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">重试不等于有进展</div>
-        <div class="d">续写三次、每次只憋出几百 token——量在涨，事没成。Diminishing Returns 拿增量当判据：<span class="hi">增量不达标，就承认这条路走不通</span>。</div>
+  <div class="chrome"><div>Agent 开发课 · 第 11 讲</div><div>14 / 18</div></div>
+  <div class="frame">
+    <div class="kicker" data-anim>课堂实验 · 离线模拟</div>
+    <h2 class="h-md" data-anim>请求了几次模型？读了几次文件？</h2>
+    <div id="lab" data-anim>
+      <div class="choices" role="group" aria-label="选择故障">
+        <button type="button" aria-pressed="true">模型限流</button>
+        <button type="button" aria-pressed="false">工具找不到文件</button>
+        <button type="button" aria-pressed="false">连续过载</button>
+        <button type="button" aria-pressed="false">输入过长</button>
+        <button type="button" aria-pressed="false">输出截断</button>
       </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">换模型要连尾巴一起清</div>
-        <div class="d">切 fallback 时清掉 pending 消息和 tool 结果——<span class="hi">半截对话换模型接，状态不对反而更乱</span>。宁可干净重来。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">暂扣是防"半路报丧"</div>
-        <div class="d">流式输出时错误时有时无——中途就报，可能白报。流结束再统一判断，<span class="hi">恢复决策建立在完整信息上</span>。</div>
-      </div>
-      <div class="callout" data-anim>
-        三招共同点：<span class="hi">给"再试一次"装上止损线</span>。韧性不是无限硬扛，是知道什么时候收手。
+      <div class="grid-2-6-6">
+        <pre id="trace" class="codeblk" aria-live="polite"></pre>
+        <div class="notes">
+          <h3 id="counts"></h3>
+          <p class="callout" id="why" aria-live="polite"></p>
+          <div><button type="button" id="step">下一步</button> <button type="button" id="reset">重新开始</button></div>
+        </div>
       </div>
     </div>
   </div>
-  <div class="foot">
-    <div>源码:tokenBudget.ts · query.ts</div>
-    <div>第 11 讲</div>
-  </div>
+  <div class="foot"><div>模拟记录 · 不访问 API，不读写文件</div><div>Error Recovery</div></div>
 </section>
 
-<!-- ========== S18 幕封：轮到你跑 ========== -->
-<section class="slide hero dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 11 讲</div>
-    <div>18 / 25</div>
-  </div>
-  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>代码看完了</div>
-    <h1 class="h-hero" style="font-size:8.5vw" data-anim>轮到你跑</h1>
-    <p class="lead" style="max-width:55vw" data-anim>三个练习热身，然后亲手砸它几次——看看恢复路径是不是真的接得住。</p>
-  </div>
-  <div class="foot">
-    <div>动手环节</div>
-    <div>第 11 讲</div>
-  </div>
-</section>
-
-<!-- ========== S19 Try It ========== -->
 <section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 11 讲</div>
-    <div>19 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>跑教学版 s11</div>
-      <h2 class="h-md" data-anim>三个练习，各看一条恢复路径</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim>cd learn-claude-code
-python s11_error_recovery/code.py
+  <div class="chrome"><div>Agent 开发课 · 第 11 讲</div><div>15 / 18</div></div>
+  <div class="frame">
+    <div class="kicker" data-anim>实验复盘 · 只看调用次数</div>
+    <h2 class="h-md" data-anim>同样请求模型三次，为什么读文件的次数不同？</h2>
+    <div class="grid-2-6-6">
+      <pre class="codeblk" data-anim><span class="cmt"># 模型限流</span>
+模型 ① → 读文件成功
+模型 ② → 429
+模型 ③ → 返回检查结果
 
-<span class="cmt"># ① 让它写一个几百行的超长模块，</span>
-<span class="cmt">#    盯终端里的 [max_tokens] escalating 日志</span>
-<span class="cmt"># ② 让它连续读一堆文件，把上下文撑大，</span>
-<span class="cmt">#    观察 reactive compact 触发</span>
-<span class="cmt"># ③ 高峰期多开几个一起跑，观察</span>
-<span class="cmt">#    [retry] attempt N, sleep Xs 退避日志</span></div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.2vh; justify-content:center">
-      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
-        <div class="k" style="font-size:1.1vw">① 看升级</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">8K→64K 只发生一次；同一请求原样重试，截断的那半截没进上下文</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
-        <div class="k" style="font-size:1.1vw">② 看压缩</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">reactive_compact 之后消息列表明显变短，任务接着跑、没断</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:13rem 1fr; border-color:rgba(127,127,127,.2)">
-        <div class="k" style="font-size:1.1vw">③ 看退避</div>
-        <div class="v" style="font-size:max(13px,1.05vw)">sleep 时长 0.5s→1s→2s 逐次翻倍，还带着随机抖动</div>
-      </div>
-      <div class="callout" data-anim>
-        看的时候盯一个问题：<span class="hi">每次恢复之后，是 continue 回循环开头，还是就此打住？</span>
+<span class="cmt"># 工具找不到文件</span>
+模型 ① → 第一次读文件失败
+模型 ② → 改用另一个路径，读取成功
+模型 ③ → 返回检查结果</pre>
+      <div class="notes">
+      <div class="pillar" data-anim><h3 class="t">限流场景只读了一次</h3><p class="d">第二次模型请求没有返回新的工具调用。程序保留了上一次读到的内容，等一会儿再发。</p></div>
+      <div class="pillar" data-anim><h3 class="t">路径错误场景读了两次</h3><p class="d">模型收到了错误信息，又请求读取另一个路径。这里的第二次读文件来自一条新的工具调用。</p></div>
+      <p class="callout" data-anim>排查重复执行时，把模型请求和工具调用分开计数。还要对比工具参数，确认两次调用做的是不是同一件事。</p>
       </div>
     </div>
   </div>
-  <div class="foot">
-    <div>三个练习</div>
-    <div>第 11 讲</div>
-  </div>
+  <div class="foot"><div>实验复盘 · 只看调用次数</div><div>Error Recovery</div></div>
 </section>
 
-<!-- ========== S20 课堂动手：制造失败 ========== -->
 <section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 11 讲</div>
-    <div>20 / 25</div>
-  </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>课堂练习 · 现在轮到你了</div>
-      <h2 class="h-md" data-anim>故意砸它三次，看接不接得住</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim><span class="cmt"># 砸法一：把 MAX_RETRIES 改成 2</span>
-<span class="cmt"># → 看 MaxRetriesExceeded 怎么冒出来</span>
+  <div class="chrome"><div>Agent 开发课 · 第 11 讲</div><div>16 / 18</div></div>
+  <div class="frame">
+    <div class="kicker" data-anim>工具重试 · 结果不确定时</div>
+    <h2 class="h-md" data-anim>发邮件超时了，能直接再发一次吗？</h2>
+    <div class="grid-2-6-6">
+      <pre class="codeblk" data-anim><span class="cmt"># 假设新增了发送报表的工具</span>
+send_report(report_id="refund-0602")
 
-<span class="cmt"># 砸法二：把 ESCALATED_MAX_TOKENS 保持 8000</span>
-<span class="cmt"># → 升级路径没了，直接落进续写分支</span>
+<span class="cmt"># 程序只收到一条错误</span>
+TimeoutError
 
-<span class="cmt"># 砸法三：在 run_bash 里把 timeout 改成 0.1</span>
-<span class="cmt"># → 工具层报错，看它怎么回填、怎么重试</span>
-
-<span class="cmt"># 每砸一次，记下：走了哪条路径？</span>
-<span class="cmt"># 恢复之后是 continue 还是 return？</span></div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">边砸边自查</div>
-        <div class="d">改的是常量和 handler，循环动了吗？没有。<span class="hi">恢复逻辑长在调用那一圈，你砸的是参数，不是骨架</span>——这就对了。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">砸法二特别值得看</div>
-        <div class="d">升级机会被你没收了，截断直接落到续写分支——<span class="hi">两条路径的先后顺序，亲手断一条才看得清</span>。</div>
-      </div>
-      <div class="callout" data-anim>
-        做完的同学加餐：给 reactive_compact 换个实现——保留 system、第一条消息和最后 5 条，中间折叠成一行摘要，看看效果差多少。
+情况 A   服务端还没收到请求
+情况 B   邮件已经发出，响应没传回来</pre>
+      <div class="notes">
+      <div class="pillar" data-anim><h3 class="t">两种情况，客户端看到的现象一样</h3><p class="d">如果是情况 B，直接再发就可能让财务收到两封邮件。仅凭超时，无法判定这次操作有没有完成。</p></div>
+      <div class="pillar" data-anim><h3 class="t">先查发送记录</h3><p class="d">如果服务支持按请求编号查状态，先核实结果。支持幂等键时，按服务约定复用原来的键，避免重复执行。</p></div>
+      <p class="callout" data-anim>查不到结果，也没有可靠的去重机制时，先报告“发送状态未知”，暂停自动重发。</p>
       </div>
     </div>
   </div>
-  <div class="foot">
-    <div>三次人为失败 · 零循环改动</div>
-    <div>第 11 讲</div>
-  </div>
+  <div class="foot"><div>工具重试 · 结果不确定时</div><div>Error Recovery</div></div>
 </section>
 
-<!-- ========== S21 Deep Dive：报错文案 ========== -->
 <section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 11 讲</div>
-    <div>21 / 25</div>
+  <div class="chrome"><div>Agent 开发课 · 第 11 讲</div><div>17 / 18</div></div>
+  <div class="frame">
+    <div class="kicker" data-anim>课后练习 · 约 30 分钟</div>
+    <h2 class="h-md" data-anim>给模型请求加一个重试上限</h2>
+    <div class="rowline" data-anim><div class="k">修改第 8 页</div><div class="v">给 request 加一个 max_attempts 参数。</div><div class="v">默认最多发三次请求，第一次也算。</div></div>
+    <div class="rowline" data-anim><div class="k">输入一</div><div class="v">429 → 429 → 200</div><div class="v">应请求三次，等待两次，返回 200。</div></div>
+    <div class="rowline" data-anim><div class="k">输入二</div><div class="v">529 → 529 → 529</div><div class="v">应请求三次，等待两次，最后抛出异常。</div></div>
+    <div class="rowline" data-anim><div class="k">输入三</div><div class="v">401 → 200</div><div class="v">遇到 401 立即返回错误状态，不能用到后面的 200。</div></div>
+    <div class="rowline" data-anim><div class="k">再试一次</div><div class="v">把上限改成 1，输入 429 → 200。</div><div class="v">只请求一次，直接报错，等待零次。</div></div>
+    <p class="callout" data-anim>提交函数和四组运行记录。用列表记录每次等待的秒数，测试时无需真的休眠。</p>
   </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>Deep Dive · 报错文案为什么值得认真写</div>
-    <h2 class="h-xl" style="margin-bottom:1vh" data-anim>这些提示词，是写给模型的报错</h2>
-    <div class="codeblk" style="margin-top:1.5vh" data-anim><span class="cmt"># 续写提示（query.ts:1225-1227）</span>
-<span class="out">"Output token limit hit. Resume directly —
- no apology, no recap of what you were doing."</span>
-<span class="cmt"># 后半段还要求：从切断处接着写，把剩余活拆成小块</span>
-
-<span class="cmt"># Token budget nudge（tokenBudget.ts:72）</span>
-<span class="out">"Stopped at {pct}% of token target.
- Keep working — do not summarize."</span>
-
-<span class="cmt"># 切换模型时的告示</span>
-<span class="out">"Switched to {model} due to high demand."</span></div>
-    <div class="callout" style="margin-top:2.5vh; max-width:80vw" data-anim>
-      三段文案的共同点：<span class="hi">说清发生了什么、明确下一步动作、禁止无意义的寒暄</span>。报错进了上下文，它就是提示词的一部分——写成什么样，下一次生成就长什么样。
-    </div>
-  </div>
-  <div class="foot">
-    <div>Deep Dive · 文案即提示词</div>
-    <div>第 11 讲</div>
-  </div>
+  <div class="foot"><div>课后练习 · 约 30 分钟</div><div>Error Recovery</div></div>
 </section>
 
-<!-- ========== S22 Deep Dive：Failure Inbox ========== -->
-<section class="slide dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 11 讲</div>
-    <div>22 / 25</div>
+<section class="slide dark hero">
+  <div class="chrome"><div>Agent 开发课 · 第 11 讲</div><div>18 / 18</div></div>
+  <div class="frame">
+    <div class="kicker" data-anim>下一讲 · S12 任务管理</div>
+    <h1 class="h-hero" data-anim>哪些任务得先做完？</h1>
+    <p class="lead" data-anim>退款导出涉及三件事。读取退款记录和核对时区规则可以同时开始，生成报表要等两边都有结果。下一讲，我们把这些依赖关系写进任务列表。</p>
   </div>
-  <div class="frame grid-2-6-6" style="padding-top:5vh">
-    <div>
-      <div class="kicker" data-anim>Deep Dive · 全景图</div>
-      <h2 class="h-md" data-anim>Failure Inbox：一个收口，四条分流</h2>
-      <div class="codeblk" style="margin-top:2.5vh" data-anim>调用模型 ─┬─ success ───────── 继续工具循环
-          ├─ max_tokens ────── 8K→64K, retry same request
-          ├─ prompt_too_long → reactive_compact, retry once
-          ├─ 429 ───────────── backoff + jitter, max 10
-          └─ 529 ───────────── backoff; 3连中→fallback model
-
-<span class="cmt"># RecoveryState 初始账本：</span>
-<span class="cmt"># max_tokens=8K  compact=unused</span>
-<span class="cmt"># retry_attempt=0  current_model=primary</span>
-
-<span class="cmt"># 官网给的口诀：</span>
-<span class="out">Normal Call Still Comes First</span>
-<span class="cmt"># 先正常调用，特定失败出现了才进恢复</span></div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:2.4vh; justify-content:center">
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">先正常，后恢复</div>
-        <div class="d">恢复代码不是默认路径——正常调用走在前，特定失败出现了才分流。<span class="hi">别让防御性代码把主干搅成一团</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">一个收口的好处</div>
-        <div class="d">所有错误从同一个口进出，日志、计数、账本都在一处——<span class="hi">排查恢复问题时，你只需要看一个地方</span>。</div>
-      </div>
-      <div class="pillar" data-anim>
-        <div class="t" style="font-size:1.5vw">把口诀落到自己的代码</div>
-        <div class="d">①先分类失败 ②执行最小恢复 ③追踪该恢复是否已用过——<span class="hi">三句话就是本讲的全部考点</span>。</div>
-      </div>
-      <div class="callout" data-anim>
-        源码坐标带回家：query.ts（1729 行）· withRetry.ts（822 行）· query/tokenBudget.ts（93 行）· utils/tokenBudget.ts（73 行）。
-      </div>
-    </div>
-  </div>
-  <div class="foot">
-    <div>Deep Dive · Failure Inbox</div>
-    <div>第 11 讲</div>
-  </div>
+  <div class="foot"><div>第 11 讲结束</div><div>Error Recovery</div></div>
 </section>
-
-<!-- ========== S23 收尾金句 ========== -->
-<section class="slide hero light" data-animate="quote">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 11 讲</div>
-    <div>23 / 25</div>
-  </div>
-  <div class="frame" style="display:grid; gap:3.5vh; align-content:center; min-height:78vh">
-    <div class="kicker" data-anim>今天的课，一句话带走</div>
-    <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:4.4vw; line-height:1.25; letter-spacing:-.01em; max-width:80vw">
-      <span data-anim="line" style="display:block">错误不是异常，是信息。</span>
-      <span data-anim="line" style="display:block">回给它，再试一次。</span>
-    </blockquote>
-    <div class="meta-row" data-anim style="max-width:80vw">
-      <span class="badge">教学版没做的：17 种转移</span><span class="badge">精确退避公式</span><span class="badge">fallback 切换</span><span class="badge">LLM 生成 compact 摘要</span>
-    </div>
-    <p class="lead" style="max-width:60vw; opacity:.65" data-anim>
-      还剩一件事没解决：恢复接得住错误，接不住上下文越撑越大——reactive_compact 今天只是"保留最后 5 条"的模拟。真实实现怎么做摘要？下一讲 s08 Context Compact，专门讲这个。
-    </p>
-  </div>
-  <div class="foot">
-    <div>下节课带着砸过三次的代码来</div>
-    <div>第 11 讲</div>
-  </div>
-</section>
-
-<!-- ========== S24 作业 ========== -->
-<section class="slide light">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 11 讲</div>
-    <div>24 / 25</div>
-  </div>
-  <div class="frame" style="padding-top:5vh">
-    <div class="kicker" data-anim>最后留五个作业，大约 40 分钟</div>
-    <h2 class="h-xl" data-anim>作业</h2>
-    <div style="margin-top:3.5vh; display:flex; flex-direction:column">
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
-        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">1</div>
-        <div class="v">【选择 · 送分题】输出截断触发"升级 8K→64K"，一次任务里能用几次？为什么设计成只用这么多次？</div>
-        <div class="qtag">选择</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
-        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">2</div>
-        <div class="v">【简答】为什么 prompt_too_long 重试一万次也没用？把"哪些错误重试有用、哪些没用"的判断标准，用自己的话写出来。</div>
-        <div class="qtag">简答</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
-        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">3</div>
-        <div class="v">【简答】退避公式里的 random.uniform(0, base * 0.25) 去掉会怎样？描述一个"没有抖动就出事"的具体场景。</div>
-        <div class="qtag">简答</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
-        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">4</div>
-        <div class="v">【实操】跑通三个练习，截图 [max_tokens] escalating 或 [retry] 日志；再把 MAX_RETRIES 改成 2，截图耗尽后的行为，并说清那一次走的是 continue 还是 return。</div>
-        <div class="qtag">实操</div>
-      </div>
-      <div class="rowline" data-anim style="grid-template-columns:3.4rem 1fr auto; padding:1.6vh 0">
-        <div class="k" style="font-family:var(--mono);font-size:1.1vw;opacity:.6">5</div>
-        <div class="v">【思考】续写提示里为什么要写 "no apology, no recap"？如果续写时真道歉并复述了一遍前面的内容，上下文里会发生什么？这对"工具报错文案要认真写"有什么启发？</div>
-        <div class="qtag">思考</div>
-      </div>
-    </div>
-    <div class="callout" style="margin-top:3vh; max-width:70vw" data-anim>
-      卡住了就把报错<span class="hi">原样</span>贴到课程群——别翻译、别删减。这门课教的就是把错误当信息，从你自己开始。
-    </div>
-  </div>
-  <div class="foot">
-    <div>五道题 · 约 40 分钟</div>
-    <div>第 11 讲</div>
-  </div>
-</section>
-
-<!-- ========== S25 结尾预告 ========== -->
-<section class="slide hero dark">
-  <div class="chrome">
-    <div>Agent 开发课 · 第 11 讲</div>
-    <div>25 / 25</div>
-  </div>
-  <div class="frame" style="display:grid; gap:4.5vh; align-content:center; min-height:80vh">
-    <div class="kicker" data-anim>下一讲 · s08</div>
-    <h1 class="h-hero" style="font-size:8vw" data-anim>上下文，终会撑爆</h1>
-    <p class="lead" style="max-width:58vw" data-anim>
-      今天的 reactive_compact 只是"保留最后 5 条消息"的模拟——真实实现是让模型自己写一份摘要，把几十轮对话折成一段话。哪些必须留、哪些可以扔、什么时候主动压？下一讲 Context Compact，把上下文的账算清楚。
-    </p>
-  </div>
-  <div class="foot">
-    <div>s11 Error Recovery · 完</div>
-    <div>— 50 分钟 —</div>
-  </div>
-</section>
-
 
 </div>
-
 <div id="nav"></div>
 
 <script>
+// 每个场景共用相同的首次模型调用。只有模型和工具事件计入次数。
+const initialCall = ['模型', '要求读取 refund.py'];
+const readOK = ['工具', '读取成功，内容已加入 messages'];
+const done = ['模型', '返回完整的检查结果'];
+const scenarios = [
+  [
+    [initialCall, readOK, ['模型', '429 请求被限流'], ['程序', '等待后重发相同的消息'], done],
+    '文件内容已经在 messages 里。限流只增加了一次模型请求。'
+  ],
+  [
+    [initialCall, ['工具', '找不到 refund.py，返回错误'], ['模型', '根据项目目录改读 src/refund.py'], readOK, done],
+    '模型根据报错换了路径，因此工具执行了两次。'
+  ],
+  [
+    [initialCall, readOK, ['模型', '529，等待后再试'], ['模型', '529，再次等待'], ['模型', '第三次 529，准备切换模型'], ['模型', '备用模型返回检查结果']],
+    '这里假设备用模型已配置。切换模型后继续使用原来的文件内容。'
+  ],
+  [
+    [initialCall, readOK, ['模型', '输入太长，请求被拒绝'], ['程序', '压缩早期对话，保留退款代码'], done],
+    '缩短了早期对话，文件内容还在。这里假设压缩后输入符合限制。'
+  ],
+  [
+    [initialCall, readOK, ['模型', '输出达到上限，回答被截断'], ['程序', '调高上限，丢弃第一次的半截回答'], ['模型', '再次截断'], ['程序', '保存这次回答，要求接着写'], ['模型', '补齐剩余内容']],
+    '第一次从头写，第二次保留已写出的部分再续写。两次恢复都不用重新读文件。'
+  ]
+];
+const choices = [...document.querySelectorAll('.choices button')];
+const stepButton = document.getElementById('step');
+let scenario = 0, position = 0;
+function showTrace() {
+  const [events, explanation] = scenarios[scenario];
+  const shown = events.slice(0, position);
+  const count = kind => shown.filter(([actor]) => actor === kind).length;
+  document.getElementById('trace').textContent = shown.length
+    ? shown.map(([actor, action], i) => (i+1)+'  '+actor+'  '+action).join('\n')
+    : '用户  请检查退款导出的日期计算。';
+  document.getElementById('counts').textContent =
+    '模型请求 '+count('模型')+' 次 · 读文件 '+count('工具')+' 次';
+  stepButton.disabled = position === events.length;
+  document.getElementById('why').textContent = stepButton.disabled
+    ? explanation : '点“下一步”查看一条记录。先猜一猜，下一步会请求模型，还是执行工具？';
+}
+function selectScenario(index) {
+  scenario = index;
+  position = 0;
+  choices.forEach((el,i) => el.setAttribute('aria-pressed', String(i === index)));
+  showTrace();
+}
+choices.forEach((el,i) => el.addEventListener('click', () => selectScenario(i)));
+stepButton.addEventListener('click', () => {position++; showTrace()});
+document.getElementById('reset').addEventListener('click', () => selectScenario(scenario));
+showTrace();
+
 const VS = `attribute vec2 position;void main(){gl_Position=vec4(position,0.0,1.0);}`;
 
 const FS_DARK = `precision highp float;
@@ -1362,10 +901,12 @@ function buildOverview(){
     wrap.style.cssText='width:100%;aspect-ratio:16/9;overflow:hidden;position:relative;pointer-events:none;background:'+(s.classList.contains('light')?'var(--paper)':'var(--ink)');
     const clone=s.cloneNode(true);
     clone.style.cssText='width:100vw;height:100vh;transform:scale('+(1/4.5)+');transform-origin:top left;position:absolute;top:0;left:0;pointer-events:none';
+    clone.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+    clone.inert=true;
     wrap.appendChild(clone);
     const label=document.createElement('div');
     label.style.cssText='padding:6px 10px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--paper);opacity:.7';
-    label.textContent=(i+1)+' / '+total;
+    label.textContent=(i+1)+' · '+s.querySelector('h1,h2').textContent;
     card.appendChild(wrap);
     card.appendChild(label);
     card.onclick=()=>{toggleOverview();go(i)};
@@ -1383,6 +924,7 @@ function toggleOverview(){
 addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();toggleOverview();return;}
   if(overviewOn)return;
+  if(e.key===' ' && e.target.closest('button'))return;
   if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '||e.key==='ArrowDown'){
     if(window.__pipeAdvance && window.__pipeAdvance()) return;
     go(idx+1);
@@ -1395,6 +937,10 @@ addEventListener('keydown',e=>{
 
 let wheelTO=null,wheelAcc=0;
 addEventListener('wheel',e=>{
+  if(overviewOn) return;
+  const frame=slides[idx].querySelector('.frame');
+  if(Math.abs(e.deltaY)>Math.abs(e.deltaX) &&
+     (e.deltaY<0 ? frame.scrollTop>0 : frame.scrollTop+frame.clientHeight<frame.scrollHeight-1)) return;
   wheelAcc+=e.deltaY+e.deltaX;
   if(Math.abs(wheelAcc)>50){
     if(wheelAcc>0 && window.__pipeAdvance && window.__pipeAdvance()){
@@ -1419,8 +965,7 @@ addEventListener('touchend',e=>{
 
 go(0);
 </script>
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-<script>lucide.createIcons();</script>
+
 
 <script type="module">
 let motion;
